@@ -1,8 +1,8 @@
 # Fase 2 · paquete de referencia
 
-Origen: paquete entregado por el dueño del proyecto (20-12-2026). **No integrado al
-sitio todavía**: está aquí como fuente de verdad mientras se resuelven las
-decisiones abiertas de `LEEME.md` §6.
+Origen: paquete entregado por el dueño del proyecto (20-12-2026). Está aquí como
+fuente de verdad y como referencia de lo que falta integrar: la home, `/equipo` y
+`/lecturas` ya se portaron (ver abajo).
 
 | Archivo | Qué es |
 |---|---|
@@ -25,3 +25,32 @@ resolver (ver el PR de staging y las decisiones pendientes):
 
 Las imágenes `.webp` del paquete son idénticas a las de `public/images/dk/`, así que
 no se duplicaron.
+
+## Estado de la integración
+
+Portado, con el diseño del paquete pero los datos del sitio (`LEEME.md` §0: gana el
+sitio):
+
+| Del paquete | Dónde quedó |
+|---|---|
+| `Chakras.jsx` + `chakras3d.js` | `components/home/chakras-section.tsx` + `components/home/chakras-3d.js`, bloque 3 de la home (`#piedras`) |
+| `Rituales.jsx` + `lunas.js` | `components/home/ciclo-lunar.tsx` + `lib/lunares.ts`, dentro de «Próximos Rituales» |
+| `Colaborador.jsx` (`Equipo`) | `/equipo`, con `lib/data/collaborators.ts` y `lib/data/portraits.ts` |
+| `Colaborador` (perfil) | `/equipo/[slug]` para los 3 colaboradores |
+| `Lectura.jsx` + `page-4.jsx` | `/lecturas`, `/lecturas/akashicos`, `/lecturas/runas` |
+
+No portado a propósito:
+
+- `altar3d.js` — es la versión anterior a las correcciones del hero (canto con
+  `renderOrder` alto, `pow(...,28.)`, sin `faceBack`): reintroduciría los bugs ya
+  cerrados. El hero actual se queda.
+- `Menu.jsx` — el header del sitio tiene carrito y «Mi Cuenta».
+- `page.jsx` (`/agenda`) — la ruta existe, conectada a Prisma y a los correos reales.
+- `datos.js` — sustituido por las fuentes del sitio.
+
+## Pendiente (necesita datos del dueño · `LEEME.md` §6)
+
+- Qué guía imparte cada lectura (por eso `/lecturas/*` no tiene sección «Sus sesiones»).
+- Frase personal de cada colaborador (el bloque se oculta si no hay).
+- Fechas de rituales: hasta entonces la home solo muestra fases lunares estimadas.
+- `/dashboard` y el resto del panel: no se tocaron en esta ronda.

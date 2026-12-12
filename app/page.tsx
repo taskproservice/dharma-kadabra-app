@@ -39,8 +39,10 @@ import {
 import { LunarStrip } from "@/components/dk/lunar-strip";
 import { HomeEffects } from "@/components/home/home-effects";
 import { HomeHero } from "@/components/home/hero";
+import { ChakrasSection } from "@/components/home/chakras-section";
+import { CicloLunar } from "@/components/home/ciclo-lunar";
 import { collaborators as fallbackTeam } from "@/lib/data/collaborators";
-import { services } from "@/lib/data/services";
+import { lecturaHref, services } from "@/lib/data/services";
 
 /* -------------------------------------------------------------------------- */
 /*  Datos editoriales                                                         */
@@ -116,6 +118,8 @@ export default function HomePage() {
         <main className="bg-dk-crema text-dk-cafe">
           <HomeHero />
           <LunarStrip />
+          {/* Bloque 3 (Fase 2): piedras de los siete chakras. */}
+          <ChakrasSection />
           <Manifesto />
           <Founder />
           <Rituals />
@@ -248,13 +252,6 @@ function Founder() {
 function Rituals() {
   return (
     <DkSection id="agenda" tone="arena" className="overflow-hidden">
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute right-[12%] top-1/2 hidden w-[340px] -translate-y-1/2 opacity-50 md:block"
-      >
-        <Image src={DK_IMAGES.yantra} alt="" width={340} height={340} className="h-auto w-full" />
-      </span>
-
       <DkContainer className="relative">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
@@ -269,6 +266,10 @@ function Rituals() {
             Ver calendario →
           </DkButtonLink>
         </div>
+
+        {/* Cielo de los próximos meses: cuatro fases calculadas (Meeus), en hora
+            de Tijuana y marcadas como estimadas. No son rituales agendados. */}
+        <CicloLunar />
       </DkContainer>
     </DkSection>
   );
@@ -308,13 +309,22 @@ function Services() {
               <p className="mb-7 mt-4 max-w-[52ch] text-sm leading-relaxed text-dk-humo">
                 {service.description}
               </p>
-              <div className="mt-auto flex w-full flex-wrap items-center justify-center gap-[18px] border-t border-dk-linea pt-6">
-                <b className="font-serif text-2xl font-normal text-dk-cafe">
-                  ${new Intl.NumberFormat("es-MX").format(service.price)} MXN
-                </b>
-                <DkButtonLink href={`/agenda?servicio=${service.id}`} variant="glass">
-                  Reserva tu sesión →
-                </DkButtonLink>
+              <div className="mt-auto w-full border-t border-dk-linea pt-6">
+                <div className="flex flex-wrap items-center justify-center gap-x-[18px] gap-y-3">
+                  <b className="font-serif text-2xl font-normal text-dk-cafe">
+                    ${new Intl.NumberFormat("es-MX").format(service.price)} MXN
+                  </b>
+                  <DkButtonLink href={`/agenda?servicio=${service.id}`} variant="glass">
+                    Reserva tu sesión →
+                  </DkButtonLink>
+                </div>
+                {/* Fase 2: cada tarjeta de lectura enlaza a su landing. */}
+                <Link
+                  href={lecturaHref(service.id)}
+                  className="mt-4 inline-flex min-h-[40px] items-center rounded-full border border-dk-oro/45 px-5 text-[10px] font-semibold uppercase tracking-[.2em] text-dk-oro-tinta transition hover:bg-dk-oro/12"
+                >
+                  Conocer la lectura →
+                </Link>
               </div>
               <span className="sr-only">Símbolo de {service.name}: {SERVICE_SYMBOL_IMAGE[service.symbol] ? "sello" : "símbolo"}</span>
             </article>
@@ -351,19 +361,36 @@ function Team() {
               key={person.id}
               className="tilt rounded-[30px] px-3 py-5 text-center transition hover:bg-white/50"
             >
-              <div className="mx-auto mb-5 aspect-square w-[min(210px,100%)] overflow-hidden rounded-full shadow-[0_26px_40px_-22px_rgba(70,48,24,.55)]">
-                <Image
-                  src={avatarFor(person.name)}
-                  alt={`Retrato de ${person.name}`}
-                  width={420}
-                  height={420}
-                  className="h-full w-full object-cover transition duration-700 hover:scale-105"
-                />
-              </div>
-              <h3 className="font-serif text-[26px] leading-tight text-dk-oro-tinta">{person.name}</h3>
-              <p className="mt-1 text-[10px] uppercase tracking-[.2em] text-dk-humo">{person.specialty}</p>
+              {/* Fase 2: cada retrato lleva a su perfil público. */}
+              <Link href={`/equipo/${person.id}`} className="group block">
+                <div className="mx-auto mb-5 aspect-square w-[min(210px,100%)] overflow-hidden rounded-full shadow-[0_26px_40px_-22px_rgba(70,48,24,.55)]">
+                  <Image
+                    src={avatarFor(person.name)}
+                    alt={`Retrato de ${person.name}`}
+                    width={420}
+                    height={420}
+                    className="h-full w-full object-cover transition duration-700 hover:scale-105"
+                  />
+                </div>
+                <h3 className="font-serif text-[26px] leading-tight text-dk-oro-tinta">{person.name}</h3>
+                <p className="mt-1 text-[10px] uppercase tracking-[.2em] text-dk-humo">
+                  {person.specialty}
+                </p>
+                <span className="mt-4 inline-flex min-h-[38px] items-center rounded-full border border-dk-oro/40 px-4 text-[10px] font-semibold uppercase tracking-[.18em] text-dk-oro-tinta transition group-hover:bg-dk-oro/12">
+                  Ver su espacio
+                </span>
+              </Link>
             </article>
           ))}
+        </div>
+
+        <div className="mt-10 flex justify-center">
+          <Link
+            href="/equipo"
+            className="inline-flex min-h-[46px] items-center rounded-full border border-dk-oro/50 px-6 text-[11px] font-semibold uppercase tracking-[.2em] text-dk-oro-tinta transition hover:bg-dk-oro/12"
+          >
+            Todo el equipo →
+          </Link>
         </div>
       </DkContainer>
     </DkSection>
