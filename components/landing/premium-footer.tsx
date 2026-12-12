@@ -4,16 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowUp, Check, Clock, Facebook, Instagram, Mail, MessageCircle, Send } from "lucide-react";
 import { BrandLogo } from "./brand-logo";
+import {
+  formatWhatsAppDisplay,
+  isWhatsAppReady,
+  normalizeWhatsAppDigits,
+} from "@/lib/whatsapp-order";
 
 const SUPPORT_EMAIL = "hola@dharmakadabra.mx";
-
-function resolveWhatsappDigits(raw: string | undefined): string {
-  const digits = (raw ?? "").replace(/\D+/g, "");
-  if (digits.length < 10 || digits.endsWith("1234567") || digits.endsWith("12345678")) {
-    return "";
-  }
-  return digits;
-}
 
 const policies = [
   { label: "Aviso de privacidad", href: "/aviso-de-privacidad" },
@@ -40,7 +37,10 @@ export function PremiumFooter() {
   const [status, setStatus] = useState<"idle" | "error" | "done">("idle");
   const instagramUrl = (process.env.NEXT_PUBLIC_INSTAGRAM_URL ?? "").trim();
   const facebookUrl = (process.env.NEXT_PUBLIC_FACEBOOK_URL ?? "").trim();
-  const whatsappDigits = resolveWhatsappDigits(process.env.NEXT_PUBLIC_STORE_WHATSAPP);
+  // Misma regla que el carrito: número crudo para el enlace, versión legible para el texto.
+  const whatsappDigits = normalizeWhatsAppDigits(process.env.NEXT_PUBLIC_STORE_WHATSAPP);
+  const whatsappReady = isWhatsAppReady(process.env.NEXT_PUBLIC_STORE_WHATSAPP);
+  const whatsappLabel = formatWhatsAppDisplay(process.env.NEXT_PUBLIC_STORE_WHATSAPP);
 
   const subscribe = (event: React.FormEvent) => {
     event.preventDefault();
@@ -141,12 +141,12 @@ export function PremiumFooter() {
                 </a>
               </li>
               <li>
-                {whatsappDigits ? (
+                {whatsappReady ? (
                   <a href={`https://wa.me/${whatsappDigits}`} target="_blank" rel="noreferrer" className="flex items-start gap-3 text-[#F4EFE6]/90 transition hover:text-[#C5A059]">
                     <MessageCircle size={16} className="mt-1 shrink-0 text-[#C5A059]" />
                     <span>
                       <span className="block text-[10px] uppercase tracking-[.2em] text-[#F4EFE6]/60">WhatsApp de contacto</span>
-                      +{whatsappDigits}
+                      {whatsappLabel}
                     </span>
                   </a>
                 ) : (

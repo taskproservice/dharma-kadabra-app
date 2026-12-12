@@ -21,14 +21,12 @@ import {
 } from "@/components/ui/drawer";
 import { cx } from "@/components/dk/ui";
 import { useCartStore } from "@/stores/cart";
-
-function formatPrice(amount: number, currency: string) {
-  return new Intl.NumberFormat("es-MX", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  }).format(amount);
-}
+import {
+  buildOrderWhatsAppUrl,
+  formatMoney,
+  isWhatsAppReady,
+  orderTotals,
+} from "@/lib/whatsapp-order";
 
 export function DkCartDrawer() {
   const items = useCartStore((state) => state.items);
@@ -42,39 +40,16 @@ export function DkCartDrawer() {
 
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
 
-  const totals = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const item of items) {
-      const currency = item.currency ?? "MXN";
-      map.set(currency, (map.get(currency) ?? 0) + item.price * item.quantity);
-    }
-    return [...map.entries()];
-  }, [items]);
+  const totals = useMemo(() => orderTotals(items), [items]);
 
-  const whatsappDigits = (process.env.NEXT_PUBLIC_STORE_WHATSAPP ?? "").replace(/\D/g, "");
-  const whatsappReady =
-    whatsappDigits.length >= 10 &&
-    !whatsappDigits.endsWith("1234567") &&
-    !whatsappDigits.endsWith("12345678");
+  // Toda la lógica del mensaje vive en `lib/whatsapp-order.ts` y está cubierta
+  // por tests: aquí solo se le pasa el número configurado y las piezas.
+  const hasWhatsappValue = Boolean((process.env.NEXT_PUBLIC_STORE_WHATSAPP ?? "").trim());
 
-  const orderText = useMemo(() => {
-    if (!items.length) return "";
-    const lines = items.map(
-      (item) =>
-        `• ${item.quantity}× ${item.name} (#${item.id}) — ${formatPrice(
-          item.price * item.quantity,
-          item.currency ?? "MXN",
-        )}`,
-    );
-    const total = totals.map(([currency, amount]) => formatPrice(amount, currency)).join(" + ");
-    return `Hola, me gustaría completar mi pedido en la tienda de Dharma Kadabra:\n${lines.join(
-      "\n",
-    )}\n\nTotal estimado: ${total}`;
-  }, [items, totals]);
-
-  const whatsappUrl = whatsappReady && orderText
-    ? `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(orderText)}`
-    : "";
+  const whatsappUrl = useMemo(
+    () => buildOrderWhatsAppUrl(process.env.NEXT_PUBLIC_STORE_WHATSAPP, items),
+    [items],
+  );
 
   return (
     <Drawer direction="right" open={isOpen} onOpenChange={setOpen}>
@@ -187,7 +162,7 @@ export function DkCartDrawer() {
                         </div>
 
                         <p className="text-xs font-semibold text-dk-cafe">
-                          {formatPrice(item.price * item.quantity, currency)}
+                          {formatMoney(item.price * item.quantity, currency)}
                         </p>
                       </div>
                     </div>
@@ -205,7 +180,7 @@ export function DkCartDrawer() {
                 <div key={currency} className="flex items-baseline justify-between gap-3">
                   <span className="text-[10px] uppercase tracking-[.22em] text-dk-humo">Total</span>
                   <span className="font-serif text-2xl text-dk-cafe">
-                    {formatPrice(amount, currency)}
+                    {formatMoney(amount, currency)}
                   </span>
                 </div>
               ))}
@@ -225,10 +200,18 @@ export function DkCartDrawer() {
                   Completar pedido por WhatsApp
                 </a>
               ) : (
-                <p className="rounded-xl border border-dk-linea bg-dk-arena/60 px-4 py-3 text-[11px] leading-relaxed text-dk-humo">
-                  El pedido asistido por WhatsApp se activará en cuanto definamos el número
-                  comercial. Tu selección se conserva en este dispositivo.
-                </p>
+                <>
+                  <p className="rounded-xl border border-dk-linea bg-dk-arena/60 px-4 py-3 text-[11px] leading-relaxed text-dk-humo">
+                    El pedido asistido por WhatsApp se activará en cuanto definamos el número
+                    comercial. Tu selección se conserva en este dispositivo.
+                  </p>
+                  {hasWhatsappValue && !isWhatsAppReady(process.env.NEXT_PUBLIC_STORE_WHATSAPP) ? (
+                    <p className="rounded-xl border border-dk-oro bg-dk-oro/10 px-4 py-3 text-[11px] leading-relaxed text-dk-oro-tinta">
+                      Hay un número configurado pero no es válido. Debe tener al menos 10 dígitos
+                      (código de país incluido) y no puede ser el de ejemplo.
+                    </p>
+                  ) : null}
+                </>
               )}
 
               <button
