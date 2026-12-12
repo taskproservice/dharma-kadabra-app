@@ -235,15 +235,24 @@ export function mount(A) {
     const fs = `uniform sampler2D map; uniform vec2 L, tx; uniform float t, hot, side, seed; varying vec2 v;
   float h(vec2 p){ vec4 c=texture2D(map,p); return dot(c.rgb,vec3(.33))*c.a; }
   void main(){
-    vec4 c=texture2D(map,v); if(c.a<.04) discard;
-    // Canto de la pieza: dorado claro y translúcido. Antes era cafe (.45,.32,.17)
-    // y las 12 capas apiladas se leían como una mancha marrón sólida.
-    if(side>.5){ gl_FragColor=vec4(mix(vec3(.84,.71,.49),vec3(.95,.88,.69),v.y)+hot*.05, c.a*.5); return; }
+    vec4 c=texture2D(map,v);
+    // Umbral bajo a propósito: los .webp llevan bordes suaves y con .04 se
+    // recortaban las puntas y los filos finos de la piedra.
+    if(c.a<.02) discard;
+    // Canto (las capas que dan grosor): gris-beige de PIEDRA, no oro plano.
+    // Así, cuando la pieza gira y el canto asoma, lee como filo de mineral.
+    if(side>.5){
+      vec3 stone=mix(vec3(.58,.56,.52),vec3(.78,.75,.69),v.y);
+      gl_FragColor=vec4(stone*(.86+.18*hot), c.a*.85); return;
+    }
     vec3 n=normalize(vec3((h(v-vec2(tx.x,0.))-h(v+vec2(tx.x,0.)))*2.6,(h(v-vec2(0.,tx.y))-h(v+vec2(0.,tx.y)))*2.6,1.));
     vec3 l=normalize(vec3(L,.75));
-    float d=dot(n,l); float s=pow(max(dot(n,normalize(l+vec3(0.,0.,1.))),0.),28.);
+    // Exponente 32: reflejo más cerrado, lectura de cristal pulido.
+    float d=dot(n,l); float s=pow(max(dot(n,normalize(l+vec3(0.,0.,1.))),0.),32.);
     float sweep=smoothstep(.09,0.,abs(v.x+v.y*.6-mod(t*.22+seed,3.2)+.4));
-    vec3 col=c.rgb*(.80+.38*d) + vec3(1.,.95,.8)*(s*(.30+hot*.42)+sweep*.20+hot*.05);
+    // Fórmula original: la textura se multiplica por la luz y conserva su
+    // contraste real. Nada de color plano.
+    vec3 col=c.rgb*(.62+.52*d) + vec3(1.,.9,.68)*(s*(.35+hot*.5)+sweep*.22+hot*.06);
     gl_FragColor=vec4(col,c.a);
   }`;
 
@@ -252,8 +261,8 @@ export function mount(A) {
       c.width = c.height = 128;
       const x = c.getContext("2d");
       const gr = x.createRadialGradient(64, 64, 4, 64, 64, 64);
-      gr.addColorStop(0, "rgba(150,112,62,.16)");
-      gr.addColorStop(1, "rgba(150,112,62,0)");
+      gr.addColorStop(0, "rgba(74,53,30,.42)");
+      gr.addColorStop(1, "rgba(74,53,30,0)");
       x.fillStyle = gr;
       x.fillRect(0, 0, 128, 128);
       return new T.CanvasTexture(c);
@@ -301,6 +310,11 @@ export function mount(A) {
           transparent: true,
           side: T.DoubleSide,
         });
+      /*
+        El canto se dibuja ANTES que la cara (renderOrder 1 < 2). Con el orden
+        anterior (canto 1 y cara 0 por defecto) el canto se pintaba ENCIMA de
+        la textura y la dejaba como una mancha plana en cuanto la pieza giraba.
+      */
       const sm = mat(1);
       for (let k = 12; k > 0; k--) {
         const m = new T.Mesh(geo, sm);
@@ -309,6 +323,7 @@ export function mount(A) {
         body.add(m);
       }
       const face = new T.Mesh(geo, mat(0));
+      face.renderOrder = 2;
       body.add(face);
       const sh = new T.Mesh(
         geo,
@@ -319,16 +334,26 @@ export function mount(A) {
       grp.add(sh, body);
       scene.add(grp);
       grp.visible = false;
-      loader.load(A[name], (tex) => {
-        const w = tex.image.width;
-        const h = tex.image.height;
-        const m = Math.max(w, h);
-        tex.anisotropy = 8;
-        u.map.value = tex;
-        u.tx.value.set(1.6 / w, 1.6 / h);
-        body.scale.set(w / m, h / m, 1);
-        grp.visible = true;
-      });
+      loader.load(
+        A[name],
+        (tex) => {
+          if (!tex.image || !tex.image.width) {
+            console.warn(`[home] textura sin imagen: ${name} (${A[name]})`);
+            return;
+          }
+          const w = tex.image.width;
+          const h = tex.image.height;
+          const m = Math.max(w, h);
+          tex.anisotropy = 8;
+          u.map.value = tex;
+          u.tx.value.set(1.6 / w, 1.6 / h);
+          body.scale.set(w / m, h / m, 1);
+          // La pieza solo aparece con su textura cargada: nunca un plano liso.
+          grp.visible = true;
+        },
+        undefined,
+        () => console.warn(`[home] no se pudo cargar la textura: ${name} (${A[name]})`),
+      );
       face.userData.i = i;
       return { name, grp, body, face, u, i, hot: 0, spin: 0 };
     });
@@ -418,13 +443,14 @@ export function mount(A) {
       );
     const pg = new T.BufferGeometry();
     pg.setAttribute("position", new T.BufferAttribute(pos, 3));
+    // Polvo muy tenue: sobre el crema limpio, más densidad se lee como suciedad.
     const motes = new T.Points(
       pg,
       new T.PointsMaterial({
-        color: 0xb88a45,
-        size: 0.035,
+        color: 0xc9a267,
+        size: 0.024,
         transparent: true,
-        opacity: 0.55,
+        opacity: 0.3,
         depthWrite: false,
       }),
     );
