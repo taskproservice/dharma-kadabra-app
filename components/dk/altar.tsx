@@ -143,6 +143,27 @@ export function Altar3D({ images, onReady, onFallback }: AltarProps) {
   const reduced = useReducedMotion();
   const [failed, setFailed] = useState(false);
 
+  /*
+    Con movimiento reducido, el CSS muestra el respaldo estático (`dk-calm`).
+    La clase ya viene puesta por el script del <head>, así que aquí solo se
+    reacciona a CAMBIOS de la preferencia. Si se tocara en el primer render se
+    vería un parpadeo: el estado arranca en `true` (para no montar el 3D antes
+    de saberlo) y la clase se quitaría un instante después.
+  */
+  const calmSynced = useRef(false);
+  useEffect(() => {
+    if (!calmSynced.current) {
+      calmSynced.current = true;
+      return;
+    }
+    document.documentElement.classList.toggle("dk-calm", reduced);
+  }, [reduced]);
+
+  // WebGL roto → el respaldo toma el relevo.
+  useEffect(() => {
+    document.documentElement.classList.toggle("dk-nogl", failed);
+  }, [failed]);
+
   useEffect(() => {
     if (reduced) return;
     const canvas = canvasRef.current;
@@ -638,8 +659,11 @@ export function Altar3D({ images, onReady, onFallback }: AltarProps) {
     };
   }, [reduced, images, onReady, onFallback]);
 
-  if (reduced) return null;
-
+  /*
+    La barra de lectura y el halo se montan siempre: son la firma visual del
+    prototipo y no dependen de WebGL. Solo el canvas de polvo (y el shader de
+    partículas) queda fuera con `prefers-reduced-motion`.
+  */
   return (
     <>
       {/* Polvo dorado y ondas de clic: canvas 2D a pantalla completa. */}
@@ -647,6 +671,7 @@ export function Altar3D({ images, onReady, onFallback }: AltarProps) {
         id="fx"
         ref={fxRef}
         aria-hidden="true"
+        hidden={reduced}
         className="pointer-events-none fixed inset-0 z-[60]"
       />
       {/* Halo que sigue al cursor. */}
@@ -654,6 +679,7 @@ export function Altar3D({ images, onReady, onFallback }: AltarProps) {
         id="halo"
         ref={haloRef}
         aria-hidden="true"
+        hidden={reduced}
         className="pointer-events-none fixed -left-[260px] -top-[260px] z-40 h-[520px] w-[520px] rounded-full mix-blend-soft-light"
         style={{
           background:

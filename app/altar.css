@@ -1,0 +1,40 @@
+/*
+ * Altar 3D · respaldo estático y estados del documento.
+ *
+ * Este archivo es CSS plano, NO pasa por Tailwind: las clases `js`, `dk-calm`
+ * y `dk-nogl` las pone JavaScript en <html>, así que el detector de clases de
+ * Tailwind v4 las considera muertas y borraba estas reglas.
+ *
+ * Regla del juego: los medallones de respaldo solo se ven cuando tienen que
+ * sustituir al canvas 3D. Si se dejaran siempre visibles, taparían el altar y
+ * la página parecería «plana» aunque el 3D estuviera funcionando.
+ */
+
+/* Sin JavaScript: el respaldo toma el relevo para que el hero no quede vacío. */
+html:not(.js) .dk-static-only,
+.dk-nogl .dk-static-only,
+.dk-calm .dk-static-only {
+  display: flex;
+}
+
+/* Con movimiento reducido, los rayos del fondo no giran. */
+.dk-calm .dk-rays {
+  animation: none !important;
+}
+
+/* Canvas 3D ausente: el hero se queda con el respaldo. */
+.dk-nogl #gl {
+  display: none;
+}
+
+/*
+ * El polvo (`fx`) y el halo llevan el atributo `hidden` cuando el visitante
+ * pidió menos movimiento. La regla de arriba para `.dk-static-only` usa
+ * `display:flex` y, por orden, podría resucitar un nodo oculto: aquí se
+ * devuelve el `display:none` con especificidad suficiente.
+ */
+.dk-static-only[hidden],
+#fx[hidden],
+#halo[hidden] {
+  display: none !important;
+}

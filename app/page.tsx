@@ -166,9 +166,16 @@ function Hero() {
             visitante no pidió menos movimiento. */}
         <Altar3D images={ALTAR_IMAGES} />
 
-        {/* Respaldo estático: es lo que se ve sin JS, sin WebGL o con
-            `prefers-reduced-motion`. Nunca se queda la pantalla vacía. */}
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+        {/*
+          Respaldo estático. Por defecto está oculto: si se dejara visible se
+          superpondría a los talismanes del canvas (los medallones tapaban el
+          altar y se veía «plano» aunque el 3D estuviera funcionando).
+          Aparece solo cuando hay que sustituir al 3D: sin JS (clase `no-js`),
+          sin WebGL (clase `dk-nogl` que pone el componente) o con
+          `prefers-reduced-motion` (clase `dk-calm`). Sin esa clase no ocupa ni
+          un píxel visible.
+        */}
+        <div className="dk-static-only pointer-events-none absolute inset-0 hidden items-center justify-center">
           <div className="grid grid-cols-2 gap-4 opacity-[.92]">
             {[DK_IMAGES.flor, DK_IMAGES.yantra, DK_IMAGES.gota, DK_IMAGES.moneda].map(
               (src, index) => (

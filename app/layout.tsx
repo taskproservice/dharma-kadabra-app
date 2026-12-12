@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
+import "./altar.css";
 
 // Fuentes autoalojadas vía next/font: se sirven desde el propio dominio,
 // se precargan, usan `font-display: swap` y generan un fallback métrico
@@ -47,6 +48,23 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="es" className={`${playfair.variable} ${cormorant.variable} ${inter.variable} ${montserrat.variable}`}>
+      <head>
+        {/*
+          Marca el documento según el entorno ANTES de pintar:
+          - `js`       el navegador tiene JavaScript (lo contrario = respaldo estático del hero)
+          - `dk-calm`  el visitante pidió menos movimiento
+          Se hace en un <script> inline porque un efecto de React llega tarde:
+          el hero ya se habría pintado vacío.
+        */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "document.documentElement.classList.add('js');" +
+              "if(matchMedia('(prefers-reduced-motion: reduce)').matches){" +
+              "document.documentElement.classList.add('dk-calm');}",
+          }}
+        />
+      </head>
       <body className="bg-sanctuary-parchment font-sans text-sanctuary-ink antialiased">{children}</body>
     </html>
   );
