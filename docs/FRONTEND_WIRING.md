@@ -273,3 +273,43 @@ En local, sin `DATABASE_URL`:
 - `GET /api/appointments` → `401` sin sesión
 
 Eso es **intencional**: los estados de error se pueden desarrollar sin DB. Para datos reales hace falta `DATABASE_URL` (ver §7 del contrato).
+
+---
+
+## 6. Estado real tras el PR «Frontend Real»
+
+El prototipo de Claude ya está portado a componentes de Next.js. Esta tabla es
+la fuente de verdad de qué está conectado y qué falta.
+
+| Pantalla | Archivo | Datos | Estado |
+|---|---|---|---|
+| Landing | `app/page.tsx` | equipo editorial, servicios, luna calculada en cliente | ✅ completa |
+| Tienda | `app/tienda/page.tsx` + `components/dk/store/*` | `GET /api/store/products?category=…` | ✅ conectada |
+| Carrito | `components/dk/store/cart-drawer.tsx` | `useCartStore` (persistido) | ✅ funciona · pago pendiente |
+| Agenda | `app/agenda/page.tsx` + `components/dk/agenda/*` | `useCollaborators` + `useAgenda` + `POST /api/appointments` | ✅ conectada |
+| Mi Cuenta | `app/mi-cuenta/page.tsx` + `components/dk/account/*` | sesión firmada + `GET/PATCH/DELETE /api/appointments` | ✅ conectada |
+| Restablecer | `app/mi-cuenta/restablecer/page.tsx` | `POST /api/customer-auth` (mode `reset`) | ✅ conectada |
+
+### 🟡 Modo demostración (sin base de datos)
+
+Si `DATABASE_URL` no está configurada, las APIs responden
+`503 { code: "DB_UNCONFIGURED" }`. En ese caso —y solo en ese— la tienda y la
+agenda **enseñan datos de muestra** con un aviso visible:
+
+- Tienda → piezas de `lib/data/products.ts` transformadas a `StoreProduct`.
+  Los botones dicen «Muestra» y no agregan al carrito.
+- Agenda → calendario con días pares libres y guías del set de retratos. El
+  botón de reserva dice «Agenda en preparación».
+
+En cuanto exista `DATABASE_URL`, el mismo código pinta los datos reales sin
+cambios: el modo muestra se apaga solo.
+
+### ⛔ Pendiente por decisión de negocio (no por código)
+
+| Elemento | Por qué no está |
+|---|---|
+| Pago con tarjeta | No hay pasarela. El botón dice «Próximamente». |
+| Anticipo de sesiones | Se informa el 20 % y se marca como pendiente; se cobra por fuera. |
+| Checkout por WhatsApp | Funciona si `NEXT_PUBLIC_STORE_WHATSAPP` tiene un número real. |
+| Newsletter | Sin backend; muestra el toast «Próximamente». |
+| Carta natal / prueba gratis | Sin backend; toast «Próximamente». |

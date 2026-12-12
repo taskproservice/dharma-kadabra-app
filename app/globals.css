@@ -1059,3 +1059,44 @@ html {
     scroll-behavior: auto;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Dharma Kadabra 2027 · Movimiento del sistema visual (prototipo de Claude)
+   Solo se registran aquí los keyframes que Tailwind v4 necesita resolver al
+   compilar las utilidades `animate-[dk-*]`. El resto del movimiento lo dan
+   las clases `motion-safe:` de Tailwind.
+   -------------------------------------------------------------------------- */
+
+@keyframes dk-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes dk-drift {
+  to {
+    transform: translate(18vw, 10vh) scale(1.25);
+  }
+}
+
+@keyframes dk-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Entrada suave para el contenido de página (tarjetas, listas, estados). */
+.dk-fade-up {
+  animation: dk-fade-up 0.5s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dk-fade-up {
+    animation: none;
+  }
+}

@@ -1,14 +1,13 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { CozyWidget } from "./cozy-widget";
-import { PremiumFooter } from "./premium-footer";
-import { PublicHeader } from "./public-header";
+import { PublicSiteHeader } from "@/components/dk/public-site-header";
+import { SiteFooter } from "@/components/dk/site-footer";
 
 /**
  * Plantilla de páginas legales (Aviso de Privacidad, Términos, Envíos).
- * Diseño Premium Orgánico: papiro (#F4EFE6), dorado (#C5A059) y café
- * (#2C241B), con header/footer públicos y Cozy.
+ * Usa el sistema visual dharma 2027 (`dk-*`): crema, oro y café, con la
+ * cabecera y el pie de página públicos del sitio.
  */
 export function LegalPage({
   eyebrow,
@@ -24,44 +23,44 @@ export function LegalPage({
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen flex-col bg-[#F4EFE6] text-[#2C241B]">
-      <PublicHeader />
+    <div className="flex min-h-screen flex-col bg-dk-crema text-dk-cafe">
+      <PublicSiteHeader />
 
-      <main className="flex-1 pt-[76px]">
+      <main className="flex-1">
         {/* Hero editorial */}
-        <section className="border-b border-[#C5A059]/20 bg-[#F4EFE6]">
+        <section className="border-b border-dk-linea bg-dk-crema pt-[104px]">
           <div className="mx-auto max-w-3xl px-5 pb-10 pt-10 sm:px-8 sm:pt-14">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 font-[family-name:var(--font-montserrat)] text-[10px] font-medium text-[#6B4E1E] transition hover:text-[#2C241B]"
+              className="inline-flex items-center gap-2 text-[10px] font-medium uppercase tracking-[.16em] text-dk-oro-tinta transition hover:text-dk-cafe"
             >
               <ArrowLeft size={14} aria-hidden="true" /> Volver al inicio
             </Link>
-            <p className="mt-7 flex items-center gap-4 font-[family-name:var(--font-montserrat)] text-[10px] font-semibold uppercase tracking-[.3em] text-[#8B6914]">
-              <span aria-hidden="true" className="h-px w-10 bg-[#C5A059]" />
+            <p className="mt-7 flex items-center gap-4 text-[11px] font-semibold uppercase tracking-[.28em] text-dk-oro-tinta">
+              <span aria-hidden="true" className="h-px w-10 bg-dk-oro" />
               {eyebrow}
             </p>
-            <h1 className="mt-4 font-display text-4xl leading-[1.05] text-[#2C241B] sm:text-5xl">
+            <h1 className="mt-4 font-serif text-[clamp(2rem,5vw,3.5rem)] leading-[1.08] text-dk-cafe">
               {title}
             </h1>
-            <p className="mt-4 max-w-2xl font-[family-name:var(--font-montserrat)] text-sm leading-7 text-[#3D352B]">
+            <p className="mt-4 max-w-2xl text-[15px] leading-[1.75] text-dk-humo">
               {intro}
             </p>
-            <p className="mt-4 font-[family-name:var(--font-montserrat)] text-xs uppercase tracking-[.2em] text-[#8A7F6E]">
+            <p className="mt-4 text-[10px] uppercase tracking-[.2em] text-dk-humo/70">
               Última actualización: {updated}
             </p>
           </div>
         </section>
 
         {/* Contenido */}
-        <article className="mx-auto max-w-3xl px-5 py-10 sm:px-8 sm:py-14">
+        <article className="mx-auto max-w-3xl px-[clamp(20px,6vw,104px)] py-12">
           <div className="space-y-10">{children}</div>
 
-          <div className="mt-14 rounded-2xl border border-[#C5A059]/40 bg-[#FCFAF5] p-6 text-center">
-            <p className="font-display text-xl italic text-[#6B4E1E]">¿Tienes dudas?</p>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#3D352B]">
+          <div className="mt-14 rounded-[24px] border border-dk-linea bg-white/60 p-6 text-center">
+            <p className="font-serif text-xl italic text-dk-oro-tinta">¿Tienes dudas?</p>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-dk-humo">
               Escríbenos a{" "}
-              <a href="mailto:hola@dharmakadabra.mx" className="font-semibold text-[#8B6914] underline decoration-[#C5A059] underline-offset-4 transition hover:text-[#2C241B]">
+              <a href="mailto:hola@dharmakadabra.mx" className="font-semibold text-dk-oro-tinta underline decoration-dk-oro underline-offset-4 transition hover:text-dk-cafe">
                 hola@dharmakadabra.mx
               </a>{" "}
               y te acompañamos con gusto.
@@ -70,8 +69,7 @@ export function LegalPage({
         </article>
       </main>
 
-      <PremiumFooter />
-      <CozyWidget />
+      <SiteFooter />
     </div>
   );
 }
@@ -79,11 +77,11 @@ export function LegalPage({
 export function LegalSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="flex items-center gap-4 font-display text-2xl text-[#2C241B]">
-        <span aria-hidden="true" className="h-px w-8 shrink-0 bg-[#C5A059]" />
+      <h2 className="flex items-center gap-4 font-serif text-2xl text-dk-cafe">
+        <span aria-hidden="true" className="h-px w-8 shrink-0 bg-dk-oro" />
         {title}
       </h2>
-      <div className="mt-4 space-y-4 pl-0 font-[family-name:var(--font-montserrat)] text-sm leading-7 text-[#3D352B] sm:pl-12">
+      <div className="mt-4 space-y-4 pl-0 text-sm leading-7 text-dk-humo sm:pl-12">
         {children}
       </div>
     </section>
@@ -92,7 +90,7 @@ export function LegalSection({ title, children }: { title: string; children: Rea
 
 export function LegalList({ items }: { items: string[] }) {
   return (
-    <ul className="list-disc space-y-2 pl-5 marker:text-[#C5A059]">
+    <ul className="list-disc space-y-2 pl-5 marker:text-dk-oro">
       {items.map((item) => (
         <li key={item}>{item}</li>
       ))}
