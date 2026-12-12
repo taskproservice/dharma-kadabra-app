@@ -17,8 +17,23 @@ export const dynamic = "force-dynamic";
  * Es público a propósito: sirve para comprobar el despliegue desde el
  * navegador. Solo devuelve conteos y nombres de categoría.
  */
+/**
+ * Sello del despliegue que está respondiendo. Sirve para zanjar de una vez la
+ * pregunta «¿esta URL ya tiene mi código?» sin abrir el panel de Vercel:
+ * basta comparar `build.commit` con el HEAD de la rama.
+ */
+function buildStamp() {
+  const sha = (process.env.VERCEL_GIT_COMMIT_SHA ?? "").trim();
+  return {
+    commit: sha ? sha.slice(0, 7) : null,
+    ref: (process.env.VERCEL_GIT_COMMIT_REF ?? "").trim() || null,
+    environment: (process.env.VERCEL_ENV ?? "").trim() || null,
+  };
+}
+
 export async function GET() {
   const hasUrl = Boolean((process.env.DATABASE_URL ?? "").trim());
+  const build = buildStamp();
 
   if (!hasUrl) {
     return NextResponse.json(
@@ -27,6 +42,7 @@ export async function GET() {
         mode: "demo",
         code: "DB_UNCONFIGURED",
         hint: "Falta DATABASE_URL. La tienda está enseñando piezas de muestra.",
+        build,
       },
       { status: 503 },
     );
@@ -51,6 +67,7 @@ export async function GET() {
       {
         connected: true,
         mode: "live",
+        build,
         products: { total, published },
         categories,
         hint:
@@ -74,6 +91,7 @@ export async function GET() {
         hint: missingTable
           ? "La base responde pero faltan las tablas. Corre `npm run db:push`."
           : "No se pudo consultar la base. Revisa DATABASE_URL y que el proyecto de Supabase esté activo.",
+        build,
       },
       { status: 503 },
     );
