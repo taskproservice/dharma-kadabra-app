@@ -146,11 +146,13 @@ export function SiteHeader({ activeId }: { activeId?: string }) {
     <>
       <header
         className={cx(
-          "fixed inset-x-3 top-[10px] z-50 flex items-center justify-between gap-3 rounded-full px-[14px] py-2",
-          "bg-[rgba(251,249,244,.72)] shadow-[0_10px_40px_-18px_rgba(70,48,24,.35)] backdrop-blur-[18px] backdrop-saturate-150",
+          "fixed inset-x-3 top-[10px] z-50 flex items-center justify-between gap-3 rounded-full border px-[14px] py-2",
+          // Glassmorphism: blanco semitransparente, blur de 12px y filete dorado.
+          "border-[rgba(197,155,95,.28)] bg-white/70 shadow-[0_10px_36px_-18px_rgba(120,84,33,.30)]",
+          "backdrop-blur-[12px] backdrop-saturate-150",
           // En móvil se vuelve una barra menos redondeada (igual que el prototipo).
           "max-[1180px]:rounded-3xl",
-          scrolled && "bg-[rgba(251,249,244,.9)]",
+          scrolled && "bg-white/85 shadow-[0_14px_40px_-20px_rgba(120,84,33,.38)]",
         )}
       >
         <DkBrand />
@@ -161,11 +163,15 @@ export function SiteHeader({ activeId }: { activeId?: string }) {
               key={item.id}
               href={`#${item.id}`}
               data-nav={item.id}
+              /*
+                Sin fondo negro: el estado activo lo pinta `.dk-home [data-nav].on`
+                (resplandor dorado + filete inferior). main.js es quien mueve la
+                clase `on` con el scroll-spy, así que aquí solo se deja la base.
+              */
               className={cx(
-                "flex flex-col items-center gap-[3px] rounded-[18px] px-[11px] py-[7px] text-[11px] transition",
-                "hover:-translate-y-0.5 hover:bg-dk-oro/14",
-                activeId === item.id ? "bg-dk-cafe text-dk-crema" : "text-dk-cafe",
-                activeId === item.id ? "[&_svg]:text-dk-oro" : "[&_svg]:text-dk-oro-tinta",
+                "flex flex-col items-center justify-center gap-[3px] rounded-[18px] px-[11px] py-[7px]",
+                "text-[11px] leading-none transition-colors",
+                "text-dk-cafe hover:bg-dk-oro/12 [&_svg]:text-dk-oro-tinta",
               )}
               aria-current={activeId === item.id ? "true" : undefined}
             >
@@ -196,7 +202,7 @@ export function SiteHeader({ activeId }: { activeId?: string }) {
       {/* Barra inferior en móvil / tablet (el prototipo la ancla abajo). */}
       <nav
         aria-label="Navegación"
-        className="fixed inset-x-2 bottom-[calc(8px+env(safe-area-inset-bottom))] z-50 flex justify-between gap-1 overflow-x-auto rounded-3xl bg-[rgba(251,249,244,.95)] p-[6px] shadow-[0_8px_34px_-10px_rgba(70,48,24,.45)] min-[1180px]:hidden"
+        className="fixed inset-x-2 bottom-[calc(8px+env(safe-area-inset-bottom))] z-50 flex justify-between gap-1 overflow-x-auto rounded-3xl border border-[rgba(197,155,95,.24)] bg-white/80 p-[6px] shadow-[0_8px_34px_-10px_rgba(120,84,33,.35)] backdrop-blur-[12px] min-[1180px]:hidden"
       >
         {NAV.map((item) => (
           <a
@@ -204,8 +210,9 @@ export function SiteHeader({ activeId }: { activeId?: string }) {
             href={`#${item.id}`}
             data-nav={item.id}
             className={cx(
-              "flex flex-1 flex-col items-center gap-[3px] rounded-[14px] px-1.5 py-1.5 text-center text-[9px] leading-tight transition",
-              activeId === item.id ? "bg-dk-cafe text-dk-crema [&_svg]:text-dk-oro" : "text-dk-cafe [&_svg]:text-dk-oro-tinta",
+              "flex flex-1 flex-col items-center justify-center gap-[3px] rounded-[14px] px-1.5 py-1.5",
+              "text-center text-[9px] leading-tight transition-colors",
+              "text-dk-cafe [&_svg]:text-dk-oro-tinta",
             )}
             aria-current={activeId === item.id ? "true" : undefined}
           >

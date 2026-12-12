@@ -232,21 +232,26 @@ export function mount(A) {
     const loader = new T.TextureLoader();
 
     const vs = `varying vec2 v; void main(){v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
-    const fs = `uniform sampler2D map; uniform vec2 L, tx; uniform float t, hot, side, seed; varying vec2 v;
+    const fs = `uniform sampler2D map; uniform vec2 L, tx; uniform float t, hot, side, seed, isBack; varying vec2 v;
   float h(vec2 p){ vec4 c=texture2D(map,p); return dot(c.rgb,vec3(.33))*c.a; }
   void main(){
     vec4 c=texture2D(map,v);
     // Umbral bajo a propósito: los .webp llevan bordes suaves y con .04 se
     // recortaban las puntas y los filos finos de la piedra.
     if(c.a<.02) discard;
-    // Canto (las capas que dan grosor): gris-beige de PIEDRA, no oro plano.
-    // Así, cuando la pieza gira y el canto asoma, lee como filo de mineral.
+    // Canto (las capas que dan grosor): metal pulido, de gris claro a blanco,
+    // con una banda de brillo. Ya no es un color plano.
     if(side>.5){
-      vec3 stone=mix(vec3(.58,.56,.52),vec3(.78,.75,.69),v.y);
-      gl_FragColor=vec4(stone*(.86+.18*hot), c.a*.85); return;
+      float sheen=smoothstep(.10,.34,v.y)*(1.-smoothstep(.46,.78,v.y));
+      vec3 metal=mix(vec3(.60,.58,.54),vec3(.97,.96,.93),v.y)+sheen*.24;
+      gl_FragColor=vec4(metal*(.90+.10*hot), c.a*.9); return;
     }
     vec3 n=normalize(vec3((h(v-vec2(tx.x,0.))-h(v+vec2(tx.x,0.)))*2.6,(h(v-vec2(0.,tx.y))-h(v+vec2(0.,tx.y)))*2.6,1.));
-    vec3 l=normalize(vec3(L,.75));
+    // La cara trasera está girada 180° en Y: su eje local X apunta al revés que
+    // el de la cámara, así que se espeja la luz para que el reflejo coincida con
+    // el del frente al girar la moneda.
+    vec2 Ls = isBack>.5 ? vec2(-L.x, L.y) : L;
+    vec3 l=normalize(vec3(Ls,.75));
     // Exponente 32: reflejo más cerrado, lectura de cristal pulido.
     float d=dot(n,l); float s=pow(max(dot(n,normalize(l+vec3(0.,0.,1.))),0.),32.);
     float sweep=smoothstep(.09,0.,abs(v.x+v.y*.6-mod(t*.22+seed,3.2)+.4));
@@ -302,9 +307,9 @@ export function mount(A) {
         seed: { value: i * 0.41 },
       };
       const geo = new T.PlaneGeometry(1, 1);
-      const mat = (side) =>
+      const mat = (side, back = 0) =>
         new T.ShaderMaterial({
-          uniforms: { ...u, side: { value: side } },
+          uniforms: { ...u, side: { value: side }, isBack: { value: back } },
           vertexShader: vs,
           fragmentShader: fs,
           transparent: true,
@@ -322,9 +327,21 @@ export function mount(A) {
         m.renderOrder = 1;
         body.add(m);
       }
-      const face = new T.Mesh(geo, mat(0));
+      const face = new T.Mesh(geo, mat(0, 0));
       face.renderOrder = 2;
       body.add(face);
+
+      /*
+        Cara trasera: mismo plano, misma textura y mismo shader, girada 180° en
+        Y y pegada al fondo de la pila (12 capas × 0.006 = 0.072). Sin ella, al
+        girar la moneda se veía el interior del canto en vez de la piedra.
+        renderOrder 0 para que se dibuje la primera: siempre está detrás.
+      */
+      const faceBack = new T.Mesh(geo, mat(0, 1));
+      faceBack.rotation.y = Math.PI;
+      faceBack.position.z = -0.072;
+      faceBack.renderOrder = 0;
+      body.add(faceBack);
       const sh = new T.Mesh(
         geo,
         new T.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }),
