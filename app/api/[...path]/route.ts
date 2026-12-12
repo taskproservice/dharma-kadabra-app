@@ -40,8 +40,8 @@ type HandlerContext = { params: Promise<unknown> };
  */
 const routeHandlers: Record<string, HandlerGroup> = {
   analytics: { GET: analytics.GET },
-  appointments: { POST: appointments.POST },
-  "appointments/[id]": { PATCH: appointmentById.PATCH },
+  appointments: { GET: appointmentById.GET, POST: appointments.POST },
+  "appointments/[id]": { GET: appointmentById.GET, PATCH: appointmentById.PATCH, DELETE: appointmentById.DELETE },
   "auth/forgot-password": { POST: forgotPassword.POST },
   "auth/[...nextauth]": { GET: nextAuth.GET, POST: nextAuth.POST },
   availability: { GET: availability.GET },
@@ -50,7 +50,7 @@ const routeHandlers: Record<string, HandlerGroup> = {
   cozy: { POST: cozy.POST },
   "cron/notifications": { GET: notifications.GET, POST: notifications.POST },
   "customer-auth": { POST: customerAuth.POST, DELETE: customerAuth.DELETE },
-  events: { POST: events.POST },
+  events: { GET: events.GET, POST: events.POST },
   "pos/checkout": { POST: checkout.POST },
   products: {
     GET: products.GET,
