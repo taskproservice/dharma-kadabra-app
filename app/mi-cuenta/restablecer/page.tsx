@@ -31,7 +31,7 @@ export default async function PasswordResetPage({
   return (
     <DkToastProvider>
       <PublicSiteHeader />
-      <main className="overflow-x-clip bg-dk-crema text-dk-cafe">
+      <main className="bg-dk-crema text-dk-cafe">
         <section className="px-[clamp(20px,6vw,104px)] pb-[clamp(64px,9vw,120px)] pt-[118px]">
           <div className="mx-auto w-full max-w-[540px]">
             <div className="text-center">
