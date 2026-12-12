@@ -926,9 +926,39 @@ html {
   height: 100vh;
   height: 100svh;
   overflow: hidden;
-  background: radial-gradient(120% 90% at 68% 42%, #fffdf8, #f6efe3 52%, #ece0cc);
+  /*
+    Fondo limpio institucional: blanco puro → crema de marca. El #ece0cc del
+    prototipo arrastraba un tono beige-marrón que ensuciaba el 3D.
+  */
+  background: radial-gradient(
+    120% 90% at 68% 42%,
+    #ffffff 0%,
+    #fdfbf7 40%,
+    #f8f5f0 72%,
+    #f6f1e9 100%
+  );
   font: 15px/1.7 var(--sans);
   color: var(--cafe);
+}
+.dk-home #stage::before {
+  /*
+    Empalme con la tarjeta lunar: la sección siguiente es `--arena` (#EFE6D8).
+    Como el `#stage` es sticky, su borde inferior se ve junto a esa sección
+    durante 320vh; esta banda funde el crema limpio en el arena exacto para que
+    no aparezca una línea ni un corte. Va antes de los hijos en el DOM, así que
+    se pinta por debajo del canvas: los talismanes no se velan.
+  */
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: min(200px, 18vh);
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(239, 230, 216, 0) 0%,
+    rgba(239, 230, 216, 0.45) 58%,
+    #efe6d8 100%
+  );
 }
 .dk-home .rays {
   position: absolute;
@@ -950,7 +980,8 @@ html {
   height: 56vmax;
   border-radius: 50%;
   filter: blur(60px);
-  background: radial-gradient(circle, rgba(197, 155, 95, 0.34), transparent 65%);
+  /* Dorado más claro: aporta luz sin el velo marrón sobre el crema. */
+  background: radial-gradient(circle, rgba(216, 182, 124, 0.22), transparent 65%);
   animation: dkx-drift 16s ease-in-out infinite alternate;
 }
 .dk-home .aura + .aura {

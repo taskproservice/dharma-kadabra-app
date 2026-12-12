@@ -236,12 +236,14 @@ export function mount(A) {
   float h(vec2 p){ vec4 c=texture2D(map,p); return dot(c.rgb,vec3(.33))*c.a; }
   void main(){
     vec4 c=texture2D(map,v); if(c.a<.04) discard;
-    if(side>.5){ gl_FragColor=vec4(mix(vec3(.45,.32,.17),vec3(.78,.63,.40),v.y)+hot*.08, c.a); return; }
+    // Canto de la pieza: dorado claro y translúcido. Antes era cafe (.45,.32,.17)
+    // y las 12 capas apiladas se leían como una mancha marrón sólida.
+    if(side>.5){ gl_FragColor=vec4(mix(vec3(.84,.71,.49),vec3(.95,.88,.69),v.y)+hot*.05, c.a*.5); return; }
     vec3 n=normalize(vec3((h(v-vec2(tx.x,0.))-h(v+vec2(tx.x,0.)))*2.6,(h(v-vec2(0.,tx.y))-h(v+vec2(0.,tx.y)))*2.6,1.));
     vec3 l=normalize(vec3(L,.75));
     float d=dot(n,l); float s=pow(max(dot(n,normalize(l+vec3(0.,0.,1.))),0.),28.);
     float sweep=smoothstep(.09,0.,abs(v.x+v.y*.6-mod(t*.22+seed,3.2)+.4));
-    vec3 col=c.rgb*(.62+.52*d) + vec3(1.,.9,.68)*(s*(.35+hot*.5)+sweep*.22+hot*.06);
+    vec3 col=c.rgb*(.80+.38*d) + vec3(1.,.95,.8)*(s*(.30+hot*.42)+sweep*.20+hot*.05);
     gl_FragColor=vec4(col,c.a);
   }`;
 
@@ -250,8 +252,8 @@ export function mount(A) {
       c.width = c.height = 128;
       const x = c.getContext("2d");
       const gr = x.createRadialGradient(64, 64, 4, 64, 64, 64);
-      gr.addColorStop(0, "rgba(90,62,30,.34)");
-      gr.addColorStop(1, "rgba(90,62,30,0)");
+      gr.addColorStop(0, "rgba(150,112,62,.16)");
+      gr.addColorStop(1, "rgba(150,112,62,0)");
       x.fillStyle = gr;
       x.fillRect(0, 0, 128, 128);
       return new T.CanvasTexture(c);
