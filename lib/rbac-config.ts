@@ -166,11 +166,14 @@ export type ApiResource =
  */
 export const API_PERMISSIONS: Record<ApiResource, Partial<Record<ApiAction, readonly Role[]>>> = {
   appointments: {
-    GET: ["ADMIN", "ENGINEER", "COLLABORATOR"],
+    // GET/DELETE incluyen CLIENT: el handler de /api/appointments/[id] limita
+    // el alcance a las citas propias de la sesión (cliente) o a las del
+    // colaborador asignado. Nunca se pueden leer ni cancelar citas ajenas.
+    GET: ["ADMIN", "ENGINEER", "COLLABORATOR", "CLIENT"],
     POST: ["ADMIN", "COLLABORATOR", "CLIENT"],
     PUT: ["ADMIN", "COLLABORATOR", "CLIENT"],
     PATCH: ["ADMIN", "COLLABORATOR", "CLIENT"],
-    DELETE: ["ADMIN"],
+    DELETE: ["ADMIN", "CLIENT"],
   },
   events: {
     GET: ["ADMIN", "ENGINEER", "MARKETING", "COLLABORATOR"],

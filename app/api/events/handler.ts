@@ -6,6 +6,49 @@ import { authorize } from "../../../lib/rbac";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * GET /api/events?upcoming=true
+ *
+ * Eventos rituales publicados para la landing y la agenda.
+ * Es PÚBLICO (sin sesión): solo expone contenido editorial y las piezas
+ * vinculadas con sus campos públicos (sin costo, margen ni stock).
+ * `upcoming=true` limita a los eventos de hoy en adelante.
+ * Nunca lanza error: si la base falla devuelve una lista vacía.
+ */
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const upcoming = searchParams.get("upcoming") === "true";
+
+  try {
+    const events = await prisma.specialEvent.findMany({
+      where: upcoming ? { date: { gte: new Date() } } : undefined,
+      orderBy: { date: "asc" },
+      include: {
+        products: {
+          select: {
+            id: true,
+            sku: true,
+            name: true,
+            description: true,
+            price: true,
+            currency: true,
+            imageUrl: true,
+            category: true,
+            availability: true,
+          },
+        },
+      },
+    });
+    return NextResponse.json(
+      { events, total: events.length },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  } catch (error) {
+    console.error("Error al consultar los eventos:", error);
+    return NextResponse.json({ events: [], total: 0 });
+  }
+}
+
 const eventSchema = z.object({
   title: z.string().trim().min(3).max(160),
   description: z.string().trim().min(5).max(2000),
