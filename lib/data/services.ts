@@ -42,3 +42,20 @@ export const services: Service[] = [
 /** Precio de sesión en MXN: `$1,600 MXN`. */
 export const formatSessionPrice = (price: number) =>
   `$${new Intl.NumberFormat("es-MX").format(price)} MXN`;
+
+/**
+ * Landing pública de cada lectura (Fase 2).
+ *
+ * El slug legible (`akashicos`, `runas`) es el de la URL; el `id` sigue siendo
+ * el que valida `POST /api/appointments`, así que no se mezclan.
+ */
+export const LECTURA_SLUG: Record<string, string> = {
+  "registros-akashicos": "akashicos",
+  "lectura-de-runas": "runas",
+};
+
+/** `/lecturas/akashicos` · `/lecturas/runas` · `/lecturas` como respaldo. */
+export const lecturaHref = (serviceId: string) => {
+  const slug = LECTURA_SLUG[serviceId];
+  return slug ? `/lecturas/${slug}` : "/lecturas";
+};

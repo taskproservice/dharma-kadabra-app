@@ -121,6 +121,16 @@ export function SiteFooter() {
                 Registros akáshicos
               </Link>
             </li>
+            <li>
+              <Link href="/lecturas" className="transition hover:text-dk-oro">
+                Las lecturas
+              </Link>
+            </li>
+            <li>
+              <Link href="/equipo" className="transition hover:text-dk-oro">
+                Equipo
+              </Link>
+            </li>
           </ul>
         </div>
 

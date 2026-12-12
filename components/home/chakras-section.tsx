@@ -1,0 +1,131 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { CHAKRAS } from "@/lib/chakras";
+
+/**
+ * Piedras de los siete chakras · sección nueva de la Fase 2.
+ *
+ * Es la única sección con color nuevo: índigo noche `#1D1830` (§0 del documento
+ * maestro). El 3D se carga con import dinámico para que `three` no entre en
+ * otras rutas, y si el navegador no puede crear el contexto WebGL se cae a una
+ * esfera en CSS con el mismo degradado de la piedra elegida.
+ */
+type Api = { elegir: (i: number) => void; destroy: () => void };
+
+export function ChakrasSection() {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const apiRef = useRef<Api | null>(null);
+  const [indice, setIndice] = useState(3);
+  const [sinGl, setSinGl] = useState(false);
+  const piedra = CHAKRAS[indice];
+
+  useEffect(() => {
+    let cancelado = false;
+    let destroy: (() => void) | undefined;
+
+    import("./chakras-3d.js")
+      .then((mod) => {
+        if (cancelado || !canvasRef.current) return;
+        try {
+          const api = mod.mountChakras(canvasRef.current, CHAKRAS, setIndice) as Api;
+          apiRef.current = api;
+          destroy = api.destroy;
+        } catch {
+          // Sin WebGL: la sección sigue siendo usable con la esfera en CSS.
+          setSinGl(true);
+        }
+      })
+      .catch(() => setSinGl(true));
+
+    return () => {
+      cancelado = true;
+      destroy?.();
+      apiRef.current = null;
+    };
+  }, []);
+
+  return (
+    <section id="piedras" className="relative overflow-hidden bg-[#1D1830] py-[clamp(64px,8vw,120px)]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_0%,rgba(197,155,95,.16),transparent_70%)]"
+      />
+      <div className="relative mx-auto grid w-full max-w-[1180px] gap-10 px-[clamp(20px,6vw,104px)] lg:grid-cols-[1.05fr_1fr] lg:items-center">
+        <div>
+          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[.28em] text-dk-oro">
+            Siete centros · siete piedras
+          </p>
+          <h2 className="font-serif text-[clamp(30px,4.4vw,54px)] leading-[1.1] text-[#F8F5F0]">
+            Piedras de los <em className="italic text-dk-oro">siete chakras</em>
+          </h2>
+          <p className="mt-4 max-w-[46ch] text-[15px] leading-relaxed text-[#cfc7dd]">
+            Toca una esfera y conoce la piedra que tradicionalmente la acompaña.
+          </p>
+
+          <div aria-live="polite" className="mt-8 min-h-[132px]">
+            <p className="text-[10px] font-semibold uppercase tracking-[.24em] text-dk-oro">
+              Chakra {piedra.chakra}
+            </p>
+            <h3 className="mt-1 font-serif text-[clamp(24px,3vw,34px)] text-[#F8F5F0]">
+              {piedra.piedra}
+            </h3>
+            <p className="mt-1 text-sm text-[#cfc7dd]">{piedra.intencion}</p>
+            <a
+              href="/tienda"
+              className="mt-5 inline-flex min-h-[44px] items-center rounded-full border border-[rgba(197,155,95,.45)] px-6 text-[11px] font-semibold uppercase tracking-[.22em] text-[#F8F5F0] transition hover:bg-dk-oro/15"
+            >
+              Ver en la tienda →
+            </a>
+          </div>
+
+          <div role="group" aria-label="Elegir chakra" className="mt-8 flex flex-wrap gap-2">
+            {CHAKRAS.map((q, n) => (
+              <button
+                key={q.slug}
+                type="button"
+                aria-pressed={n === indice}
+                onClick={() => {
+                  setIndice(n);
+                  apiRef.current?.elegir(n);
+                }}
+                className={
+                  "flex items-center gap-2 rounded-full border px-3 py-2 text-[11px] tracking-wide transition " +
+                  (n === indice
+                    ? "border-dk-oro/70 bg-white/10 text-[#F8F5F0]"
+                    : "border-white/15 text-[#cfc7dd] hover:border-dk-oro/40 hover:text-[#F8F5F0]")
+                }
+              >
+                <i
+                  aria-hidden="true"
+                  className="block h-2.5 w-2.5 rounded-full"
+                  style={{ background: q.c[1] }}
+                />
+                {q.chakra}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="relative mx-auto aspect-square w-full max-w-[560px]">
+          {sinGl ? (
+            <div
+              className="absolute inset-0 m-auto h-3/5 w-3/5 rounded-full"
+              style={{
+                background: `radial-gradient(circle at 35% 30%, ${piedra.c[2]}, ${piedra.c[1]} 45%, ${piedra.c[0]})`,
+                boxShadow: "0 30px 70px -30px rgba(0,0,0,.8)",
+              }}
+            />
+          ) : (
+            <canvas
+              ref={canvasRef}
+              className="h-full w-full touch-pan-y"
+              role="img"
+              aria-label={`Esfera de ${piedra.piedra}`}
+            />
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
