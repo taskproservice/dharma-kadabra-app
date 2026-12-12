@@ -6,7 +6,7 @@
  */
 
 import type { Metadata } from "next";
-import { PublicSiteHeader } from "@/components/dk/public-site-header";
+import { SiteHeader } from "@/components/dk/site-header";
 import { SiteFooter } from "@/components/dk/site-footer";
 import { BookingAgenda } from "@/components/dk/agenda/booking-agenda";
 import { DkToastProvider, Kicker, SectionTitle } from "@/components/dk/ui";
@@ -33,7 +33,7 @@ export default async function AgendaPage({
 
   return (
     <DkToastProvider>
-      <PublicSiteHeader />
+      <SiteHeader />
       <main className="bg-dk-crema text-dk-cafe">
         <section className="px-[clamp(20px,6vw,104px)] pb-2 pt-[118px]">
           <div className="mx-auto w-full max-w-[1240px]">

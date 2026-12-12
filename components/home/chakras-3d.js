@@ -2,7 +2,8 @@ import * as T from "three";
 
 /**
  * Siete esferas de piedra generadas por shader (sin imágenes).
- * Portado de `docs/fase-2/componentes/chakras3d.js`.
+ * Portado de `docs/fase-3/componentes/chakras3d.js` (la versión de la Fase 3
+ * sube la exposición del shader para que las piedras funcionen sobre crema).
  *
  * Devuelve `{ elegir, destroy }`. `elegir(i)` lleva la esfera `i` al centro.
  * El componente que lo monta debe capturar la excepción: si no hay WebGL,
@@ -30,7 +31,7 @@ export function mountChakras(canvas, piedras, alElegir) {
     col=mix(col,c,smoothstep(.62,.82,m));
     vec3 N=normalize(n), V=normalize(w), L=normalize(vec3(-.5,.7,.6));
     float d=max(dot(N,L),0.), sp=pow(max(dot(reflect(-L,N),V),0.),60.), fr=pow(1.-max(dot(N,V),0.),2.5);
-    col*=.38+.8*d;
+    col*=.62+.62*d;
     col+=vec3(1.)*sp*.9 + pow(max(dot(reflect(-normalize(vec3(.6,-.3,.5)),N),V),0.),18.)*c*.35;
     col+=mix(b,c,.6)*fr*(.55+hot*.8);
     gl_FragColor=vec4(col,1.);

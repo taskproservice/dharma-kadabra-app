@@ -13,9 +13,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { SiteFooter } from "@/components/dk/site-footer";
-import { PublicSiteHeader } from "@/components/dk/public-site-header";
+import { SiteHeader } from "@/components/dk/site-header";
 import { DK_IMAGES } from "@/components/dk/media";
-import { DkCartDrawer } from "@/components/dk/store/cart-drawer";
 import { StoreCatalog } from "@/components/dk/store/store-catalog";
 import {
   DkButtonLink,
@@ -41,7 +40,7 @@ const CATEGORY_STORY = [
 export default function TiendaPage() {
   return (
     <DkToastProvider>
-      <PublicSiteHeader />
+      <SiteHeader />
       <main className="bg-dk-crema text-dk-cafe">
         {/* Hero */}
         <section className="relative overflow-hidden px-[clamp(20px,6vw,104px)] pb-[clamp(40px,6vw,72px)] pt-[118px]">
@@ -120,7 +119,6 @@ export default function TiendaPage() {
         </section>
       </main>
       <SiteFooter />
-      <DkCartDrawer />
     </DkToastProvider>
   );
 }

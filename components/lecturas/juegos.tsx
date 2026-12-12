@@ -4,7 +4,8 @@ import { useState } from "react";
 
 /**
  * Juegos de las landings de lectura · portados de
- * `docs/fase-2/componentes/Lectura.jsx`.
+ * `docs/fase-2/componentes/Lectura.jsx` y realineados al tema claro de la
+ * Fase 3 (piedra beige, libro marfil y texto café, como `dk.css`).
  *
  * Son una invitación a reflexionar, no una lectura: no calculan destinos ni
  * guardan nada. El texto de la intención vive solo en memoria y nunca sale del
@@ -53,7 +54,7 @@ export function TirarRuna() {
           setTirada((n) => n + 1);
         }}
         aria-label="Sacar una runa"
-        className="grid h-[132px] w-[132px] place-items-center rounded-full bg-[radial-gradient(circle_at_36%_30%,#4b4038,#2c221e_62%,#1a1310)] font-serif text-[46px] text-dk-oro shadow-[inset_0_0_0_1px_rgba(197,155,95,.55),0_24px_50px_-24px_rgba(0,0,0,.7)] transition hover:scale-[1.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-dk-oro motion-reduce:animate-none [animation:dk-sale_.6s_ease]"
+        className="grid h-[150px] w-[132px] place-items-center rounded-[46%_54%_44%_56%/52%_48%_52%_48%] bg-[radial-gradient(circle_at_35%_28%,#f3eadb,#c9b394_55%,#8d7458)] font-serif text-[64px] leading-none text-[#4a3018] shadow-[0_28px_38px_-22px_rgba(60,40,20,.55),inset_-8px_-12px_26px_rgba(70,45,20,.35)] transition hover:-translate-y-1.5 hover:rotate-[-3deg] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-dk-oro motion-reduce:animate-none [animation:dk-sale_.7s_ease]"
       >
         {runa ? runa[0] : "?"}
       </button>
@@ -61,17 +62,17 @@ export function TirarRuna() {
       <div aria-live="polite" className="mt-6 min-h-[84px]">
         {runa ? (
           <>
-            <h3 className="font-serif text-[26px] text-[#F8F5F0]">{runa[1]}</h3>
-            <p className="mt-1 text-sm text-[#cfc7dd]">Palabra para hoy: {runa[2]}.</p>
+            <h3 className="font-serif text-[26px] text-dk-cafe">{runa[1]}</h3>
+            <p className="mt-1 text-sm text-dk-humo">Palabra para hoy: {runa[2]}.</p>
           </>
         ) : (
-          <p className="text-sm leading-relaxed text-[#cfc7dd]">
+          <p className="text-sm leading-relaxed text-dk-humo">
             Respira, piensa en tu pregunta y toca la piedra.
           </p>
         )}
       </div>
 
-      <small className="mt-2 max-w-[38ch] text-[11px] leading-relaxed text-[#a99fbb]">
+      <small className="mt-2 max-w-[38ch] text-[11px] leading-relaxed text-dk-humo">
         Es una invitación a reflexionar, no sustituye una sesión.
       </small>
     </div>
@@ -87,15 +88,15 @@ export function PrepararIntencion() {
     <div className="mx-auto flex max-w-[560px] flex-col items-center text-center">
       <div
         className={
-          "grid min-h-[190px] w-full place-items-center rounded-[14px_14px_70px_14px] border px-7 py-8 transition-all duration-500 " +
+          "grid h-[300px] w-[240px] place-items-center rounded-[8px_22px_22px_8px] border-0 px-6 py-8 transition-all duration-700 " +
           (abierto
-            ? "border-dk-oro/60 bg-[linear-gradient(160deg,#fffdf8,#f3e8d4)] shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)]"
-            : "border-white/20 bg-white/[.06]")
+            ? "bg-[linear-gradient(135deg,#fffdf8,#e9d6b0)] shadow-[inset_0_0_0_8px_#fffaf0,inset_0_0_0_9px_#c59b5f,0_0_70px_rgba(197,155,95,.7)] [transform:perspective(900px)_rotateY(-12deg)_scale(1.05)]"
+            : "bg-[linear-gradient(135deg,#fffdf8,#e9d6b0)] shadow-[inset_0_0_0_8px_#fffaf0,inset_0_0_0_9px_#c59b5f,0_30px_50px_-26px_rgba(110,80,40,.6)]")
         }
       >
         {abierto ? (
-          <p className="font-serif text-[clamp(19px,2.4vw,25px)] italic leading-snug text-dk-cafe">
-            «{texto.trim() || "Lo que busco comprender"}»
+          <p className="font-serif text-[19px] italic leading-snug text-dk-oro-tinta [overflow-wrap:anywhere]">
+            {texto.trim() || "Lo que busco comprender"}
           </p>
         ) : (
           <span aria-hidden="true" className="font-serif text-[38px] text-dk-oro">
@@ -105,7 +106,7 @@ export function PrepararIntencion() {
       </div>
 
       <label className="mt-7 block w-full text-left">
-        <span className="text-[10px] font-semibold uppercase tracking-[.22em] text-dk-oro">
+        <span className="text-[10px] font-semibold uppercase tracking-[.22em] text-dk-oro-tinta">
           Escribe la pregunta que llevarías a tu sesión
         </span>
         <input
@@ -115,7 +116,7 @@ export function PrepararIntencion() {
             setTexto(e.target.value);
             setAbierto(false);
           }}
-          className="mt-2 w-full rounded-full border border-white/25 bg-white/[.08] px-5 py-3 text-sm text-[#F8F5F0] outline-none placeholder:text-white/40 focus:border-dk-oro/70"
+          className="mt-2 w-full rounded-full border border-dk-linea bg-dk-crema px-5 py-3 text-[15px] text-dk-cafe outline-none placeholder:text-dk-humo/60 focus:border-dk-oro"
           placeholder="¿Qué necesito comprender?"
         />
       </label>
@@ -128,9 +129,7 @@ export function PrepararIntencion() {
         Abrir el registro
       </button>
 
-      <small className="mt-3 text-[11px] text-[#a99fbb]">
-        Tu pregunta no se guarda ni se envía.
-      </small>
+      <small className="mt-3 text-[11px] text-dk-humo">Tu pregunta no se guarda ni se envía.</small>
     </div>
   );
 }

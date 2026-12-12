@@ -13,9 +13,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PublicSiteHeader } from "@/components/dk/public-site-header";
+import { SiteHeader } from "@/components/dk/site-header";
 import { SiteFooter } from "@/components/dk/site-footer";
-import { DkCartDrawer } from "@/components/dk/store/cart-drawer";
 import { DkToastProvider } from "@/components/dk/ui";
 import { PrepararIntencion, TirarRuna } from "@/components/lecturas/juegos";
 import { formatSessionPrice, services } from "@/lib/data/services";
@@ -74,32 +73,32 @@ export default async function LecturaPage({ params }: { params: Promise<{ slug: 
 
   return (
     <DkToastProvider>
-      <PublicSiteHeader tone="arena" />
+      <SiteHeader />
       <main className="min-h-svh bg-dk-crema text-dk-cafe">
-        {/* Portada + juego: la única superficie índigo noche del sitio. */}
-        <section className="relative overflow-hidden bg-[#1D1830] px-[clamp(20px,6vw,104px)] pb-[clamp(56px,7vw,96px)] pt-[clamp(124px,13vw,180px)]">
+        {/* Portada + juego sobre la superficie clara de la Fase 3. */}
+        <section className="dk-claro relative overflow-hidden px-[clamp(20px,6vw,104px)] pb-[clamp(56px,7vw,96px)] pt-[clamp(124px,13vw,180px)]">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_80%_0%,rgba(197,155,95,.2),transparent_70%)]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_80%_0%,rgba(197,155,95,.16),transparent_70%)]"
           />
           <div className="relative mx-auto grid w-full max-w-[1180px] items-center gap-[clamp(34px,6vw,80px)] lg:grid-cols-[1.05fr_.95fr]">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[.28em] text-dk-oro">
+              <p className="text-[10px] font-semibold uppercase tracking-[.28em] text-dk-oro-tinta">
                 Lectura · {service.duration}
               </p>
-              <h1 className="mt-3 font-serif text-[clamp(34px,5vw,62px)] leading-[1.06] text-[#F8F5F0]">
+              <h1 className="mt-3 font-serif text-[clamp(34px,5vw,62px)] leading-[1.06] text-dk-cafe">
                 {service.name}
               </h1>
-              <p className="mt-3 font-serif text-[clamp(19px,2.4vw,25px)] italic text-dk-oro">
+              <p className="mt-3 font-serif text-[clamp(19px,2.4vw,25px)] italic text-dk-oro-tinta">
                 {service.essence}.
               </p>
-              <p className="mt-5 max-w-[54ch] text-[15px] leading-[1.78] text-[#cfc7dd]">
+              <p className="mt-5 max-w-[54ch] text-[15px] leading-[1.78] text-dk-humo">
                 {service.description}
               </p>
 
-              <p className="mt-6 font-serif text-[22px] text-[#F8F5F0]">
+              <p className="mt-6 font-serif text-[22px] text-dk-cafe">
                 {formatSessionPrice(service.price)}
-                <span className="ml-2 text-[12px] uppercase tracking-[.18em] text-[#a99fbb]">
+                <span className="ml-2 text-[12px] uppercase tracking-[.18em] text-dk-humo">
                   · {service.duration}
                 </span>
               </p>
@@ -113,15 +112,15 @@ export default async function LecturaPage({ params }: { params: Promise<{ slug: 
                 </Link>
                 <Link
                   href={meta.detalle}
-                  className="inline-flex min-h-[48px] items-center rounded-full border border-[rgba(197,155,95,.45)] px-6 text-[11px] font-semibold uppercase tracking-[.2em] text-[#F8F5F0] transition hover:bg-white/10"
+                  className="inline-flex min-h-[48px] items-center rounded-full border border-dk-oro/45 bg-white/70 px-6 text-[11px] font-semibold uppercase tracking-[.2em] text-dk-oro-tinta transition hover:bg-white"
                 >
                   {meta.detalleLabel} →
                 </Link>
               </div>
             </div>
 
-            <div className="border-t border-white/10 pt-9 lg:border-l lg:border-t-0 lg:pl-[clamp(24px,4vw,56px)] lg:pt-0">
-              <h2 className="mb-6 text-center font-serif text-[clamp(22px,2.6vw,30px)] text-[#F8F5F0]">
+            <div className="border-t border-dk-linea pt-9 lg:border-l lg:border-t-0 lg:pl-[clamp(24px,4vw,56px)] lg:pt-0">
+              <h2 className="mb-6 text-center font-serif text-[clamp(22px,2.6vw,30px)] text-dk-cafe">
                 {slug === "runas" ? "Saca una runa" : "Prepara tu pregunta"}
               </h2>
               {slug === "runas" ? <TirarRuna /> : <PrepararIntencion />}
@@ -153,7 +152,6 @@ export default async function LecturaPage({ params }: { params: Promise<{ slug: 
         </section>
       </main>
       <SiteFooter />
-      <DkCartDrawer />
     </DkToastProvider>
   );
 }

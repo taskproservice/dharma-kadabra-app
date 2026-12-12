@@ -175,19 +175,11 @@ export function mount(A) {
   }
   const words = man ? $$(".w", man) : [];
 
-  /* ---------- estado de navegación ---------- */
-  const links = $$("[data-nav]");
-  $$("section[id]").forEach((sec) => {
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting)
-          links.forEach((a) => a.classList.toggle("on", a.dataset.nav === sec.id));
-      },
-      { rootMargin: "-45% 0px -50% 0px" },
-    );
-    io.observe(sec);
-    observers.push(io);
-  });
+  /*
+   * Fase 3: la cabecera ya no usa anclas con scroll-spy (el menú de `Menu.jsx`
+   * navega entre rutas), así que aquí no se observan secciones ni se reparte la
+   * clase `on`. `observers` sigue existiendo para el hilo y el manifiesto.
+   */
 
   /* ---------- altar 3D ---------- */
   const hero = $("#inicio");
@@ -204,16 +196,29 @@ export function mount(A) {
     };
   }
 
-  const readProgress = () =>
-    clamp(-hero.getBoundingClientRect().top / Math.max(1, hero.offsetHeight - stageEl.offsetHeight));
-  const goScene = (i) =>
-    scrollTo({
-      top: hero.offsetTop + ((hero.offsetHeight - stageEl.offsetHeight) * i) / 2,
-      behavior: calm ? "auto" : "smooth",
-    });
-  dots.forEach((d, i) => on(d, "click", () => goScene(i)));
-  on($("#prev"), "click", () => goScene(Math.max(0, Math.round(progress * 2) - 1)));
-  on($("#next"), "click", () => goScene(Math.min(2, Math.round(progress * 2) + 1)));
+  /*
+   * Fase 3: el banner vive en UNA pantalla, como el `altar3d.js` nuevo.
+   *
+   * Antes `#inicio` medía 320vh y las tres escenas se recorrían con el scroll;
+   * el dueño lo rechazó porque dejaba pantallas vacías bajo el altar. Ahora las
+   * escenas avanzan solas cada 6 s, o al tocar los puntos y las flechas, sin
+   * altura extra y sin desplazar la página.
+   */
+  hero.classList.add("compacto");
+  let paso = 0;
+  let auto = !calm;
+
+  const ir = (i) => {
+    auto = false;
+    paso = clamp(i, 0, 2);
+  };
+  dots.forEach((d, i) => on(d, "click", () => ir(i)));
+  on($("#prev"), "click", () => ir(Math.round(progress * 2) - 1));
+  on($("#next"), "click", () => ir(Math.round(progress * 2) + 1));
+
+  const reloj = setInterval(() => {
+    if (auto) paso = (paso + 1) % 3;
+  }, 6000);
 
   let render3d = () => {};
   try {
@@ -616,7 +621,8 @@ export function mount(A) {
 
   function loop() {
     const t = clock.getElapsedTime();
-    progress = readProgress();
+    // Acercamiento suave a la escena elegida: nunca salta de golpe.
+    progress += (paso / 2 - progress) * (calm ? 1 : 0.045);
     scenes.forEach((s, i) => {
       const o = clamp(1.5 - Math.abs(progress * 2 - i) * 2.6);
       s.style.opacity = o;
@@ -675,6 +681,7 @@ export function mount(A) {
 
   return function destroy() {
     cancelAnimationFrame(raf);
+    clearInterval(reloj);
     ctl.abort();
     observers.forEach((o) => o.disconnect());
     teardown3d();

@@ -11,7 +11,7 @@
  */
 
 import type { Metadata } from "next";
-import { PublicSiteHeader } from "@/components/dk/public-site-header";
+import { SiteHeader } from "@/components/dk/site-header";
 import { SiteFooter } from "@/components/dk/site-footer";
 import { AccountPanel } from "@/components/dk/account/account-panel";
 import { CustomerAuth } from "@/components/dk/account/customer-auth";
@@ -48,7 +48,7 @@ export default async function MiCuentaPage({
   if (!session) {
     return (
       <DkToastProvider>
-        <PublicSiteHeader />
+        <SiteHeader />
         <main className="bg-dk-crema text-dk-cafe">
           <section className="px-[clamp(20px,6vw,104px)] pb-6 pt-[118px]">
             <div className="mx-auto w-full max-w-[540px] text-center">
@@ -77,7 +77,7 @@ export default async function MiCuentaPage({
 
   return (
     <DkToastProvider>
-      <PublicSiteHeader />
+      <SiteHeader />
       <main className="bg-dk-crema text-dk-cafe">
         <section className="px-[clamp(20px,6vw,104px)] pb-[clamp(56px,8vw,100px)] pt-[118px]">
           <AccountPanel
