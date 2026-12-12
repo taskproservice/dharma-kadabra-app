@@ -1,41 +1,138 @@
-import { CustomerAuthForm } from "../../components/customer-auth-form";
-import { CustomerAccount, type CustomerAppointment, type CustomerAudio, type CustomerPurchase } from "../../components/customer-account";
-import { getCustomerSession } from "../../lib/customer-auth";
-import { prisma } from "../../lib/prisma";
+/**
+ * Mi Cuenta · Dharma Kadabra 2027
+ *
+ * Página del portal de clientes. El servidor comprueba la sesión firmada
+ * (`dk_customer_session`) y decide qué mostrar:
+ * - Sin sesión → formulario de acceso/registro/recuperación.
+ * - Con sesión → panel con sus citas (solo las suyas, filtradas en servidor).
+ *
+ * Las citas se cargan aquí en el servidor para que la primera pintura ya tenga
+ * datos; el cliente las refresca con `/api/appointments` tras cancelar o mover.
+ */
+
+import type { Metadata } from "next";
+import { PublicSiteHeader } from "@/components/dk/public-site-header";
+import { SiteFooter } from "@/components/dk/site-footer";
+import { AccountPanel } from "@/components/dk/account/account-panel";
+import { CustomerAuth } from "@/components/dk/account/customer-auth";
+import { DkToastProvider, Kicker, SectionTitle } from "@/components/dk/ui";
+import { getCustomerSession } from "@/lib/customer-auth";
+import { prisma } from "@/lib/prisma";
+import type { Appointment, Modality } from "@/types/api";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Mi Cuenta · Dharma Kadabra",
+  description: "Inicia sesión para ver, reagendar o cancelar tus sesiones.",
+};
 
 function safeCallback(raw: string | string[] | undefined) {
   const value = Array.isArray(raw) ? raw[0] : raw;
   return value && value.startsWith("/") && !value.startsWith("//") && !value.startsWith("/\\")
     ? value
-    : "";
+    : "/mi-cuenta";
 }
 
-export default async function CustomerAccountPage({
+export default async function MiCuentaPage({
   searchParams,
 }: {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = searchParams ? await searchParams : {};
   const callbackUrl = safeCallback(params.callbackUrl);
+  const token = Array.isArray(params.token) ? params.token[0] : params.token;
+
   const session = await getCustomerSession();
-  if (!session) return <CustomerAuthForm callbackUrl={callbackUrl} />;
 
-  const [allAppointments, purchases, audios] = await Promise.all([
-    prisma.appointment.findMany({ where: { date: { gte: new Date() } }, orderBy: { date: "asc" } }),
-    prisma.purchase.findMany({ where: { customerId: session.id }, include: { product: true }, orderBy: { purchasedAt: "desc" } }),
-    prisma.audioPurchase.findMany({ where: { customerId: session.id }, orderBy: { purchasedAt: "desc" } }),
-  ]);
-  const appointments: CustomerAppointment[] = allAppointments
-    .filter((appointment: { clientEmail: string; customerId?: string | null }) => appointment.customerId === session.id || appointment.clientEmail.toLowerCase() === session.email.toLowerCase())
-    .map((appointment: { id: string; clientName: string; date: Date; service: string; status: string; depositPaid: boolean }) => ({ ...appointment, date: appointment.date.toISOString() }));
-  const customerPurchases: CustomerPurchase[] = purchases.map((purchase: { id: string; title: string; purchasedAt: Date; product?: { imageUrl: string } | null }) => ({
-    id: purchase.id, title: purchase.title, purchasedAt: purchase.purchasedAt.toISOString(), product: purchase.product ? { imageUrl: purchase.product.imageUrl } : null,
-  }));
-  const customerAudios: CustomerAudio[] = audios.map((audio: { id: string; title: string; purchasedAt: Date; audioUrl?: string | null }) => ({
-    id: audio.id, title: audio.title, purchasedAt: audio.purchasedAt.toISOString(), audioUrl: audio.audioUrl,
-  }));
+  if (!session) {
+    return (
+      <DkToastProvider>
+        <PublicSiteHeader />
+        <main className="overflow-x-clip bg-dk-crema text-dk-cafe">
+          <section className="px-[clamp(20px,6vw,104px)] pb-6 pt-[118px]">
+            <div className="mx-auto w-full max-w-[540px] text-center">
+              <Kicker align="center">Tu espacio personal</Kicker>
+              <SectionTitle as="h1" className="text-center">
+                Vuelve a tu<em className="italic text-dk-oro-tinta"> centro.</em>
+              </SectionTitle>
+              <p className="mx-auto mt-4 max-w-[44ch] text-[15px] leading-[1.75] text-dk-humo">
+                Entra para ver tus sesiones, reagendar o cancelar. Si es tu primera vez, crea tu
+                cuenta en un minuto.
+              </p>
+            </div>
+          </section>
 
-  return <CustomerAccount customer={{ name: session.name, email: session.email }} appointments={appointments} purchases={customerPurchases} audios={customerAudios} />;
+          <section className="px-[clamp(20px,6vw,104px)] pb-[clamp(64px,9vw,120px)] pt-8">
+            {token ? <ResetNotice /> : null}
+            <CustomerAuth callbackUrl={callbackUrl} />
+          </section>
+        </main>
+        <SiteFooter />
+      </DkToastProvider>
+    );
+  }
+
+  const appointments = await loadAppointments(session.id, session.email);
+
+  return (
+    <DkToastProvider>
+      <PublicSiteHeader />
+      <main className="overflow-x-clip bg-dk-crema text-dk-cafe">
+        <section className="px-[clamp(20px,6vw,104px)] pb-[clamp(56px,8vw,100px)] pt-[118px]">
+          <AccountPanel
+            customer={{ name: session.name, email: session.email }}
+            initialAppointments={appointments}
+          />
+        </section>
+      </main>
+      <SiteFooter />
+    </DkToastProvider>
+  );
+}
+
+/** Lee las citas de la persona: mismo criterio que `GET /api/appointments`. */
+async function loadAppointments(customerId: string, email: string): Promise<Appointment[]> {
+  try {
+    const rows = await prisma.appointment.findMany({
+      where: {
+        OR: [{ customerId }, { clientEmail: email.toLowerCase() }],
+      },
+      orderBy: { date: "desc" },
+      include: { assignee: { select: { id: true, name: true } } },
+      take: 60,
+    });
+
+    return rows.map(
+      (row): Appointment => ({
+        id: row.id,
+        clientName: row.clientName,
+        clientEmail: row.clientEmail,
+        clientPhone: row.clientPhone,
+        date: row.date.toISOString(),
+        service: row.service,
+        modality: row.modality as Modality,
+        status: row.status as Appointment["status"],
+        depositPaid: row.depositPaid,
+        assigneeId: row.assignee?.id ?? null,
+        assigneeName: row.assignee?.name ?? null,
+      }),
+    );
+  } catch {
+    // Sin base de datos la página sigue siendo usable: el panel reintenta.
+    return [];
+  }
+}
+
+/** Aviso cuando se llega desde el enlace del correo de recuperación. */
+function ResetNotice() {
+  return (
+    <div className="mx-auto mb-5 w-full max-w-[440px] rounded-xl border border-dk-oro bg-dk-oro/12 px-4 py-3 text-center text-[12px] leading-relaxed text-dk-oro-tinta">
+      Llegaste desde tu enlace de recuperación.{" "}
+      <a href="/mi-cuenta/restablecer" className="font-semibold underline underline-offset-2">
+        Crea tu nueva contraseña aquí
+      </a>
+      .
+    </div>
+  );
 }

@@ -37,20 +37,20 @@ export function CustomerResetForm({ token }: { token: string }) {
   }
 
   const field =
-    "h-12 w-full rounded-xl border border-stone-200 bg-white px-4 pl-11 pr-11 text-sm font-normal text-[#2C241B] placeholder:text-stone-400 transition focus:border-[#C5A059] focus-visible:outline-none focus:ring-2 focus:ring-[#C5A059]/20";
-  const icon = "pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#6B5D4A]";
+    "h-12 w-full rounded-xl border border-dk-linea bg-white/80 px-4 pl-11 pr-11 text-sm font-normal text-dk-cafe placeholder:text-dk-humo/50 transition focus:border-dk-oro focus-visible:outline-none focus:ring-2 focus:ring-dk-oro/25";
+  const icon = "pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-dk-humo";
 
   if (done) {
     return (
-      <div className="rounded-3xl border border-stone-200/50 bg-[#FCFAF5] p-8 text-center shadow-sm">
-        <CheckCircle2 size={44} className="mx-auto text-[#C5A059]" aria-hidden="true" />
-        <h1 className="mt-4 font-display text-3xl text-[#2C241B]">Contraseña actualizada</h1>
-        <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-stone-600">
+      <div className="text-center">
+        <CheckCircle2 size={44} className="mx-auto text-dk-oro" aria-hidden="true" />
+        <h1 className="mt-4 font-serif text-3xl text-dk-cafe">Contraseña actualizada</h1>
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-dk-humo">
           Ya puedes iniciar sesión con tu contraseña nueva.
         </p>
         <Link
           href="/mi-cuenta"
-          className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#241E18] px-6 py-3 text-sm font-semibold text-[#FCFAF5] transition hover:bg-[#3A3026]"
+          className="mt-6 inline-flex min-h-[46px] items-center gap-2 rounded-full border border-dk-oro bg-dk-oro px-6 text-[11px] font-semibold uppercase tracking-[.2em] text-dk-cafe transition hover:brightness-105"
         >
           Ir a Mi Cuenta <ArrowRight size={16} aria-hidden="true" />
         </Link>
@@ -59,15 +59,8 @@ export function CustomerResetForm({ token }: { token: string }) {
   }
 
   return (
-    <div className="rounded-3xl border border-stone-200/50 bg-[#FCFAF5] p-8 shadow-sm">
-      <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[.28em] text-[#8B6914]">
-        <span aria-hidden="true" className="h-px w-8 bg-[#C5A059]" />
-        Restablecer contraseña
-      </p>
-      <h1 className="mt-3 font-display text-4xl leading-[1.05] text-[#2C241B]">
-        Elige tu <em className="italic text-[#C5A059]">nueva contraseña</em>
-      </h1>
-      <p className="mt-3 text-sm leading-6 text-stone-600">
+    <div>
+      <p className="text-sm leading-6 text-dk-humo">
         Debe tener al menos 10 caracteres. El enlace del correo es válido por 1 hora.
       </p>
 
@@ -89,7 +82,7 @@ export function CustomerResetForm({ token }: { token: string }) {
             type="button"
             aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
             onClick={() => setVisible(!visible)}
-            className="absolute inset-y-1 right-1.5 grid w-9 cursor-pointer place-items-center rounded-lg text-stone-600 transition hover:bg-[#F4EFE6] hover:text-[#2C241B]"
+            className="absolute inset-y-1 right-1.5 grid w-9 cursor-pointer place-items-center rounded-lg text-dk-humo transition hover:bg-dk-arena hover:text-dk-cafe"
           >
             {visible ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
           </button>
@@ -111,7 +104,7 @@ export function CustomerResetForm({ token }: { token: string }) {
         </div>
 
         {error && (
-          <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          <p role="alert" className="rounded-xl border border-[#C77B5B] bg-[#C77B5B]/10 p-3 text-sm text-[#8A4A2F]">
             {error}
           </p>
         )}
@@ -119,16 +112,16 @@ export function CustomerResetForm({ token }: { token: string }) {
         <button
           type="submit"
           disabled={pending}
-          className="flex h-12 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#241E18] text-sm font-semibold text-[#FCFAF5] shadow-[0_12px_28px_-12px_rgba(36,30,24,0.55)] transition hover:bg-[#3A3026] disabled:cursor-wait disabled:opacity-60"
+          className="flex h-12 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border border-dk-oro bg-dk-oro text-[11px] font-semibold uppercase tracking-[.2em] text-dk-cafe shadow-[0_14px_30px_-16px_rgba(150,105,40,.85)] transition hover:brightness-105 disabled:cursor-wait disabled:opacity-60"
         >
           <span>{pending ? "Un momento…" : "Guardar contraseña nueva"}</span>
           <ArrowRight size={16} aria-hidden="true" />
         </button>
       </form>
 
-      <p className="mt-5 text-center text-sm text-stone-600">
+      <p className="mt-5 text-center text-sm text-dk-humo">
         ¿El enlace expiró?{" "}
-        <Link href="/mi-cuenta" className="font-semibold text-[#8B6914] underline decoration-[#C5A059] underline-offset-4 transition hover:text-[#2C241B]">
+        <Link href="/mi-cuenta" className="font-semibold text-dk-oro-tinta underline decoration-dk-oro underline-offset-4 transition hover:text-dk-cafe">
           Solicita uno nuevo
         </Link>
       </p>
