@@ -1,5 +1,15 @@
-import pkg from "@prisma/client";
-const { PrismaClient } = pkg;
+/**
+ * Crea o actualiza un usuario del EQUIPO (ADMIN) para entrar a /login → /dashboard.
+ *
+ * El proyecto genera el cliente Prisma en `src/generated/prisma`, así que se
+ * importa de ahí. `@prisma/client` NO está inicializado (el generator usa un
+ * `output` propio): importarlo lanzaba
+ * «@prisma/client did not initialize yet».
+ *
+ * Uso:
+ *   node scripts/create-staff-user.mjs
+ */
+import { PrismaClient } from "../src/generated/prisma/index.js";
 import bcrypt from "bcryptjs";
 import readline from "readline";
 

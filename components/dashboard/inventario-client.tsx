@@ -41,8 +41,17 @@ import { STORE_CATEGORIES } from "../../modules/holistic-store/types";
 import { calcMargin, calcPriceFromMargin, formatPrice } from "../../modules/holistic-store/utils";
 import { ProductCard } from "../../modules/holistic-store/components/ProductCard";
 
-/** Categorías del Admin: tienda pública + heredadas del POS. */
-const ADMIN_CATEGORIES = [...STORE_CATEGORIES, "Collares", "Veladoras"] as const;
+/**
+ * Categorías que la tienda pública SABE mostrar.
+ *
+ * Antes esta lista incluía "Collares" y "Veladoras" (herencia del POS), pero
+ * `GET /api/store/products` solo acepta las cuatro de `STORE_CATEGORIES` y
+ * `/tienda` solo pinta esas. Una pieza creada en "Collares" se guardaba bien y
+ * jamás aparecía en la tienda: el admin creía haberla publicado. Si necesitas
+ * más categorías, se añaden en `modules/holistic-store/types.ts` (y en la
+ * tienda) para que ambas partes sigan de acuerdo.
+ */
+const ADMIN_CATEGORIES = STORE_CATEGORIES;
 
 const CATEGORY_EMOJI: Record<string, string> = {
   Pulseras: "◈",

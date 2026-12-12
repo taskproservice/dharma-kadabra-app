@@ -36,3 +36,14 @@ export async function setMaintenanceMode(enabled: boolean): Promise<void> {
   });
   cache = { value: enabled, at: Date.now() };
 }
+
+/**
+ * ¿Falta la base de datos o está configurada pero no responde?
+ *
+ * Se usa en los endpoints públicos para distinguir «aún no conectado» (la UI
+ * puede enseñar una vista de muestra) de un fallo real (debe verse el error).
+ * Se mira la variable de entorno, no el texto de la excepción.
+ */
+export function databaseState(): "unconfigured" | "unreachable" {
+  return (process.env.DATABASE_URL ?? "").trim() ? "unreachable" : "unconfigured";
+}

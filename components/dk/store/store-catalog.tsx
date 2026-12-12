@@ -46,8 +46,11 @@ export function StoreCatalog({ initialCategory = "Pulseras" }: { initialCategory
 
   const isMaintenance = error?.code === "MAINTENANCE";
   // Sin base de datos (o si el catálogo real está vacío) se enseña la muestra.
-  const databaseDown = error?.code === "DB_UNCONFIGURED";
-  const demoMode = databaseDown;
+  // Modo muestra SOLO si el servidor confirma que no hay base de datos. Un
+  // error de conexión (contraseña mala, Supabase pausado) NO debe parecer
+  // "aún no conectado": eso escondería el problema y dejaría la tienda
+  // enseñando piezas de ejemplo como si fuera el catálogo.
+  const demoMode = error?.code === "DB_UNCONFIGURED";
 
   const source = useMemo<StoreProduct[]>(() => {
     if (demoMode) return sampleProductsFor(category);

@@ -62,8 +62,16 @@ export function ErrorState({ message, onRetry, code }: ErrorStateProps) {
       role="alert"
       className="mx-auto max-w-md rounded-sm border border-dk-linea bg-white/60 px-6 py-10 text-center"
     >
-      <p className="font-serif text-lg text-dk-cafe">No pudimos cargar esto</p>
+      <p className="font-serif text-lg text-dk-cafe">
+        {code === "DB_UNREACHABLE" ? "La base de datos no responde" : "No pudimos cargar esto"}
+      </p>
       <p className="mt-2 text-sm leading-relaxed text-dk-humo">{message}</p>
+      {code === "DB_UNREACHABLE" ? (
+        <p className="mt-3 rounded-lg bg-dk-arena/70 px-3 py-2 text-[11px] leading-relaxed text-dk-humo">
+          Revisa que <code className="font-mono">DATABASE_URL</code> sea correcta y que el
+          proyecto de Supabase esté activo (se pausan solos tras un tiempo sin uso).
+        </p>
+      ) : null}
       {code && process.env.NODE_ENV !== "production" ? (
         <p className="mt-2 text-[11px] uppercase tracking-widest text-dk-humo/60">{code}</p>
       ) : null}
