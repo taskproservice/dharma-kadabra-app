@@ -20,7 +20,7 @@ export function LunarBanner() {
   return (
     <section
       aria-label="Calendario lunar"
-      className="relative z-10 overflow-x-clip px-5 pt-10 sm:px-8 lg:pt-14"
+      className="relative z-10 px-5 pt-10 sm:px-8 lg:pt-14"
     >
       <div className="mx-auto grid max-w-7xl gap-7 rounded-3xl border border-stone-200 bg-[#FCFAF5] p-6 font-montserrat shadow-[0_10px_30px_-22px_rgba(44,36,27,.30)] sm:p-8 lg:grid-cols-[1fr_1.4fr_auto] lg:items-center lg:gap-10">
         <div className="flex items-center gap-4">

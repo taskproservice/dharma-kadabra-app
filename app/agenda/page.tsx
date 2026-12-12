@@ -34,7 +34,7 @@ export default async function AgendaPage({
   return (
     <DkToastProvider>
       <PublicSiteHeader />
-      <main className="overflow-x-clip bg-dk-crema text-dk-cafe">
+      <main className="bg-dk-crema text-dk-cafe">
         <section className="px-[clamp(20px,6vw,104px)] pb-2 pt-[118px]">
           <div className="mx-auto w-full max-w-[1240px]">
             <Kicker>Encuentros uno a uno</Kicker>

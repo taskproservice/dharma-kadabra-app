@@ -32,6 +32,7 @@ import {
   SectionTitle,
 } from "@/components/dk/ui";
 import { LunarStrip } from "@/components/dk/lunar-strip";
+import { ManifestoText } from "@/components/dk/manifesto";
 import { collaborators as fallbackTeam } from "@/lib/data/collaborators";
 import { services } from "@/lib/data/services";
 
@@ -95,7 +96,14 @@ export default function HomePage() {
   return (
     <DkToastProvider>
       <SiteHeader activeId="inicio" />
-      <main className="overflow-x-clip bg-dk-crema text-dk-cafe">
+      {/*
+        Sin `overflow` aquí a propósito: `overflow-x: clip|hidden|auto` convierte
+        este <main> en contenedor de scroll y deja sin efecto cualquier
+        `position: sticky` de sus descendientes. El recorte horizontal que antes
+        cubría esta línea lo hace `body` en globals.css, que no rompe el sticky
+        porque no es el ancestro del elemento pegajoso.
+      */}
+      <main className="bg-dk-crema text-dk-cafe">
         <Hero />
         <LunarStrip />
         <Manifesto />
@@ -214,19 +222,7 @@ function Manifesto() {
       <div className="mx-auto grid w-full max-w-[1440px] lg:grid-cols-2">
         <div className="px-[clamp(20px,6vw,104px)] py-[clamp(72px,8vw,130px)]">
           <Kicker>Nuestro manifiesto</Kicker>
-          <p className="font-serif text-[clamp(1.7rem,3.1vw,3rem)] leading-[1.36] text-dk-cafe">
-            {MANIFESTO.map((line, index) => (
-              <span
-                key={index}
-                className={
-                  "transition-opacity duration-500 " +
-                  (line.em ? "italic text-dk-oro-tinta" : "")
-                }
-              >
-                {line.text}{" "}
-              </span>
-            ))}
-          </p>
+          <ManifestoText lines={MANIFESTO} />
           <div className="mt-9 border-t border-dk-linea pt-6">
             <p className="font-serif text-lg italic text-dk-oro-tinta">
               «La sabiduría no se enseña: se recuerda.»

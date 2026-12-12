@@ -42,7 +42,7 @@ export default function TiendaPage() {
   return (
     <DkToastProvider>
       <PublicSiteHeader />
-      <main className="overflow-x-clip bg-dk-crema text-dk-cafe">
+      <main className="bg-dk-crema text-dk-cafe">
         {/* Hero */}
         <section className="relative overflow-hidden px-[clamp(20px,6vw,104px)] pb-[clamp(40px,6vw,72px)] pt-[118px]">
           <div
