@@ -1,0 +1,195 @@
+/*
+ * dk.css · Fase 3 (docs/fase-3/componentes/dk.css), con dos renombres:
+ * `.mini` → `.dk-thumb` y `.cant` → `.dk-cant`, sus únicas clases sin prefijo,
+ * para que no puedan afectar a otras pantallas al compartir el bundle.
+ * Todo lo demás vive bajo `.dk`. Se usa SOLO en `/tienda-nueva` y `/panel`.
+ */
+.dk{--crema:#F8F5F0;--arena:#EFE6D8;--oro:#C59B5F;--oro-t:#765421;--cafe:#2C221E;--humo:#5d4f45;--linea:rgba(197,155,95,.32);
+--serif:var(--font-serif,'Playfair Display',Georgia,serif);--sans:var(--font-sans,'Inter',system-ui,sans-serif);--pad:clamp(20px,6vw,104px);
+color:var(--cafe);font:15px/1.7 var(--sans);position:relative}
+.dk *,.dk *::before,.dk *::after{box-sizing:border-box}
+.dk h1,.dk h2,.dk h3,.dk p,.dk ol,.dk ul,.dk blockquote,.dk fieldset{margin:0;padding:0}
+.dk h1,.dk h2,.dk h3{font-family:var(--serif);font-weight:400;line-height:1.1;text-wrap:balance}
+.dk h1{font-size:clamp(36px,5.4vw,82px)} .dk h2{font-size:clamp(30px,4vw,58px)} .dk h3{font-size:clamp(21px,2vw,30px)}
+.dk em{color:var(--oro-t)}
+.dk a{color:inherit;text-decoration:none}
+.dk ol,.dk ul{list-style:none}
+.dk button,.dk input,.dk select{font:inherit;color:inherit}
+.dk button{cursor:pointer;background:none;border:0}
+.dk button:disabled{cursor:default;opacity:.32}
+.dk :focus-visible{outline:2px solid var(--oro);outline-offset:3px}
+.dk section,section.dk{padding:clamp(64px,8vw,120px) var(--pad);position:relative}
+.dk .dk-mini{display:block;font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--oro-t);margin-bottom:10px}
+.dk .dk-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 26px;border-radius:99px;border:1px solid var(--linea);font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;background:rgba(255,255,255,.12);transition:transform .25s,box-shadow .25s,background .25s}
+.dk .dk-btn:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 16px 30px -16px rgba(150,105,40,.8);background:rgba(197,155,95,.2)}
+.dk .dk-btn.oro{background:var(--oro);border-color:var(--oro);color:var(--cafe)}
+.dk-cab{margin-bottom:44px;max-width:640px}.dk-cab p{margin-top:12px;color:var(--humo)}
+.dk.dk-noche,.dk .dk-noche{background:radial-gradient(90% 80% at 50% 45%,#fffefb,#f7f0e4 60%,#eee2cd);color:var(--cafe)}
+.dk-glifo{font:400 34px/1 var(--serif);color:var(--oro)}
+
+/* menú */
+.dk.dk-menu{position:sticky;top:10px;z-index:50;margin:0 12px;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px 16px;border-radius:99px;background:rgba(251,249,244,.93);box-shadow:0 12px 40px -20px rgba(40,26,12,.5)}
+.dk.dk-menu+*{margin-top:-78px}
+.dk-marca{display:flex;align-items:center;gap:10px;font:400 14px/1.2 var(--serif);letter-spacing:.2em;text-transform:uppercase}
+.dk-marca img{width:46px;height:42px;object-fit:contain}.dk-marca b{display:block;font-weight:400;color:var(--oro-t)}
+.dk-menu nav{display:flex;gap:4px}
+.dk-menu nav a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:7px 14px;border-radius:18px}
+.dk-menu nav a:hover{background:rgba(197,155,95,.16)}.dk .dk-menu nav a[aria-current],.dk-menu nav a[aria-current]{background:var(--cafe);color:var(--crema)}
+
+/* banner */
+.dk.dk-banner{padding:0}
+.dk-stage{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:radial-gradient(120% 90% at 68% 42%,#fffdf8,#f6efe3 52%,#ece0cc)}
+.compacto .dk-stage{position:relative}
+.dk-stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.dk-escena{position:absolute;pointer-events:none}.dk-escena a{pointer-events:auto}
+.dk-escena.e1{left:var(--pad);top:50%;transform:translateY(-46%);width:min(580px,45vw)}
+.dk-escena.e1 h1{font-size:clamp(38px,min(5.6vw,10vh),90px);margin-bottom:20px}
+.dk-escena.e1 p{max-width:44ch;margin-bottom:28px}.dk-escena.e1 div{display:flex;gap:10px;flex-wrap:wrap}
+.dk-escena.e2,.dk-escena.e3{left:0;right:0;text-align:center;padding:0 20px;opacity:0}
+.dk-escena.e2{bottom:14vh}.dk-escena.e2 h2{letter-spacing:.14em;text-transform:uppercase}.dk-escena.e3{top:50%}
+.dk-escena.e3 p{font:italic 400 clamp(28px,4.4vw,60px)/1.3 var(--serif);color:var(--oro-t)}
+.dk-ctrl{position:absolute;left:var(--pad);right:var(--pad);bottom:20px;display:flex;justify-content:space-between;align-items:center}
+.dk-puntos{display:flex;align-items:center;gap:8px;font-family:var(--serif)}
+.dk .dk-puntos button{width:clamp(34px,7vw,100px);height:24px;background:linear-gradient(var(--linea),var(--linea)) center/100% 1px no-repeat}
+.dk .dk-puntos button.on{background:linear-gradient(var(--oro-t),var(--oro-t)) center/100% 2px no-repeat}
+.dk .dk-ctrl [data-prev],.dk .dk-ctrl [data-next]{width:42px;height:42px;border-radius:50%;border:1px solid var(--linea);background:rgba(255,255,255,.6);margin-left:6px;font-size:20px}
+.sin-gl canvas{display:none}
+.dk-rayos{position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg at 62% 38%,transparent 0 7deg,rgba(255,255,255,.7) 11deg,transparent 16deg);filter:blur(22px);animation:dk-giro 90s linear infinite}
+.dk .dk-arco.redondo img{aspect-ratio:1;border-radius:50%}
+
+/* chakras */
+.dk-chakras{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:0 40px;align-items:center;overflow:hidden}
+.dk-chakras .dk-cab,.dk-chips{grid-column:1/-1}
+.dk-orbita{height:min(68vh,620px);min-height:360px}.dk-orbita canvas{width:100%;height:100%;display:block;touch-action:pan-y}
+.dk-bola{width:min(70%,320px);aspect-ratio:1;border-radius:50%;margin:40px auto}
+.dk-ficha h3{font-size:clamp(30px,3.4vw,46px)}.dk-ficha p{margin:10px 0 26px;color:var(--humo)}
+.dk-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:24px}
+.dk .dk-chips button{display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:99px;border:1px solid var(--linea);font-size:12px}
+.dk-chips i{width:12px;height:12px;border-radius:50%}
+.dk .dk-chips button[aria-pressed=true]{background:#fff;border-color:var(--oro);box-shadow:0 8px 22px -10px rgba(150,105,40,.6)}
+
+/* rituales */
+.dk.dk-rituales{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(30px,6vw,90px);align-items:center;background:var(--arena)}
+.dk-rituales h2{margin-bottom:14px}.dk-rituales p{max-width:52ch;color:var(--humo)}
+.dk .dk-ciclo{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:30px 0}
+.dk .dk-ciclo button{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 6px;border-radius:99px 99px 20px 20px;background:rgba(255,253,249,.6);font-size:12px}
+.dk .dk-ciclo button[aria-pressed=true]{background:var(--cafe);color:var(--crema)}
+.dk-luna{display:block;width:38px;height:38px;border-radius:50%;background:#3a2c24;box-shadow:inset 0 0 0 1.5px var(--oro)}
+.dk-luna.llena{background:radial-gradient(circle at 38% 35%,#fffaf0,#e7cd9a 55%,#b88f52);box-shadow:0 0 30px rgba(197,155,95,.7)}
+.dk-rueda{position:relative;aspect-ratio:1;max-width:440px;width:100%;margin:0 auto;display:grid;place-items:center;color:var(--oro)}
+.dk-rueda svg{position:absolute;inset:0;width:100%;height:100%}
+.dk-rueda .gira{animation:dk-giro 80s linear infinite}.dk-rueda .contra{animation:dk-giro 120s linear infinite reverse}
+.dk-disco{animation:dk-sale .8s ease}.dk-disco .dk-luna{width:120px;height:120px}
+.dk-rueda p{position:absolute;bottom:22%;text-align:center;color:var(--cafe);background:var(--arena);padding:2px 14px;border-radius:20px}.dk-rueda small{display:block;font-size:10px}
+@keyframes dk-giro{to{transform:rotate(360deg)}}@keyframes dk-sale{from{opacity:0;transform:scale(.6) rotate(-60deg)}}
+
+/* equipo y landings */
+.dk-rejilla{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.dk-persona{text-align:center;padding:14px;border-radius:200px 200px 26px 26px;background:rgba(255,253,249,.7);transition:transform .35s,box-shadow .35s}
+.dk-persona:hover{transform:translateY(-8px);box-shadow:0 30px 50px -30px rgba(70,48,24,.55)}
+.dk-persona img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;margin-bottom:16px}
+.dk-persona p{font-size:12px;color:var(--humo);margin:6px 0 16px;min-height:3.4em}
+.dk .dk-perfil{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:clamp(30px,6vw,90px);align-items:center;padding-top:130px;min-height:100svh}
+.dk-arco img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:999px 999px 26px 26px;box-shadow:0 0 0 1px var(--oro),0 0 0 12px rgba(197,155,95,.14)}
+.dk-rol{color:var(--oro-t);font:italic 400 21px/1.6 var(--serif);margin:8px 0 18px!important}
+.dk-perfil blockquote{font:italic 400 18px var(--serif);margin-bottom:14px}.dk-perfil p{max-width:62ch}.dk-perfil .dk-btn{margin-top:28px}
+.dk-duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.dk-arcocard{text-align:center;padding:40px 24px;border-radius:160px 160px 26px 26px;background:var(--arena);transition:transform .3s}.dk-arcocard:hover{transform:translateY(-6px)}
+.dk .dk-portada,.dk .dk-centro{display:flex;flex-direction:column;align-items:center;text-align:center}
+.dk .dk-portada{padding-top:140px;min-height:100svh;justify-content:center}.dk-portada>p{max-width:62ch}.dk-portada h1{max-width:16ch}
+.dk-sello{font:400 72px/1 var(--serif);color:var(--oro);width:150px;height:150px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--oro);box-shadow:0 0 0 14px rgba(197,155,95,.1),0 0 80px rgba(197,155,95,.45);margin-bottom:34px;animation:dk-pulso 5s ease-in-out infinite}
+@keyframes dk-pulso{50%{box-shadow:0 0 0 26px rgba(197,155,95,.04),0 0 120px rgba(197,155,95,.6)}}
+.dk-precio{font:400 22px var(--serif);margin:22px 0!important}
+.dk-juego{display:flex;flex-direction:column;align-items:center;gap:18px;margin-top:34px;width:min(420px,100%)}.dk-juego small{color:var(--humo);font-size:12px}
+.dk .dk-piedra{width:170px;height:196px;border-radius:46% 54% 44% 56%/52% 48% 52% 48%;background:radial-gradient(circle at 35% 28%,#f3eadb,#c9b394 55%,#8d7458);box-shadow:0 30px 40px -22px rgba(60,40,20,.7),inset -8px -12px 26px rgba(70,45,20,.35);font:400 92px/1 var(--serif);color:#4a3018;animation:dk-sale .7s ease;transition:transform .25s}
+.dk .dk-piedra:hover{transform:translateY(-6px) rotate(-3deg)}
+.dk-libro{width:240px;height:300px;border-radius:8px 22px 22px 8px;background:linear-gradient(135deg,#fffdf8,#e9d6b0);color:var(--oro-t);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;box-shadow:inset 0 0 0 8px #fffaf0,inset 0 0 0 9px var(--oro),0 30px 50px -26px rgba(110,80,40,.6);font:italic 400 19px/1.5 var(--serif);transition:transform .8s,box-shadow .8s;overflow-wrap:anywhere}
+.dk-libro span{font-size:54px}.dk-libro.abierto{transform:perspective(900px) rotateY(-12deg) scale(1.05);box-shadow:inset 0 0 0 8px #fffaf0,inset 0 0 0 9px var(--oro),0 0 70px rgba(197,155,95,.7)}
+.dk .dk-otra{background:var(--arena);gap:14px}
+
+/* agenda */
+.dk.dk-agenda{min-height:100svh;padding-top:120px;background:var(--crema)}
+.dk-pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+.dk .dk-pasos fieldset{border:0;background:#fffdf9;border-radius:26px;padding:22px;box-shadow:0 24px 50px -36px rgba(70,48,24,.6);min-width:0}
+.dk-pasos legend{float:left;width:100%;font:400 23px var(--serif);margin-bottom:14px}.dk-pasos legend+*{clear:both}
+.dk-opcion{display:flex;gap:12px;align-items:center;padding:14px;border-radius:18px;border:1px solid var(--linea);margin-bottom:10px;cursor:pointer}
+.dk-opcion input{position:absolute;opacity:0}.dk-opcion:has(:checked){background:var(--arena);border-color:var(--oro)}.dk-opcion:has(:focus-visible){outline:2px solid var(--oro-t)}
+.dk-opcion .dk-glifo{color:var(--oro-t)}.dk-opcion small{display:block;color:var(--humo)}
+.dk-campo{display:block;width:100%;font-size:12px;font-weight:600;margin:12px 0;text-align:left}
+.dk .dk-campo input,.dk .dk-campo select{display:block;width:100%;margin-top:6px;padding:11px 13px;border-radius:12px;border:1px solid var(--linea);background:var(--crema);font-weight:400;font-size:16px}
+.dk-mes{display:flex;justify-content:space-between;align-items:center;text-transform:capitalize;margin-bottom:8px}.dk .dk-mes button{font-size:24px;width:40px}
+.dk-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.dk-cal i{font-style:normal;font-size:11px;color:var(--humo)}
+.dk .dk-cal button{aspect-ratio:1;border-radius:50%;padding:0}.dk .dk-cal button:not(:disabled):hover{background:var(--arena)}
+.dk-horas{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.dk .dk-horas button{padding:9px 0;border-radius:12px;border:1px solid var(--linea)}
+.dk .dk-cal button[aria-pressed=true],.dk .dk-horas button[aria-pressed=true]{background:var(--cafe);color:var(--crema)}
+.dk-pasos .dk-btn{width:100%}
+.dk-listo{text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px;padding-top:40px}
+
+@media (max-width:980px){
+ .dk-rejilla{grid-template-columns:repeat(2,1fr)} .dk-pasos{grid-template-columns:1fr}
+ .dk.dk-rituales,.dk .dk-perfil,.dk-chakras{grid-template-columns:1fr} .dk-ficha{text-align:center}
+}
+@media (max-width:760px),(max-aspect-ratio:19/20){
+ .dk.dk-menu{border-radius:24px;justify-content:center}.dk.dk-menu+*{margin-top:-78px}
+ .dk-menu nav{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));justify-content:space-between;background:rgba(251,249,244,.97);color:var(--cafe);padding:6px;border-radius:24px;box-shadow:0 8px 34px -10px rgba(40,26,12,.6);z-index:60}
+ .dk-menu nav a{flex:1;padding:6px 0;font-size:10px}
+ .dk-escena.e1{left:18px;right:18px;width:auto;top:auto;bottom:134px;transform:none;text-align:center}
+ .dk-escena.e1 h1{font-size:clamp(30px,min(8.6vw,5.6vh),60px);margin-bottom:10px}.dk-escena.e1 p{font-size:13px;margin:0 auto 14px}.dk-escena.e1 div{justify-content:center}
+ .dk .dk-escena.e1 .dk-btn{padding:0 16px;letter-spacing:.1em}
+ .dk-escena.e2{bottom:24vh}.dk-ctrl{bottom:86px;left:16px;right:16px}
+ .dk .dk-ciclo{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:460px){.dk-rejilla{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.dk *{animation:none!important;transition:none!important}}
+
+/* ejemplo, tienda y panel */
+.dk .dk-ejemplo{display:inline-block;margin-top:10px;font-size:12px;padding:4px 12px;border-radius:99px;border:1px dashed var(--oro);color:var(--oro-t)}
+.dk.dk-tienda,.dk.dk-panel{padding-top:120px;min-height:100svh;background:var(--crema)}
+.dk-barra{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.dk .dk-barra input{padding:11px 18px;border-radius:99px;border:1px solid var(--linea);background:#fff;font-size:16px;flex:1;min-width:150px;max-width:320px}
+.dk-filtros{display:flex;flex-wrap:wrap;gap:8px}.dk-filtros.chak{margin-bottom:28px}
+.dk .dk-filtros button{display:flex;align-items:center;gap:7px;padding:8px 16px;border-radius:99px;border:1px solid var(--linea);background:#fff;font-size:12px}
+.dk .dk-filtros button[aria-pressed=true]{background:var(--cafe);color:var(--crema);border-color:var(--cafe)}
+.dk-filtros i{width:11px;height:11px;border-radius:50%}
+.dk-productos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+.dk-producto{text-align:center;background:#fff;border-radius:30px;padding:14px 14px 20px;box-shadow:0 26px 50px -40px rgba(70,48,24,.7);transition:transform .35s,box-shadow .35s}
+.dk-producto:hover{transform:translateY(-8px);box-shadow:0 34px 56px -34px rgba(70,48,24,.6)}
+.dk-producto h3{font-size:19px;margin-top:14px}.dk-producto p{margin:4px 0 14px!important}
+.dk-vitrina{aspect-ratio:1;border-radius:22px;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#fff,#f1e8d8)}
+.dk-vitrina img{width:68%;height:68%;object-fit:contain;filter:drop-shadow(0 18px 16px rgba(80,55,25,.35));transition:transform .6s}
+.dk-producto:hover .dk-vitrina>*{transform:scale(1.1) rotate(5deg)}
+.dk-esfera{display:block;width:62%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff 0 3%,var(--c) 14%,var(--b) 48%,var(--a) 88%);box-shadow:0 22px 24px -14px rgba(70,45,20,.6),inset -8px -10px 22px rgba(0,0,0,.18);transition:transform .6s}
+.dk-runa{font:400 92px/1 var(--serif);color:var(--oro-t);transition:transform .6s}
+.dk-thumb{width:52px;height:52px;flex:none;display:grid;place-items:center}.dk-thumb img{width:100%;height:100%;object-fit:contain}.dk-thumb .dk-esfera{width:44px}.dk-thumb .dk-runa{font-size:34px}
+.dk-velo{position:fixed;inset:0;z-index:100;background:rgba(80,60,40,.25);display:flex;justify-content:flex-end}
+.dk-carrito{width:min(420px,100%);height:100%;overflow:auto;background:var(--crema);padding:26px;display:flex;flex-direction:column;gap:16px;box-shadow:-30px 0 60px -30px rgba(70,48,24,.5)}
+.dk-carrito h2{font-size:28px}.dk progress{width:100%;height:8px;accent-color:var(--oro)}
+.dk-fila{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dk-fila.item{justify-content:flex-start}.dk-fila.item>span:nth-child(2){flex:1}.dk-fila small,.dk-inv small,.dk-cita small{display:block;color:var(--humo);font-size:12px}
+.dk-cant{display:flex;align-items:center;gap:10px}.dk .dk-cant button{width:30px;height:30px;border-radius:50%;border:1px solid var(--linea);background:#fff}
+
+.dk.dk-panel{display:grid;grid-template-columns:210px minmax(0,1fr);gap:26px;padding-inline:clamp(12px,3vw,40px)}
+.dk-panel aside{background:#fff;border-radius:30px;padding:24px 14px;display:flex;flex-direction:column;gap:6px;align-self:start;position:sticky;top:96px;box-shadow:0 26px 50px -40px rgba(70,48,24,.7)}
+.dk-panel aside h2{font-size:24px;padding:0 12px 12px}
+.dk .dk-panel aside button{text-align:left;padding:12px 16px;border-radius:16px}.dk .dk-panel aside button[aria-pressed=true]{background:linear-gradient(120deg,#d6b377,var(--oro));font-weight:600}
+.dk-panel .cuerpo{display:flex;flex-direction:column;gap:18px;min-width:0}.dk-panel h1{font-size:36px}.dk-panel h3{font-size:21px;margin-bottom:10px}
+.dk-cifras{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.dk .dk-cifras button{text-align:left;background:#fff;border-radius:24px;padding:20px;box-shadow:0 26px 50px -40px rgba(70,48,24,.7)}
+.dk-cifras span{display:block;font-size:12px;color:var(--humo)}.dk-cifras b{font:400 32px/1.4 var(--serif);color:var(--oro-t)}
+.dk-dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.dk-caja{background:#fff;border-radius:26px;padding:22px;box-shadow:0 26px 50px -40px rgba(70,48,24,.7)}.dk-caja .dk-btn{margin-top:14px}
+.dk-cita{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px 0;border-top:1px solid var(--linea)}.dk-cita>span:nth-child(2){flex:1;min-width:170px}
+.dk-cita .hora{font:400 20px var(--serif);color:var(--oro-t)}
+.dk-cita em{font-style:normal;font-size:11px;padding:3px 10px;border-radius:99px;background:#f7ecd3;color:#72520f}.dk-cita em.confirmada{background:#e2f0e4;color:#22603a}.dk-cita em.cancelada{background:#f5e3de;color:#8a3522}
+.dk .dk-cita .acc button{font-size:12px;padding:5px 12px;border-radius:99px;border:1px solid var(--linea);margin-left:4px}
+.dk-inv{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--linea)}.dk-inv>span:nth-child(2){flex:1;min-width:0}
+.dk-inv i,.dk-graf i{display:block;height:7px;background:var(--arena);border-radius:9px;margin-top:5px;overflow:hidden}
+.dk-inv u,.dk-graf u{display:block;height:100%;background:var(--oro);text-decoration:none}.dk-inv u.poco{background:#c8694b}
+.dk-graf{display:grid;grid-template-columns:minmax(120px,240px) 1fr 24px;gap:12px;align-items:center;padding:7px 0;font-size:13px}.dk-graf i{margin:0;height:14px}
+.dk-semana{display:grid;grid-template-columns:repeat(7,minmax(74px,1fr));gap:8px;overflow-x:auto}
+.dk .dk-semana button{background:#fff;border-radius:18px;padding:12px 4px;text-transform:capitalize}.dk .dk-semana button[aria-pressed=true]{background:var(--cafe);color:var(--crema)}.dk-semana small{display:block;font-size:10px}
+@media (max-width:980px){
+ .dk.dk-panel{grid-template-columns:minmax(0,1fr)} .dk-panel aside{position:static;flex-direction:row;overflow-x:auto;padding:8px;border-radius:20px}.dk-panel aside h2{display:none}
+ .dk-cifras{grid-template-columns:repeat(2,1fr)} .dk-dos{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:520px){.dk-productos{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dk .dk-producto .dk-btn{padding:0 10px;letter-spacing:.06em;font-size:10px}.dk-runa{font-size:60px}.dk-menu nav a{font-size:9px!important}}

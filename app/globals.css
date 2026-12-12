@@ -916,8 +916,14 @@ html {
 
 /* ---------- banner: el altar flotante ---------- */
 .dk-home #inicio {
+  /*
+    Fase 3: una sola pantalla. Antes eran 320vh para recorrer tres escenas con
+    el scroll y el dueño lo rechazó (dejaba pantallas vacías bajo el altar).
+    Ahora las escenas se suceden solas o con las flechas dentro de este alto.
+  */
   position: relative;
-  height: 320vh;
+  height: 100vh;
+  height: 100svh;
   padding: 0;
 }
 .dk-home #stage {
@@ -943,9 +949,8 @@ html {
 .dk-home #stage::before {
   /*
     Empalme con la tarjeta lunar: la sección siguiente es `--arena` (#EFE6D8).
-    Como el `#stage` es sticky, su borde inferior se ve junto a esa sección
-    durante 320vh; esta banda funde el crema limpio en el arena exacto para que
-    no aparezca una línea ni un corte. Va antes de los hijos en el DOM, así que
+    El `#stage` ocupa exactamente el alto del bloque; esta banda funde el crema
+    limpio en el arena exacto para que no aparezca una línea ni un corte. Va antes de los hijos en el DOM, así que
     se pinta por debajo del canvas: los talismanes no se velan.
   */
   content: "";
@@ -1258,24 +1263,6 @@ body.nogl .dk-home .fallback {
    main.js mueve la clase `on` con el scroll-spy. Antes el estado activo era un
    bloque café sólido (bg-dk-cafe); ahora es un resplandor dorado con un filete
    inferior, que marca la sección sin tapar el logo ni el texto. */
-.dk-home [data-nav] {
-  transition:
-    color 0.35s ease,
-    background-color 0.35s ease,
-    box-shadow 0.45s ease;
-}
-.dk-home [data-nav].on {
-  color: var(--oro-t);
-  background-color: rgba(197, 155, 95, 0.12);
-  box-shadow:
-    inset 0 -1.5px 0 rgba(197, 155, 95, 0.75),
-    0 0 20px -6px rgba(197, 155, 95, 0.65);
-}
-.dk-home [data-nav].on svg {
-  color: var(--oro);
-  filter: drop-shadow(0 0 6px rgba(197, 155, 95, 0.5));
-}
-
 /* ---------- kicker y manifiesto ---------- */
 .dk-home .kicker {
   display: flex;
@@ -1396,10 +1383,10 @@ body.nogl .dk-home .fallback {
   }
 }
 
-/* La sección de piedras es oscura: el foco del teclado necesita su propio
-   anillo, porque el dorado por defecto se pierde sobre índigo noche. */
+/* La sección de piedras es clara: el foco usa el oro de tinta para tener
+   contraste suficiente sobre el marfil. */
 .dk-home #piedras :focus-visible {
-  outline: 2px solid #f8f5f0;
+  outline: 2px solid #765421;
   outline-offset: 3px;
 }
 
@@ -1408,4 +1395,18 @@ body.nogl .dk-home .fallback {
   to {
     transform: rotate(360deg);
   }
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Fase 3 · superficies claras                                               */
+/* -------------------------------------------------------------------------- */
+
+/*
+  El dueño rechazó el índigo noche de la Fase 2. Todas las secciones que lo
+  usaban adoptan el degradado claro de `dk.css` (Fase 3) con texto café.
+  Una sola clase para que no haya dos claros distintos en el sitio.
+*/
+.dk-claro {
+  background: radial-gradient(90% 80% at 50% 45%, #fffefb, #f7f0e4 60%, #eee2cd);
+  color: #2c221e;
 }

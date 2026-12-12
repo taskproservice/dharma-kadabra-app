@@ -11,9 +11,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PublicSiteHeader } from "@/components/dk/public-site-header";
+import { SiteHeader } from "@/components/dk/site-header";
 import { SiteFooter } from "@/components/dk/site-footer";
-import { DkCartDrawer } from "@/components/dk/store/cart-drawer";
 import { DkToastProvider } from "@/components/dk/ui";
 import { collaborators } from "@/lib/data/collaborators";
 import { portraitFor } from "@/lib/data/portraits";
@@ -47,16 +46,16 @@ export default async function ColaboradorPage({ params }: { params: Promise<{ sl
 
   return (
     <DkToastProvider>
-      <PublicSiteHeader tone="arena" />
-      <main className="min-h-svh bg-[#1D1830] text-[#F8F5F0]">
-        <section className="relative overflow-hidden px-[clamp(20px,6vw,104px)] pb-[clamp(56px,7vw,96px)] pt-[clamp(120px,13vw,176px)]">
+      <SiteHeader />
+      <main className="min-h-svh bg-dk-crema text-dk-cafe">
+        <section className="dk-claro relative overflow-hidden px-[clamp(20px,6vw,104px)] pb-[clamp(56px,7vw,96px)] pt-[clamp(120px,13vw,176px)]">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_20%_0%,rgba(197,155,95,.18),transparent_70%)]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_20%_0%,rgba(197,155,95,.14),transparent_70%)]"
           />
           <div className="relative mx-auto grid w-full max-w-[1180px] items-center gap-[clamp(32px,6vw,84px)] lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
             <div className="mx-auto w-full max-w-[380px]">
-              <div className="overflow-hidden rounded-[999px_999px_28px_28px] bg-[radial-gradient(circle_at_50%_20%,#3b3358,#1D1830_70%)] shadow-[0_0_0_1px_rgba(197,155,95,.45),0_0_0_12px_rgba(197,155,95,.1)]">
+              <div className="overflow-hidden rounded-[999px_999px_28px_28px] bg-[radial-gradient(circle_at_50%_20%,#fbf5ea,#e8dcc6_70%)] shadow-[0_0_0_1px_rgba(197,155,95,.55),0_0_0_12px_rgba(197,155,95,.12),0_28px_50px_-30px_rgba(70,45,20,.55)]">
                 <Image
                   src={portraitFor(person)}
                   alt={`Retrato de ${person.name}`}
@@ -71,17 +70,17 @@ export default async function ColaboradorPage({ params }: { params: Promise<{ sl
             <div>
               <Link
                 href="/equipo"
-                className="text-[10px] font-semibold uppercase tracking-[.26em] text-dk-oro transition hover:text-[#F8F5F0]"
+                className="text-[10px] font-semibold uppercase tracking-[.26em] text-dk-oro-tinta transition hover:text-dk-cafe"
               >
                 ← Todo el equipo
               </Link>
-              <h1 className="mt-4 font-serif text-[clamp(34px,5vw,58px)] leading-[1.05]">
+              <h1 className="mt-4 font-serif text-[clamp(34px,5vw,58px)] leading-[1.05] text-dk-cafe">
                 {person.name}
               </h1>
-              <p className="mt-2 font-serif text-[clamp(18px,2.2vw,23px)] italic text-dk-oro">
+              <p className="mt-2 font-serif text-[clamp(18px,2.2vw,23px)] italic text-dk-oro-tinta">
                 {person.specialty}
               </p>
-              <p className="mt-5 max-w-[58ch] text-[15px] leading-[1.8] text-[#cfc7dd]">
+              <p className="mt-5 max-w-[58ch] text-[15px] leading-[1.8] text-dk-humo">
                 {person.bio}
               </p>
 
@@ -94,7 +93,7 @@ export default async function ColaboradorPage({ params }: { params: Promise<{ sl
                 </Link>
                 <Link
                   href="/lecturas"
-                  className="inline-flex min-h-[48px] items-center rounded-full border border-[rgba(197,155,95,.45)] px-6 text-[11px] font-semibold uppercase tracking-[.2em] text-[#F8F5F0] transition hover:bg-white/10"
+                  className="inline-flex min-h-[48px] items-center rounded-full border border-dk-oro/45 bg-white/70 px-6 text-[11px] font-semibold uppercase tracking-[.2em] text-dk-oro-tinta transition hover:bg-white"
                 >
                   Conocer las lecturas →
                 </Link>
@@ -138,7 +137,6 @@ export default async function ColaboradorPage({ params }: { params: Promise<{ sl
         </section>
       </main>
       <SiteFooter />
-      <DkCartDrawer />
     </DkToastProvider>
   );
 }

@@ -4,12 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { CHAKRAS } from "@/lib/chakras";
 
 /**
- * Piedras de los siete chakras · sección nueva de la Fase 2.
+ * Piedras de los siete chakras.
  *
- * Es la única sección con color nuevo: índigo noche `#1D1830` (§0 del documento
- * maestro). El 3D se carga con import dinámico para que `three` no entre en
- * otras rutas, y si el navegador no puede crear el contexto WebGL se cae a una
- * esfera en CSS con el mismo degradado de la piedra elegida.
+ * Tema claro desde la Fase 3: el dueño rechazó el índigo noche. La superficie
+ * es el degradado de `dk.css` (`radial-gradient(90% 80% at 50% 45%, #fffefb,
+ * #f7f0e4 60%, #eee2cd)`) con texto `#2C221E`, igual que el resto del sitio.
+ *
+ * El 3D se carga con import dinámico para que `three` no entre en otras rutas,
+ * y si el navegador no puede crear el contexto WebGL se cae a una esfera en CSS
+ * con el mismo degradado de la piedra elegida.
  */
 type Api = { elegir: (i: number) => void; destroy: () => void };
 
@@ -46,34 +49,37 @@ export function ChakrasSection() {
   }, []);
 
   return (
-    <section id="piedras" className="relative overflow-hidden bg-[#1D1830] py-[clamp(64px,8vw,120px)]">
+    <section
+      id="piedras"
+      className="dk-claro relative overflow-hidden py-[clamp(64px,8vw,120px)]"
+    >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_0%,rgba(197,155,95,.16),transparent_70%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_0%,rgba(197,155,95,.14),transparent_70%)]"
       />
       <div className="relative mx-auto grid w-full max-w-[1180px] gap-10 px-[clamp(20px,6vw,104px)] lg:grid-cols-[1.05fr_1fr] lg:items-center">
         <div>
-          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[.28em] text-dk-oro">
+          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[.28em] text-dk-oro-tinta">
             Siete centros · siete piedras
           </p>
-          <h2 className="font-serif text-[clamp(30px,4.4vw,54px)] leading-[1.1] text-[#F8F5F0]">
-            Piedras de los <em className="italic text-dk-oro">siete chakras</em>
+          <h2 className="font-serif text-[clamp(30px,4.4vw,54px)] leading-[1.1] text-dk-cafe">
+            Piedras de los <em className="italic text-dk-oro-tinta">siete chakras</em>
           </h2>
-          <p className="mt-4 max-w-[46ch] text-[15px] leading-relaxed text-[#cfc7dd]">
+          <p className="mt-4 max-w-[46ch] text-[15px] leading-relaxed text-dk-humo">
             Toca una esfera y conoce la piedra que tradicionalmente la acompaña.
           </p>
 
           <div aria-live="polite" className="mt-8 min-h-[132px]">
-            <p className="text-[10px] font-semibold uppercase tracking-[.24em] text-dk-oro">
+            <p className="text-[10px] font-semibold uppercase tracking-[.24em] text-dk-oro-tinta">
               Chakra {piedra.chakra}
             </p>
-            <h3 className="mt-1 font-serif text-[clamp(24px,3vw,34px)] text-[#F8F5F0]">
+            <h3 className="mt-1 font-serif text-[clamp(24px,3vw,34px)] text-dk-cafe">
               {piedra.piedra}
             </h3>
-            <p className="mt-1 text-sm text-[#cfc7dd]">{piedra.intencion}</p>
+            <p className="mt-1 text-sm text-dk-humo">{piedra.intencion}</p>
             <a
               href="/tienda"
-              className="mt-5 inline-flex min-h-[44px] items-center rounded-full border border-[rgba(197,155,95,.45)] px-6 text-[11px] font-semibold uppercase tracking-[.22em] text-[#F8F5F0] transition hover:bg-dk-oro/15"
+              className="mt-5 inline-flex min-h-[44px] items-center rounded-full border border-dk-oro/50 bg-white/70 px-6 text-[11px] font-semibold uppercase tracking-[.22em] text-dk-oro-tinta transition hover:bg-white"
             >
               Ver en la tienda →
             </a>
@@ -92,8 +98,8 @@ export function ChakrasSection() {
                 className={
                   "flex items-center gap-2 rounded-full border px-3 py-2 text-[11px] tracking-wide transition " +
                   (n === indice
-                    ? "border-dk-oro/70 bg-white/10 text-[#F8F5F0]"
-                    : "border-white/15 text-[#cfc7dd] hover:border-dk-oro/40 hover:text-[#F8F5F0]")
+                    ? "border-dk-oro bg-white text-dk-cafe shadow-[0_8px_22px_-10px_rgba(150,105,40,.6)]"
+                    : "border-dk-linea bg-white/45 text-dk-humo hover:border-dk-oro/60 hover:text-dk-cafe")
                 }
               >
                 <i
@@ -112,8 +118,9 @@ export function ChakrasSection() {
             <div
               className="absolute inset-0 m-auto h-3/5 w-3/5 rounded-full"
               style={{
-                background: `radial-gradient(circle at 35% 30%, ${piedra.c[2]}, ${piedra.c[1]} 45%, ${piedra.c[0]})`,
-                boxShadow: "0 30px 70px -30px rgba(0,0,0,.8)",
+                background: `radial-gradient(circle at 32% 26%, #fff 0 3%, ${piedra.c[2]} 16%, ${piedra.c[1]} 50%, ${piedra.c[0]} 90%)`,
+                boxShadow:
+                  "0 26px 38px -22px rgba(70,45,20,.55), inset -8px -10px 22px rgba(0,0,0,.18)",
               }}
             />
           ) : (

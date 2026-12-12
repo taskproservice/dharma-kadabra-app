@@ -86,12 +86,15 @@ export function CicloLunar() {
             ))}
           </g>
           <g className="origin-center animate-[dk-giro_120s_linear_infinite] [animation-direction:reverse] motion-reduce:animate-none">
+            {/* Coordenadas redondeadas a 2 decimales: es el arreglo del
+                `Rituales.jsx` de la Fase 3 para que el marcado del servidor y
+                el del navegador sean idénticos (el globo rojo de hidratación). */}
             {[0, 60, 120, 180, 240, 300].map((a) => (
               <circle
                 key={a}
                 r="37"
-                cx={37 * Math.cos((a * Math.PI) / 180)}
-                cy={37 * Math.sin((a * Math.PI) / 180)}
+                cx={Number((37 * Math.cos((a * Math.PI) / 180)).toFixed(2))}
+                cy={Number((37 * Math.sin((a * Math.PI) / 180)).toFixed(2))}
               />
             ))}
             <circle r="37" />

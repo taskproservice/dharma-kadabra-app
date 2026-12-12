@@ -114,7 +114,7 @@ export default function HomePage() {
         <canvas id="fx" aria-hidden="true" />
         <div id="halo" aria-hidden="true" />
 
-        <SiteHeader activeId="inicio" />
+        <SiteHeader />
         <main className="bg-dk-crema text-dk-cafe">
           <HomeHero />
           <LunarStrip />

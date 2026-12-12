@@ -10,9 +10,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { PublicSiteHeader } from "@/components/dk/public-site-header";
+import { SiteHeader } from "@/components/dk/site-header";
 import { SiteFooter } from "@/components/dk/site-footer";
-import { DkCartDrawer } from "@/components/dk/store/cart-drawer";
 import { DkToastProvider, Kicker } from "@/components/dk/ui";
 import { collaborators } from "@/lib/data/collaborators";
 import { portraitFor } from "@/lib/data/portraits";
@@ -27,7 +26,7 @@ export const metadata: Metadata = {
 export default function EquipoPage() {
   return (
     <DkToastProvider>
-      <PublicSiteHeader tone="arena" />
+      <SiteHeader />
       <main className="min-h-svh bg-dk-crema text-dk-cafe">
         <section className="px-[clamp(20px,6vw,104px)] pt-[clamp(120px,13vw,176px)]">
           <div className="mx-auto w-full max-w-[1180px]">
@@ -92,7 +91,6 @@ export default function EquipoPage() {
         </section>
       </main>
       <SiteFooter />
-      <DkCartDrawer />
     </DkToastProvider>
   );
 }
