@@ -7,7 +7,22 @@
   --font-cormorant: var(--font-cormorant-garamond), Georgia, "Times New Roman", serif;
   --font-montserrat: var(--font-montserrat), system-ui, Arial, sans-serif;
 
-  /* Dharma Kadabra · Sistema de Diseño Institucional */
+  /* ----------------------------------------------------------------------- */
+  /*  DHARMA KADABRA 2027 · Tokens del prototipo del nuevo frontend.         */
+  /*  Fuente de verdad: :root de `prototipo.html` (Claude).                  */
+  /*  Conviven con los tokens legacy de abajo para permitir una migración    */
+  /*  incremental: componente nuevo → dk-*, componente viejo → legacy.       */
+  /*  Uso: bg-dk-crema · text-dk-oro · border-dk-linea · etc.                */
+  /* ----------------------------------------------------------------------- */
+  --color-dk-crema: #F8F5F0;
+  --color-dk-arena: #EFE6D8;
+  --color-dk-oro: #C59B5F;
+  --color-dk-oro-tinta: #765421;
+  --color-dk-cafe: #2C221E;
+  --color-dk-humo: #5D4F45;
+  --color-dk-linea: rgba(197, 155, 95, 0.28);
+
+  /* Dharma Kadabra · Sistema de Diseño Institucional (legacy, en migración) */
   --color-obsidian: #0F1115;
   --color-obsidian-deep: #0A0C0F;
   --color-obsidian-soft: #161920;
