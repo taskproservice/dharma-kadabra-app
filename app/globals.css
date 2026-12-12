@@ -209,40 +209,6 @@ textarea {
   background-clip: padding-box;
 }
 
-/* ------------------------------------------------------------------------- */
-/*  PREMIUM ORGÁNICO · Superficies de papiro y marfil                         */
-/*  El fondo no es un color plano: lleva grano de fibra natural, una luz      */
-/*  radial muy suave y filetes de oro antiguo. Todo con CSS, sin assets.      */
-/* ------------------------------------------------------------------------- */
-
-/* Grano de papiro: ruido fractal casi imperceptible (opacidad 6%)
-   mezclado en `multiply` sobre el beige claro. */
-.sanctuary-texture {
-  position: relative;
-  isolation: isolate;
-  background-color: var(--color-sanctuary-parchment);
-}
-
-.sanctuary-texture::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-  opacity: 0.06;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E");
-  mix-blend-mode: multiply;
-}
-
-/* Atmósfera: dos luces radiales (una blanca arriba a la izquierda, una cálida
-   abajo a la derecha) que dan profundidad luminosa al plano de beige. */
-.sanctuary-atmosphere {
-  background:
-    radial-gradient(ellipse at 15% 20%, rgba(255, 255, 255, 0.65), transparent 45%),
-    radial-gradient(ellipse at 85% 80%, rgba(197, 160, 89, 0.05), transparent 50%),
-    var(--color-sanctuary-parchment);
-}
-
 /* Noto Sans Runic: los símbolos del Elder Futhark se ven igual en cualquier
    equipo, también en las tarjetas de servicios de la landing. */
 @font-face {
@@ -388,74 +354,6 @@ textarea {
   border-color: rgba(197, 160, 89, 0.35);
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.06);
 }
-
-/* Variante sin elevación: para tarjetas informativas dentro de una sección
-   que ya tiene superficies anidadas (evita el efecto "SaaS flotante"). */
-.sanctuary-card-quiet {
-  background: #FFFFFF;
-  border: 1px solid var(--color-sanctuary-border-light);
-  border-radius: 24px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
-}
-
-/* Microcopy editorial: mayúsculas, tracking amplio y oro antiguo legible. */
-.sanctuary-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
-  color: var(--color-sanctuary-gold-ink);
-}
-.sanctuary-eyebrow::before {
-  content: "";
-  height: 1px;
-  width: 2.5rem;
-  background: linear-gradient(90deg, rgba(169, 131, 67, 0.85), rgba(169, 131, 67, 0.12));
-}
-.sanctuary-eyebrow-center {
-  justify-content: center;
-}
-.sanctuary-eyebrow-center::before {
-  display: none;
-}
-/* Sobre papiro profundo (banda de Pilares) el microcopy usa el oro de tinta
-   más oscuro para ganar presencia sobre la superficie más saturada.
-   Los titulares grandes sí conservan el oro de tinta. */
-.sanctuary-leaf-deep .sanctuary-eyebrow {
-  color: var(--color-sanctuary-gold-deep-ink);
-}
-
-/* Filete de oro antiguo entre secciones editoriales. */
-.sanctuary-hairline {
-  height: 1px;
-  border: 0;
-  background: linear-gradient(90deg, transparent, rgba(169, 131, 67, 0.45), transparent);
-}
-
-/* Transición Hero claro → beige. El gradiente inferior vive en el propio
-   hero (hero-carousel / akashic-hero / rune-experience) como
-   `bg-gradient-to-b from-transparent to-[#F4EFE6]`, para conectar la portada
-   con el fondo beige sin cortes ni bandas visibles. */
-.hero-sanctuary {
-  position: relative;
-  background-color: #FCFAF5;
-}
-
-/* Cierre de marca: el beige se asienta en el marfil del footer. El degradado
-   baja del papiro al marfil sólido sin cortes ni bandas visibles. */
-.sanctuary-dusk {
-  background: linear-gradient(
-    to bottom,
-    rgba(244, 239, 230, 0) 0%,
-    rgba(244, 239, 230, 0.65) 18%,
-    #FAF8F3 45%,
-    #FCFAF5 100%
-  );
-}
-
 /* Elementos flow: piedras y cristales flotando en el aire del santuario. */
 @keyframes sanctuary-float {
   0%,
@@ -512,56 +410,6 @@ textarea {
   border-color: rgba(199, 164, 90, 0.42);
   transform: translateY(-2px);
   box-shadow: 0 30px 70px -34px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(199, 164, 90, 0.08);
-}
-
-/* Halo dorado reutilizable */
-.gold-halo {
-  position: absolute;
-  border-radius: 9999px;
-  pointer-events: none;
-  background: radial-gradient(circle, rgba(199, 164, 90, 0.22) 0%, rgba(199, 164, 90, 0) 70%);
-  filter: blur(12px);
-}
-
-.gold-text {
-  background: linear-gradient(100deg, #e9d3a1 0%, #c7a45a 45%, #f0dfb4 78%, #c7a45a 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.gold-rule {
-  height: 1px;
-  border: 0;
-  background: linear-gradient(90deg, transparent, rgba(199, 164, 90, 0.55), transparent);
-}
-
-.eyebrow-gold {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
-  color: var(--gold-400);
-}
-.eyebrow-gold::before {
-  content: "";
-  height: 1px;
-  width: 2.5rem;
-  background: linear-gradient(90deg, rgba(199, 164, 90, 0.75), rgba(199, 164, 90, 0.1));
-}
-
-/* En tarjetas y secciones Papiro, el eyebrow dorado claro se oscurece a bronce
-   para conservar contraste sobre el fondo crema. */
-.papyrus-card .eyebrow-gold,
-.papyrus-section .eyebrow-gold {
-  color: var(--papyrus-accent-ink, #805f2b);
-}
-.papyrus-card .eyebrow-gold::before,
-.papyrus-section .eyebrow-gold::before {
-  background: linear-gradient(90deg, rgba(128, 95, 43, 0.75), rgba(128, 95, 43, 0.1));
 }
 
 /* Formularios */
@@ -749,19 +597,6 @@ select.field-light option {
     transform: scale(1.04);
   }
 }
-@keyframes spin-slow {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes shimmer-line {
-  0% {
-    transform: translateX(-120%);
-  }
-  100% {
-    transform: translateX(120%);
-  }
-}
 .hero-zoom {
   animation: hero-zoom 9s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
@@ -771,22 +606,8 @@ select.field-light option {
 .medallion-in {
   animation: medallion-in 1.2s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
-/* Holistic Store · entrada del texto del banner en cada rotación */
-.store-slide-in {
-  animation: hero-rise 0.75s cubic-bezier(0.22, 0.61, 0.36, 1) both;
-}
 .glow-pulse {
   animation: glow-pulse 7s ease-in-out infinite;
-}
-.spin-slow {
-  animation: spin-slow 60s linear infinite;
-}
-.shimmer-line::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.18) 50%, transparent 80%);
-  animation: shimmer-line 4.5s ease-in-out infinite;
 }
 html {
   scroll-behavior: smooth;
@@ -816,8 +637,7 @@ html {
   }
 }
 
-.cozy-flame-live,
-.fire-live {
+.cozy-flame-live {
   color: #ff7a1a;
   filter: drop-shadow(0px 0px 15px rgba(255, 115, 0, 0.8)) drop-shadow(0px 0px 30px rgba(199, 164, 90, 0.6));
   animation: flicker 1.8s ease-in-out infinite;
@@ -859,9 +679,6 @@ html {
     opacity: 1;
     transform: none;
   }
-}
-.flame-glow {
-  animation: flame-glow 2.2s ease-in-out infinite;
 }
 .cozy-flame {
   animation: cozy-flicker 1.8s ease-in-out infinite, flame-glow 2.2s ease-in-out infinite;
@@ -925,19 +742,6 @@ html {
 }
 .toast-in {
   animation: toast-in 0.3s cubic-bezier(0.22, 0.61, 0.36, 1) both;
-}
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.fade-up {
-  animation: fade-up 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 @keyframes total-tick {
   0% {
@@ -1010,36 +814,19 @@ html {
   animation: nav-ember-breathe-subtle 3.6s ease-in-out infinite;
 }
 
-/* Tipografía de sección compartida */
-.section-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 1rem;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.35em;
-  text-transform: uppercase;
-  color: var(--gold-400);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .hero-zoom,
   .hero-rise,
   .medallion-in,
-  .store-slide-in,
   .glow-pulse,
-  .spin-slow,
   .tour-modal-in,
   .tour-chapter-in,
   .nav-ember-glow,
-  .nav-ember-glow-subtle,
-  .shimmer-line::after {
+  .nav-ember-glow-subtle {
     animation: none;
   }
-  .flame-glow,
   .cozy-flame,
-  .cozy-flame-live,
-  .fire-live {
+  .cozy-flame-live {
     animation: none;
   }
   .cozy-panel {
@@ -1049,7 +836,6 @@ html {
   .cart-pop,
   .cart-item-in,
   .toast-in,
-  .fade-up,
   .total-tick {
     animation: none;
   }
@@ -1070,43 +856,477 @@ html {
   }
 }
 
-/* --------------------------------------------------------------------------
-   Dharma Kadabra 2027 · Movimiento del sistema visual (prototipo de Claude)
-   Solo se registran aquí los keyframes que Tailwind v4 necesita resolver al
-   compilar las utilidades `animate-[dk-*]`. El resto del movimiento lo dan
-   las clases `motion-safe:` de Tailwind.
-   -------------------------------------------------------------------------- */
+/* ========================================================================== */
+/*  HOME 2027 · Banner 3D y efectos del prototipo (referencia/page.html)      */
+/*                                                                            */
+/*  Todo está acotado a `.dk-home`, que solo existe en `/`. Así el CSS global */
+/*  del prototipo (`body`, `h1`, `section`, `header`…) no alcanza `/tienda`,  */
+/*  `/agenda`, `/mi-cuenta` ni el dashboard.                                   */
+/* ========================================================================== */
 
-@keyframes dk-spin {
+.dk-home {
+  /* Tokens del prototipo, como alias de los que ya usa el proyecto. */
+  --crema: #f8f5f0;
+  --arena: #efe6d8;
+  --oro: #c59b5f;
+  --oro-t: #765421;
+  --cafe: #2c221e;
+  --humo: #5d4f45;
+  --linea: rgba(197, 155, 95, 0.28);
+  /* §5: las familias PF/IN del prototipo se sustituyen por las ya cargadas. */
+  --serif: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --sans: var(--font-inter), system-ui, "Helvetica Neue", Arial, sans-serif;
+  --pad: clamp(20px, 6vw, 104px);
+}
+
+/* ---------- capas globales de la home ---------- */
+.dk-home #hilo {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 3px;
+  z-index: 80;
+  background: linear-gradient(90deg, var(--oro-t), var(--oro), #f0d9a8);
+  transform-origin: 0 50%;
+  scale: 0 1;
+}
+.dk-home #fx {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+}
+.dk-home #halo {
+  position: fixed;
+  left: -260px;
+  top: -260px;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 40;
+  background: radial-gradient(
+    circle,
+    rgba(255, 214, 140, 0.38),
+    rgba(255, 214, 140, 0.1) 35%,
+    transparent 68%
+  );
+  mix-blend-mode: soft-light;
+  transform: translate(-999px, -999px);
+}
+
+/* ---------- banner: el altar flotante ---------- */
+.dk-home #inicio {
+  position: relative;
+  height: 320vh;
+  padding: 0;
+}
+.dk-home #stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 68% 42%, #fffdf8, #f6efe3 52%, #ece0cc);
+  font: 15px/1.7 var(--sans);
+  color: var(--cafe);
+}
+.dk-home .rays {
+  position: absolute;
+  inset: -40%;
+  background: repeating-conic-gradient(
+    from 0deg at 62% 38%,
+    rgba(255, 255, 255, 0) 0 7deg,
+    rgba(255, 255, 255, 0.75) 11deg,
+    rgba(255, 255, 255, 0) 16deg
+  );
+  filter: blur(22px);
+  animation: dkx-spin 90s linear infinite;
+}
+.dk-home .aura {
+  position: absolute;
+  left: -14%;
+  top: -18%;
+  width: 56vmax;
+  height: 56vmax;
+  border-radius: 50%;
+  filter: blur(60px);
+  background: radial-gradient(circle, rgba(197, 155, 95, 0.34), transparent 65%);
+  animation: dkx-drift 16s ease-in-out infinite alternate;
+}
+.dk-home .aura + .aura {
+  left: auto;
+  right: -10%;
+  top: auto;
+  bottom: -20%;
+  animation-delay: -8s;
+}
+@keyframes dkx-spin {
   to {
-    transform: rotate(360deg);
+    rotate: 360deg;
   }
 }
-
-@keyframes dk-drift {
+@keyframes dkx-drift {
   to {
-    transform: translate(18vw, 10vh) scale(1.25);
+    translate: 18vw 10vh;
+    scale: 1.25;
   }
 }
 
-@keyframes dk-fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.dk-home #gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
 }
 
-/* Entrada suave para el contenido de página (tarjetas, listas, estados). */
-.dk-fade-up {
-  animation: dk-fade-up 0.5s ease-out both;
+/* Escenas: main.js escribe opacity/visibility/translate en cada frame. Antes
+   de montar, solo la primera es visible para que el titular se lea sin JS. */
+.dk-home .scene {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  will-change: opacity, translate;
+}
+.dk-home .scene a {
+  pointer-events: auto;
+}
+.dk-home .s1 {
+  left: var(--pad);
+  top: 50%;
+  transform: translateY(-46%);
+  width: min(600px, 46vw);
+  opacity: 1;
+  visibility: visible;
+}
+.dk-home .s1 h1 {
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 1.08;
+  font-size: clamp(42px, min(6vw, 10.5vh), 98px);
+  letter-spacing: -0.012em;
+  margin: 4px 0 22px;
+  text-wrap: balance;
+  color: var(--cafe);
+}
+.dk-home .s1 h1 em {
+  font-style: italic;
+  color: var(--oro-t);
+}
+.dk-home .s1 .lead {
+  max-width: 44ch;
+  margin-bottom: 30px;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.dk-home .cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.dk-home .s2,
+.dk-home .s3 {
+  left: 0;
+  right: 0;
+  text-align: center;
+  padding: 0 20px;
+}
+.dk-home .s2 {
+  bottom: 15vh;
+}
+.dk-home .s3 {
+  top: 52%;
+}
+.dk-home .s2 h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: 0.14em;
+  font-size: clamp(30px, 5vw, 70px);
+  color: var(--cafe);
+}
+.dk-home .s2 h2 span {
+  color: var(--oro-t);
+}
+.dk-home .s2 p {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  margin-top: 14px;
+  color: var(--oro-t);
+}
+.dk-home .s3 p {
+  font: italic 400 clamp(28px, 4.4vw, 62px) / 1.3 var(--serif);
+  color: var(--oro-t);
 }
 
+/* ---------- controles del banner ---------- */
+.dk-home .ctrl {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  z-index: 2;
+}
+.dk-home #steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--serif);
+}
+.dk-home #steps button {
+  width: clamp(34px, 7vw, 104px);
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(var(--linea), var(--linea)) center / 100% 1px no-repeat;
+  cursor: pointer;
+}
+.dk-home #steps button.on {
+  background-image: linear-gradient(var(--oro-t), var(--oro-t));
+  background-size: 100% 2px;
+}
+.dk-home .round {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--linea);
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--cafe);
+  cursor: pointer;
+  margin-left: 6px;
+}
+.dk-home #snd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 0;
+  font-size: 11px;
+  cursor: pointer;
+  color: var(--humo);
+}
+.dk-home #snd i {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--oro-t);
+}
+.dk-home #snd[aria-pressed="true"] i {
+  background: var(--oro);
+  box-shadow: 0 0 0 5px rgba(197, 155, 95, 0.25);
+}
+
+/* Respaldo sin WebGL (§8): nunca queda la pantalla vacía. */
+.dk-home .fallback {
+  display: none;
+}
+body.nogl .dk-home #gl {
+  display: none;
+}
+body.nogl .dk-home .fallback {
+  display: block;
+  position: absolute;
+  right: 4%;
+  top: 18%;
+  width: min(38vw, 440px);
+  filter: drop-shadow(0 24px 30px rgba(80, 55, 25, 0.3));
+}
+
+/* ---------- superficie con inclinación 3D ---------- */
+.dk-home .tilt {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition:
+    transform 0.25s ease-out,
+    box-shadow 0.4s;
+  transform-style: preserve-3d;
+}
+.dk-home .tilt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+  background: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    rgba(255, 236, 190, 0.55),
+    transparent 55%
+  );
+  mix-blend-mode: soft-light;
+}
+.dk-home .tilt:hover {
+  box-shadow: 0 40px 70px -34px rgba(75, 50, 22, 0.5);
+}
+.dk-home .tilt:hover::after {
+  opacity: 1;
+}
+
+/* Paralaje (main.js mueve el transform de estos nodos). */
+.dk-home .par {
+  will-change: transform;
+}
+
+/* ---------- botones del prototipo ---------- */
+.dk-home .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 0 26px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  border: 1px solid var(--linea);
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  color: var(--cafe);
+  transition:
+    translate 0.25s,
+    box-shadow 0.3s,
+    background 0.3s;
+}
+.dk-home .btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.7) 50%, transparent 65%);
+  translate: -110% 0;
+  transition: translate 0.7s;
+}
+.dk-home .btn:hover::after {
+  translate: 110% 0;
+}
+.dk-home .btn.gold {
+  background: var(--oro);
+  border-color: var(--oro);
+  box-shadow: 0 14px 30px -14px rgba(150, 105, 40, 0.75);
+}
+.dk-home .btn.glass {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(10px);
+}
+
+/* ---------- kicker y manifiesto ---------- */
+.dk-home .kicker {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--oro-t);
+  margin-bottom: 18px;
+}
+.dk-home .kicker::before {
+  content: "";
+  width: 34px;
+  height: 1px;
+  background: var(--oro);
+  flex: none;
+}
+/* `#frase` la envuelve main.js en <span class="w">; sin JS se lee completa. */
+.dk-home #frase {
+  font-family: var(--serif);
+  font-size: clamp(1.7rem, 3.1vw, 3rem);
+  line-height: 1.36;
+  color: var(--cafe);
+}
+.dk-home .w {
+  opacity: 0.2;
+  transition:
+    opacity 0.4s,
+    text-shadow 0.4s;
+}
+.dk-home .w.lit {
+  opacity: 1;
+}
+.dk-home .w.em {
+  font-style: italic;
+  color: var(--oro-t);
+}
+.dk-home .w:hover {
+  text-shadow: 0 0 22px rgba(197, 155, 95, 0.95);
+}
+
+/* ---------- adaptaciones del banner ---------- */
+@media (max-width: 760px), (max-aspect-ratio: 19/20) {
+  .dk-home .s1 {
+    left: 20px;
+    right: 20px;
+    width: auto;
+    top: auto;
+    bottom: 142px;
+    transform: none;
+    text-align: center;
+  }
+  .dk-home .s1 .kicker {
+    justify-content: center;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    margin-bottom: 8px;
+  }
+  .dk-home .s1 .kicker::before {
+    display: none;
+  }
+  .dk-home .s1 h1 {
+    font-size: clamp(32px, min(9.6vw, 6vh), 64px);
+    margin-bottom: 10px;
+  }
+  .dk-home .s1 .lead {
+    font-size: 13px;
+    margin: 0 auto 16px;
+  }
+  .dk-home .cta {
+    justify-content: center;
+    gap: 8px;
+  }
+  .dk-home .s1 .btn {
+    padding: 0 16px;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    min-height: 42px;
+  }
+  .dk-home .ctrl {
+    bottom: 88px;
+    left: 16px;
+    right: 16px;
+  }
+  .dk-home .round {
+    display: none;
+  }
+  .dk-home #snd {
+    width: 40px;
+    height: 30px;
+    justify-content: center;
+  }
+  .dk-home #snd span {
+    display: none;
+  }
+  .dk-home .s2 {
+    bottom: 24vh;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .dk-fade-up {
-    animation: none;
+  .dk-home .rays,
+  .dk-home .aura {
+    animation: none !important;
   }
 }

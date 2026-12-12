@@ -160,6 +160,7 @@ export function SiteHeader({ activeId }: { activeId?: string }) {
             <a
               key={item.id}
               href={`#${item.id}`}
+              data-nav={item.id}
               className={cx(
                 "flex flex-col items-center gap-[3px] rounded-[18px] px-[11px] py-[7px] text-[11px] transition",
                 "hover:-translate-y-0.5 hover:bg-dk-oro/14",
@@ -201,6 +202,7 @@ export function SiteHeader({ activeId }: { activeId?: string }) {
           <a
             key={item.id}
             href={`#${item.id}`}
+            data-nav={item.id}
             className={cx(
               "flex flex-1 flex-col items-center gap-[3px] rounded-[14px] px-1.5 py-1.5 text-center text-[9px] leading-tight transition",
               activeId === item.id ? "bg-dk-cafe text-dk-crema [&_svg]:text-dk-oro" : "text-dk-cafe [&_svg]:text-dk-oro-tinta",
