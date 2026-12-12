@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { databaseState } from "../../../lib/maintenance";
 import { prisma } from "../../../lib/prisma";
 import { sortCollaborators, toPublicCollaborator, THERAPIST_ROLES } from "../../../lib/therapists";
 
@@ -31,8 +32,15 @@ export async function GET() {
     );
   } catch (error) {
     console.error("Error al consultar el equipo agendable:", error);
+    const state = databaseState();
     return NextResponse.json(
-      { error: "El equipo no está disponible en este momento. Intenta de nuevo en unos minutos." },
+      {
+        error:
+          state === "unconfigured"
+            ? "El equipo aún no está conectado. Muy pronto estará disponible."
+            : "El equipo no está disponible en este momento. Intenta de nuevo en unos minutos.",
+        code: state === "unconfigured" ? "DB_UNCONFIGURED" : "DB_UNREACHABLE",
+      },
       { status: 503 },
     );
   }

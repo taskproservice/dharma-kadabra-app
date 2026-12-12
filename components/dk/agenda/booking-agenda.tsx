@@ -97,6 +97,8 @@ export function BookingAgenda({ initialServiceId }: Props) {
 
   // Sin base de datos se muestra una agenda de MUESTRA para poder validar el
   // diseño. Es determinista (misma fecha → mismos huecos) y nunca reserva.
+  // Igual que en la tienda: la muestra exige confirmación explícita del
+  // servidor de que NO hay base de datos configurada.
   const demoMode =
     agendaError?.code === "DB_UNCONFIGURED" || collaborators.error?.code === "DB_UNCONFIGURED";
 

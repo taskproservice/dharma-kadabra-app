@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getBlockedDatesForMonth, isValidMonthKey, parseAssigneeId } from "../../../lib/availability";
+import { databaseState } from "../../../lib/maintenance";
 
 export const dynamic = "force-dynamic";
 
@@ -31,8 +32,15 @@ export async function GET(request: Request) {
     return NextResponse.json({ month, assigneeId, blocked });
   } catch (error) {
     console.error("Error al consultar la disponibilidad:", error);
+    const state = databaseState();
     return NextResponse.json(
-      { error: "La disponibilidad no está disponible en este momento. Intenta de nuevo en unos minutos." },
+      {
+        error:
+          state === "unconfigured"
+            ? "La agenda aún no está conectada. Muy pronto podrás reservar."
+            : "La disponibilidad no está disponible en este momento. Intenta de nuevo en unos minutos.",
+        code: state === "unconfigured" ? "DB_UNCONFIGURED" : "DB_UNREACHABLE",
+      },
       { status: 503 },
     );
   }

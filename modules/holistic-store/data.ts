@@ -332,21 +332,44 @@ export function normalizeStoreError(error: unknown, context: string): StoreDataE
   const errorName = error instanceof Error ? error.name : "";
   const detail = error instanceof Error ? error.message : String(error);
 
-  // Sin DATABASE_URL o con la base caída Prisma lanza
-  // `PrismaClientInitializationError` SIN `code`: se mapea aparte.
+  // Prisma lanza `PrismaClientInitializationError` SIN `code` tanto si falta
+  // DATABASE_URL como si la base no responde. Son dos casos distintos y la UI
+  // reacciona distinto, así que se separan aquí:
+  //   · sin la variable  → DB_UNCONFIGURED (modo demostración legítimo)
+  //   · configurada pero caída/credenciales malas → DB_UNREACHABLE (error real)
+  // Mezclarlos hacía que una contraseña equivocada se disfrazara de
+  // "aún no conectado" y la tienda siguiera enseñando piezas de muestra.
+  // Prueba POSITIVA: ¿hay cadena de conexión configurada? No se adivina por el
+  // texto del error (frágil entre versiones de Prisma); se mira la variable.
+  const hasDatabaseUrl = Boolean((process.env.DATABASE_URL ?? "").trim());
+
+  const missingEnv = !hasDatabaseUrl;
+
+  // P6001/P1000 = la URL de Prisma no es válida para el esquema; P1001 = no se
+  // alcanza el servidor. Todo eso es «configurada pero inservible».
   const isInitialization =
     errorName === "PrismaClientInitializationError" ||
-    /Environment variable not found: DATABASE_URL|Can't reach database server/i.test(detail);
+    /Can't reach database server|Authentication failed|ECONNREFUSED|ENOTFOUND|P6001|P1000|P1001/i.test(
+      detail,
+    );
 
-  const mapped = isInitialization
+  const unreachableRawCode = ["P6001", "P1000", "P1001", "P1002"].includes(rawCode);
+
+  const mapped = missingEnv
     ? {
         code: "DB_UNCONFIGURED",
         message:
           "El catálogo no está conectado todavía. Muy pronto estará disponible; mientras tanto puedes escribirnos.",
       }
-    : rawCode
-      ? PRISMA_ERRORS[rawCode]
-      : undefined;
+    : isInitialization || unreachableRawCode
+      ? {
+          code: "DB_UNREACHABLE",
+          message:
+            "No pudimos conectar con el catálogo. Revisa la conexión de la base de datos e inténtalo de nuevo.",
+        }
+      : rawCode
+        ? PRISMA_ERRORS[rawCode]
+        : undefined;
 
   console.error(`[Holistic Store] ${context}:`, error);
 

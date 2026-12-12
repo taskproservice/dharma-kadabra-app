@@ -15,6 +15,7 @@ import * as checkout from "../pos/checkout/handler";
 import * as products from "../products/handler";
 import * as productMetaExport from "../products/export/meta/handler";
 import * as productUpload from "../products/upload/handler";
+import * as storeHealth from "../store/health/handler";
 import * as storeProducts from "../store/products/handler";
 import * as storeTemplates from "../store/templates/handler";
 import * as storeTrack from "../store/track/handler";
@@ -60,6 +61,7 @@ const routeHandlers: Record<string, HandlerGroup> = {
   },
   "products/export/meta": { GET: productMetaExport.GET },
   "products/upload": { POST: productUpload.POST },
+  "store/health": { GET: storeHealth.GET },
   "store/products": { GET: storeProducts.GET },
   "store/templates": { GET: storeTemplates.GET, PUT: storeTemplates.PUT },
   "store/track": { POST: storeTrack.POST },
