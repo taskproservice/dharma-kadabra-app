@@ -604,17 +604,27 @@ export const DASHBOARD_HOME_BY_ROLE = {
 | `registros-akashicos` | Lectura de Registros Akáshicos | 60 min | $1,600 MXN |
 | `lectura-de-runas` | Lectura de Runas | 60 min | $1,200 MXN |
 
-**Paleta oficial** (para que los tokens CSS de Claude casen):
+**Paleta oficial — definida por el prototipo de Claude (2027)** · *fuente de verdad*
 
-| Token | Hex | Uso |
-|---|---|---|
-| `nocturno` / obsidian | `#121212` (auditoría: `#0F1115`) | Fondo base |
-| `papiro` | `#F7F3EA` (auditoría: `#F4EFE6`) | Superficies claras |
-| `oro` | `#C5A059` | Acento institucional / CTA |
-| `tinta` | `#2E231D` (auditoría: `#1A1A1A`) | Texto sobre papiro |
-| `fuego` | `#D96538` | Acento ritual |
+Extraída directamente de `/tmp/arena-coding-uploads/page.html` (`:root`). Claude ya la eligió; el repo se alinea a ella.
 
-> ⚠️ Hay **dos paletas** en el repo (la de `modules/holistic-store/constants.ts` y la de `AUDIT.md`). Claude debe elegir **una** y avisar para alinear tokens. Recomendado: la de `constants.ts` (es la activa en tienda).
+| Token Claude | CSS var | Hex | Uso |
+|---|---|---|---|
+| **Crema** | `--dk-crema` | `#F8F5F0` | Fondo base de la página |
+| **Arena** | `--dk-arena` | `#EFE6D8` | Superficies alternas / secciones |
+| **Oro** | `--dk-oro` | `#C59B5F` | Acento institucional, filetes, CTA |
+| **Oro tinta** | `--dk-oro-t` | `#765421` | Texto dorado (contraste AA sobre crema) |
+| **Café** | `--dk-cafe` | `#2C221E` | Texto principal / fondos oscuros |
+| **Humo** | `--dk-humo` | `#5D4F45` | Texto secundario |
+| **Línea** | `--dk-linea` | `rgba(197,155,95,.28)` | Bordes y separadores |
+
+**Neutros de apoyo** (también del prototipo): `#FFFDF8`, `#FFFAF0`, `#F6EFE3`, `#F6EEE0`, `#F0D9A8` (oro claro), `#ECE0CC`, `#E9DED0`, `#E2C794`, `#DFCFB8`, `#B88F52`, `#7D5A24`, `#5D4F45`, `#35271F`, `#221915`.
+
+**Tipografía del prototipo:** `Playfair Display` (serif, títulos) + `Inter` (sans, cuerpo). **Ambas ya están instaladas y mockeadas localmente** en `config/google-fonts-mock.js`, así que no hay dependencia de red en el build.
+
+> **Estado de la migración:** los tokens `dk-*` ya viven en `app/globals.css` (`@theme`), conviviendo con los tokens legacy (`gold`, `papyrus`, `obsidian`…) que usan los componentes actuales. La migración es incremental: componente nuevo → `dk-*`; componente viejo → sigue con legacy hasta que Claude lo reemplace. **No hay que renombrar nada de golpe.**
+>
+> Los enums de producto (`oro` | `papiro` | `fuego` en `StoreCategoryStyle`) son **identificadores de datos, no colores**: no se renombran. Solo cambia a qué hex apunta cada uno.
 
 ---
 
