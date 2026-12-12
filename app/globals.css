@@ -1254,6 +1254,28 @@ body.nogl .dk-home .fallback {
   backdrop-filter: blur(10px);
 }
 
+/* ---------- menú: estado activo con resplandor dorado ----------
+   main.js mueve la clase `on` con el scroll-spy. Antes el estado activo era un
+   bloque café sólido (bg-dk-cafe); ahora es un resplandor dorado con un filete
+   inferior, que marca la sección sin tapar el logo ni el texto. */
+.dk-home [data-nav] {
+  transition:
+    color 0.35s ease,
+    background-color 0.35s ease,
+    box-shadow 0.45s ease;
+}
+.dk-home [data-nav].on {
+  color: var(--oro-t);
+  background-color: rgba(197, 155, 95, 0.12);
+  box-shadow:
+    inset 0 -1.5px 0 rgba(197, 155, 95, 0.75),
+    0 0 20px -6px rgba(197, 155, 95, 0.65);
+}
+.dk-home [data-nav].on svg {
+  color: var(--oro);
+  filter: drop-shadow(0 0 6px rgba(197, 155, 95, 0.5));
+}
+
 /* ---------- kicker y manifiesto ---------- */
 .dk-home .kicker {
   display: flex;
