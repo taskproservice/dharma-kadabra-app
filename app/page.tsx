@@ -19,7 +19,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { DkIcon, SiteHeader } from "@/components/dk/site-header";
 import { SiteFooter } from "@/components/dk/site-footer";
-import { ATMOSPHERE, DK_IMAGES, SERVICE_SYMBOL_IMAGE } from "@/components/dk/media";
+import {
+  ALTAR_PIECES,
+  ATMOSPHERE,
+  DK_IMAGES,
+  SERVICE_SYMBOL_IMAGE,
+} from "@/components/dk/media";
 import {
   ComingSoonButton,
   DkButtonLink,
@@ -33,12 +38,22 @@ import {
 } from "@/components/dk/ui";
 import { LunarStrip } from "@/components/dk/lunar-strip";
 import { ManifestoText } from "@/components/dk/manifesto";
+import { Altar3D } from "@/components/dk/altar";
+import { MagneticLink } from "@/components/dk/magnetic-link";
 import { collaborators as fallbackTeam } from "@/lib/data/collaborators";
 import { services } from "@/lib/data/services";
 
 /* -------------------------------------------------------------------------- */
 /*  Datos editoriales                                                         */
 /* -------------------------------------------------------------------------- */
+
+/**
+ * Imágenes del altar 3D. Las claves son las del prototipo (`flor`, `yantra`,
+ * …) porque `ALTAR_PIECES` y las coreografías `WIDE`/`TALL` las usan por nombre.
+ */
+const ALTAR_IMAGES = Object.fromEntries(
+  ALTAR_PIECES.map((key) => [key, DK_IMAGES[key]]),
+) as Record<string, string>;
 
 /** Manifiesto: cada palabra se ilumina al entrar en pantalla. */
 const MANIFESTO = [
@@ -126,61 +141,37 @@ export default function HomePage() {
 
 function Hero() {
   return (
-    <DkSection id="inicio" bleed className="min-h-[92svh]">
-      <div className="relative grid min-h-[92svh] items-center overflow-hidden bg-[radial-gradient(120%_90%_at_68%_42%,#fffdf8,#f6efe3_52%,#ece0cc)] px-[clamp(20px,6vw,104px)] pb-[170px] pt-[130px]">
-        {/* Rayos y aura (CSS puro, sin three.js: misma sensación, cero JS). */}
+    /*
+      Hero de 320vh con el escenario pegado (sticky) 100svh.
+      El scroll dentro de esos 320vh es lo que mueve las tres escenas y la
+      coreografía del altar 3D. Requiere que ningún ancestro tenga `overflow`:
+      por eso el recorte horizontal vive en `body` (globals.css).
+    */
+    <section id="inicio" className="relative h-[320vh] bg-dk-crema">
+      <div
+        id="dk-stage-wrap"
+        className="sticky top-0 flex h-[100svh] items-center justify-center bg-[radial-gradient(120%_90%_at_68%_42%,#fffdf8,#f6efe3_52%,#ece0cc)]"
+      >
+        {/* Rayos y auras: CSS puro, igual que el prototipo. */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-[-40%] bg-[repeating-conic-gradient(from_0deg_at_62%_38%,rgba(255,255,255,0)_0_7deg,rgba(255,255,255,.75)_11deg,rgba(255,255,255,0)_16deg)] blur-[22px] motion-safe:animate-[dk-spin_90s_linear_infinite]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-[12%] -top-[18%] h-[56vmax] w-[56vmax] rounded-full bg-[radial-gradient(circle,rgba(197,155,95,.34),transparent_65%)] blur-[60px]"
+          className="pointer-events-none absolute -right-[10%] -top-[20%] h-[56vmax] w-[56vmax] rounded-full bg-[radial-gradient(circle,rgba(197,155,95,.34),transparent_65%)] blur-[60px] motion-safe:animate-[dk-drift_16s_ease-in-out_infinite_alternate]"
         />
 
-        <div className="relative mx-auto grid w-full max-w-[1240px] items-center gap-10 lg:grid-cols-[1.05fr_.95fr]">
-          <div className="text-center lg:text-left">
-            <Kicker className="justify-center lg:justify-start">Un espacio para volver a ti</Kicker>
-            <SectionTitle as="h1">
-              La sabiduría antigua, viva en tu
-              <em className="italic text-dk-oro-tinta"> presente.</em>
-            </SectionTitle>
-            <p className="mx-auto mt-6 max-w-[44ch] text-[15px] leading-[1.7] text-dk-humo lg:mx-0">
-              Encuentra guía, calma y herramientas para caminar tu propio sendero. Rituales, lecturas
-              y acompañamiento consciente en un solo lugar.
-            </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
-              <DkButtonLink href="/agenda" variant="gold">
-                Reservar mi sesión
-              </DkButtonLink>
-              <DkButtonLink href="/tienda" variant="glass">
-                Explorar la colección →
-              </DkButtonLink>
-            </div>
+        {/* El altar: canvas 3D + halo + polvo. Solo cliente, y solo si el
+            visitante no pidió menos movimiento. */}
+        <Altar3D images={ALTAR_IMAGES} />
 
-            {/* Indicador de confianza, honesto: sin cifras inventadas. */}
-            <dl className="mt-10 flex flex-wrap justify-center gap-x-8 gap-y-3 border-t border-dk-linea pt-6 lg:justify-start">
-              {[
-                ["2", "servicios de guía"],
-                ["4", "categorías de piezas"],
-                ["100%", "artesanal"],
-              ].map(([value, label]) => (
-                <div key={label}>
-                  <dt className="font-serif text-2xl text-dk-oro-tinta">{value}</dt>
-                  <dd className="text-[10px] uppercase tracking-[.2em] text-dk-humo">{label}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-
-          {/* Medallón flotante (sustituye al altar 3D con imágenes del set). */}
-          <div className="relative mx-auto flex max-w-[460px] items-center justify-center">
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(197,155,95,.28),transparent_68%)] blur-2xl motion-safe:animate-[dk-drift_16s_ease-in-out_infinite_alternate]"
-            />
-            <div className="relative grid grid-cols-2 gap-4">
-              {[DK_IMAGES.flor, DK_IMAGES.yantra, DK_IMAGES.gota, DK_IMAGES.moneda].map((src, index) => (
+        {/* Respaldo estático: es lo que se ve sin JS, sin WebGL o con
+            `prefers-reduced-motion`. Nunca se queda la pantalla vacía. */}
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <div className="grid grid-cols-2 gap-4 opacity-[.92]">
+            {[DK_IMAGES.flor, DK_IMAGES.yantra, DK_IMAGES.gota, DK_IMAGES.moneda].map(
+              (src, index) => (
                 <span
                   key={src}
                   className={
@@ -194,24 +185,45 @@ function Hero() {
                     width={220}
                     height={220}
                     className="h-full w-full rounded-full object-contain"
-                    priority={index === 0}
                   />
                 </span>
-              ))}
-            </div>
+              ),
+            )}
           </div>
         </div>
 
-        {/* Pista de desplazamiento. */}
-        <p className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 items-center gap-2 text-[10px] uppercase tracking-[.3em] text-dk-oro-tinta lg:flex">
+        {/* Escena 1: titular y CTA. */}
+        <div className="absolute left-[clamp(20px,6vw,104px)] top-1/2 z-10 w-[min(600px,46vw)] -translate-y-[46%] max-lg:left-1/2 max-lg:w-[min(600px,88vw)] max-lg:-translate-x-1/2 max-lg:text-center">
+          <Kicker className="max-lg:justify-center">Escucha lo que tu alma ya sabe</Kicker>
+          <h1 className="mt-1 font-serif text-[clamp(38px,min(6vw,10.5vh),98px)] leading-[1.04] tracking-[-.012em] text-dk-cafe">
+            Tu camino
+            <br />
+            interior merece
+            <br />
+            ser <em className="italic text-dk-oro-tinta">escuchado.</em>
+          </h1>
+          <p className="mx-auto mb-[30px] mt-5 max-w-[44ch] text-[15px] leading-[1.7] text-dk-humo">
+            Rituales, lecturas y acompañamiento consciente para cada etapa.
+          </p>
+          <div className="flex flex-wrap gap-3 max-lg:justify-center">
+            <MagneticLink href="/tienda" variant="gold">
+              Explorar colección →
+            </MagneticLink>
+            <MagneticLink href="/agenda" variant="glass">
+              Reservar mi sesión
+            </MagneticLink>
+          </div>
+        </div>
+
+        {/* Pista de scroll. */}
+        <p className="absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-2 text-[10px] uppercase tracking-[.3em] text-dk-oro-tinta lg:flex">
           Desliza
           <span aria-hidden="true" className="block h-px w-8 bg-dk-oro" />
         </p>
       </div>
-    </DkSection>
+    </section>
   );
 }
-
 /* -------------------------------------------------------------------------- */
 /*  3. Manifiesto                                                             */
 /* -------------------------------------------------------------------------- */

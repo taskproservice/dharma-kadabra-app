@@ -140,6 +140,14 @@ type ButtonLinkProps = {
   prefetch?: boolean;
 };
 
+/**
+ * Clases de un CTA con la variante aplicada. Se exporta para componentes que
+ * necesitan un <a> propio (p. ej. los botones magnéticos, que requieren `ref`).
+ */
+export function dkButtonClassName(variant: ButtonVariant = "ghost", extra?: string) {
+  return cx(BUTTON_BASE, BUTTON_VARIANTS[variant], extra);
+}
+
 export function DkButtonLink({
   href,
   variant = "ghost",

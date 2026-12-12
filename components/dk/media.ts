@@ -20,6 +20,12 @@ export const DK_IMAGES = {
   paola: "/images/dk/paola.webp",
   /** Taller: manos trabajando con cuentas y piedras. */
   taller: "/images/dk/taller.webp",
+  /** Aro y cuadro: piezas del altar 3D que faltaban en el set. */
+  aro: "/images/dk/aro.webp",
+  cuadro: "/images/dk/cuadro.webp",
+  /** Ambientes: bosque y calma. */
+  bosque: "/images/dk/bosque.webp",
+  calma: "/images/dk/calma.webp",
   /** Equipo / guías. */
   isabel: "/images/dk/isabel.webp",
   lucia: "/images/dk/lucia.webp",
@@ -35,11 +41,27 @@ export const SERVICE_SYMBOL_IMAGE: Record<string, DkImageKey> = {
 };
 
 /**
- * El prototipo nombraba las imágenes por clave ("bosque", "calma"). Esas dos
- * no existen en el set entregado; se usan las más cercanas en tono para que
- * la sección de pilares y el cierre sigan teniendo fotografía.
+ * Ambientes del prototipo. Antes apuntaban a «taller» y «yantra» porque las
+ * imágenes no estaban en el repositorio; ya llegaron, así que se usan las
+ * reales.
  */
 export const ATMOSPHERE = {
-  bosque: "taller",
-  calma: "yantra",
+  bosque: "bosque",
+  calma: "calma",
 } as const satisfies Record<string, DkImageKey>;
+
+/**
+ * Las ocho piezas que flotan en el altar 3D del hero. El orden importa: el
+ * shader usa el índice como semilla (`seed`), así que cambiarlo altera el
+ * barrido de luz de cada talismán.
+ */
+export const ALTAR_PIECES = [
+  "flor",
+  "yantra",
+  "cuadro",
+  "ovalo",
+  "gota",
+  "rombo",
+  "aro",
+  "moneda",
+] as const satisfies readonly DkImageKey[];
