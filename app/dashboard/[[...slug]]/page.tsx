@@ -30,8 +30,10 @@ export const dynamic = "force-dynamic";
  */
 export default async function DashboardRouter({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug?: string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const route = (await params).slug?.join("/") ?? "";
 
@@ -65,7 +67,7 @@ export default async function DashboardRouter({
     case "ingenieria":
       return <IngenieriaPage />;
     case "inventario":
-      return <InventarioPage />;
+      return <InventarioPage searchParams={searchParams} />;
     case "marketing":
       return <MarketingPage />;
     case "pagos":

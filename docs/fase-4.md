@@ -31,6 +31,23 @@ Objetivo: dejar de pintar datos de ejemplo y leer/escribir en la base real
 | `/dashboard/eventos` | Vinculaba piezas de un catálogo estático | `POST /api/events` valida contra `prisma.product` |
 | `/dashboard/colaboradores` | — | Se aclara que la ficha es contenido del sitio y las cuentas se editan en Admin |
 
+## Estados vacíos con llamada a la acción
+
+Una vista conectada a la base arranca vacía, así que cada tabla tiene su
+`EmptyState` (`components/dashboard/empty-state.tsx`) en vez de una fila en
+blanco:
+
+| Vista | Botón principal |
+|---|---|
+| Ventas | «Ir a Venta rápida» → `/dashboard/inventario?tab=venta` |
+| Pagos | «Ir a Venta rápida» → `/dashboard/inventario?tab=venta` |
+| Runas | «Ver la tienda» → `/tienda` |
+| Agente de ventas | «Ver la tienda» → `/tienda` |
+| Agente de marketing | «Ir a Redes Sociales» → `/dashboard/redes` |
+
+La pestaña de Venta rápida se puede abrir por URL (`?tab=venta`), de ahí que el
+catch-all del dashboard reciba `searchParams`.
+
 ## Limpieza
 
 - Borrados `lib/data/products.ts` (catálogo estático), `components/media-library.tsx` (biblioteca demo) y el `lib/data/demo-store.ts` de la fase anterior.

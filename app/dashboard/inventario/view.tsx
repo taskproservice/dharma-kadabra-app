@@ -11,7 +11,14 @@ export const dynamic = "force-dynamic";
  * plantillas visuales por categoría, venta rápida (POS del staff) y
  * generador de video comercial IA. Solo ADMIN (ver API_PERMISSIONS).
  */
-export default async function InventarioPage() {
+const TABS_VALIDAS = ["inventario", "plantillas", "venta", "video"] as const;
+type Tab = (typeof TABS_VALIDAS)[number];
+
+export default async function InventarioPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ tab?: string | string[] }>;
+}) {
   const staff = await getStaffPrincipal();
   if (!staff) redirect("/login?callbackUrl=/dashboard/inventario");
 
@@ -35,5 +42,9 @@ export default async function InventarioPage() {
     );
   }
 
-  return <InventarioClient />;
+  const tabRaw = (await searchParams)?.tab;
+  const tab = Array.isArray(tabRaw) ? tabRaw[0] : tabRaw;
+  const initialTab: Tab = TABS_VALIDAS.includes(tab as Tab) ? (tab as Tab) : "inventario";
+
+  return <InventarioClient initialTab={initialTab} />;
 }

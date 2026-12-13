@@ -1180,8 +1180,12 @@ function VideoTab({ notify }: { notify: (m: string) => void }) {
 /*  Contenedor principal                                                       */
 /* -------------------------------------------------------------------------- */
 
-export function InventarioClient() {
-  const [tab, setTab] = useState<TabId>("inventario");
+/**
+ * `initialTab` permite aterrizar directo en una pestaña, p. ej.
+ * `/dashboard/inventario?tab=venta` desde los estados vacíos de Ventas y Pagos.
+ */
+export function InventarioClient({ initialTab = "inventario" }: { initialTab?: TabId }) {
+  const [tab, setTab] = useState<TabId>(initialTab);
   const [products, setProducts] = useState<AdminProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

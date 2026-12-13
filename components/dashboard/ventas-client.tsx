@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Download, Search } from "lucide-react";
+import { Download, Receipt, Search } from "lucide-react";
+import { EmptyState } from "./empty-state";
 import { Button } from "../ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Input } from "../ui/input";
@@ -178,11 +179,22 @@ export function VentasClient({ rows }: { rows: VentaRow[] }) {
             </TableBody>
           </Table>
 
-          {filtered.length === 0 && (
+          {rows.length === 0 && (
+            <div className="pt-6">
+              <EmptyState
+                icon={Receipt}
+                eyebrow="Sin ventas todavía"
+                title="Aún no hay ventas registradas"
+                description="En cuanto cobres la primera pieza desde Venta rápida aparecerá aquí, con su cliente, su importe y su referencia."
+                action={{ label: "Ir a Venta rápida", href: "/dashboard/inventario?tab=venta" }}
+                secondary={{ label: "Ver la tienda", href: "/tienda" }}
+              />
+            </div>
+          )}
+
+          {rows.length > 0 && filtered.length === 0 && (
             <p className="py-10 text-center text-sm text-dk-humo">
-              {rows.length === 0
-                ? "Todavía no hay ventas registradas. La primera aparecerá aquí en cuanto cobres desde Venta rápida."
-                : "No hay transacciones que coincidan con los filtros."}
+              Ninguna venta coincide con los filtros. Prueba con otro cliente, otra fecha u otro canal.
             </p>
           )}
         </CardContent>
