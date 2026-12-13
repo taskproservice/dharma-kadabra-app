@@ -15,6 +15,7 @@
  *    (`availability`); el color nunca es la única señal: hay texto.
  */
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Pieza } from "@/components/store/pieza";
 import { formatMoney } from "@/lib/whatsapp-order";
@@ -32,6 +33,8 @@ export function PiezaCard({ producto, onAdd, prioridad = false }: PiezaCardProps
   const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const agotada = producto.availability === "out_of_stock";
+  // El catálogo no tiene `slug`: la URL estable de la ficha es el SKU.
+  const href = `/tienda/${producto.sku.toLowerCase()}`;
 
   useEffect(
     () => () => {
@@ -50,7 +53,12 @@ export function PiezaCard({ producto, onAdd, prioridad = false }: PiezaCardProps
 
   return (
     <article className="product-card">
-      <div className="product-card__media">
+      <Link
+        href={href}
+        className="product-card__media"
+        aria-label={`Ver la ficha de ${producto.name}`}
+        tabIndex={-1}
+      >
         {producto.imageUrl ? (
           // La miniatura usa <img> con `loading` explícito: el catálogo puede
           // traer rutas muy distintas y no todas pasan por el optimizador.
@@ -67,11 +75,15 @@ export function PiezaCard({ producto, onAdd, prioridad = false }: PiezaCardProps
         <span className="product-card__label" data-tone={agotada ? "agotado" : "disponible"}>
           {agotada ? "Agotada" : "Disponible"}
         </span>
-      </div>
+      </Link>
 
       <div className="product-card__meta">
         <p className="product-card__category">{producto.category}</p>
-        <h3 className="product-card__name">{producto.name}</h3>
+        <h3 className="product-card__name">
+          <Link href={href} className="product-card__enlace">
+            {producto.name}
+          </Link>
+        </h3>
         <p className="product-card__price">{formatMoney(producto.price, producto.currency)}</p>
 
         <button

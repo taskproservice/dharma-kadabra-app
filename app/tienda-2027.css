@@ -795,3 +795,557 @@
     text-align: center;
   }
 }
+
+/* -------------------------------------------------------------------------- */
+/*  9 · Ficha de producto                                                     */
+/* -------------------------------------------------------------------------- */
+
+.product-card__media {
+  display: block;
+  color: inherit;
+}
+
+.product-card__enlace {
+  color: inherit;
+  text-decoration: none;
+}
+
+.product-card__enlace:hover {
+  text-decoration: underline;
+  text-decoration-color: rgba(197, 155, 95, 0.6);
+  text-underline-offset: 4px;
+}
+
+.store-ficha {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: clamp(100px, 11vw, 140px) var(--store-gutter) clamp(40px, 6vw, 80px);
+}
+
+.store-migas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: clamp(20px, 3vw, 34px);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--store-oro-tinta);
+}
+
+.store-migas a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(197, 155, 95, 0.5);
+  padding-bottom: 2px;
+}
+
+.store-migas a:hover {
+  border-bottom-color: var(--store-oro-tinta);
+}
+
+.store-ficha__hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  margin-top: clamp(12px, 2vw, 20px);
+}
+
+@media (min-width: 1024px) {
+  .store-ficha__hero {
+    grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+    align-items: start;
+  }
+
+  .store-ficha__panel {
+    position: sticky;
+    top: 112px;
+  }
+}
+
+.store-ficha__media {
+  min-width: 0;
+}
+
+.ficha-vitrina {
+  position: relative;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid rgba(197, 155, 95, 0.24);
+  background: radial-gradient(circle at 50% 34%, #fffdf9, #f2e9d9 70%, #ebdfcc);
+  box-shadow: var(--store-sombra);
+}
+
+.ficha-vitrina img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.ficha-vitrina:hover img {
+  transform: scale(1.02);
+}
+
+.ficha-vitrina__glifo {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(64px, 9vw, 120px);
+  color: var(--store-oro);
+}
+
+.ficha-vitrina figcaption {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.93);
+  border: 1px solid rgba(197, 155, 95, 0.35);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--store-oro-tinta);
+}
+
+.store-ficha__titulo {
+  margin-top: 10px;
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2.1rem, 3.6vw, 3.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: var(--store-tinta);
+  text-wrap: balance;
+}
+
+.store-ficha__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 16px;
+}
+
+.store-ficha__precio {
+  font-size: clamp(1.15rem, 1.6vw, 1.4rem);
+  font-variant-numeric: tabular-nums;
+  color: var(--store-tinta);
+}
+
+.store-ficha__estado {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(197, 155, 95, 0.45);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--store-oro-tinta);
+}
+
+.store-ficha__estado[data-tone="agotado"] {
+  border-color: rgba(44, 34, 30, 0.3);
+  background: rgba(44, 34, 30, 0.08);
+  color: var(--store-tinta);
+}
+
+.store-ficha__sku {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #7b7062;
+}
+
+.store-ficha__descripcion {
+  margin-top: 20px;
+  max-width: 46ch;
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--store-humo);
+}
+
+.store-ficha__compra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.store-ficha__cantidad {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(197, 155, 95, 0.4);
+  border-radius: 999px;
+  background: #fffdf9;
+}
+
+.store-ficha__cantidad button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 16px;
+  color: var(--store-tinta);
+}
+
+.store-ficha__cantidad button:disabled {
+  color: #b6ab98;
+  cursor: not-allowed;
+}
+
+.store-ficha__cantidad span {
+  min-width: 30px;
+  text-align: center;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.store-ficha__agregar {
+  flex: 1 1 240px;
+  min-height: 46px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 1px solid var(--store-oro);
+  background: var(--store-oro);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--store-tinta);
+  box-shadow: 0 14px 30px -16px rgba(150, 105, 40, 0.7);
+  transition: background-color 260ms ease, border-color 260ms ease, color 260ms ease, transform 260ms ease;
+}
+
+.store-ficha__agregar:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+.store-ficha__agregar[data-state="agregado"] {
+  background: var(--store-tinta);
+  border-color: var(--store-tinta);
+  color: var(--store-crema);
+}
+
+.store-ficha__agregar:disabled {
+  background: #eee7dc;
+  border-color: rgba(44, 34, 30, 0.16);
+  color: #8d8272;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.store-ficha__acciones {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.store-ficha__secundario {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(44, 34, 30, 0.35);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--store-tinta);
+  transition: background-color 240ms ease;
+}
+
+.store-ficha__secundario:hover {
+  background: rgba(197, 155, 95, 0.16);
+}
+
+.store-ficha__nota {
+  max-width: 40ch;
+  font-size: 12px;
+  line-height: 1.75;
+  color: var(--store-humo);
+}
+
+.store-ficha__sellos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 26px;
+  padding: 18px 0 0;
+  border-top: 1px solid rgba(197, 155, 95, 0.22);
+  list-style: none;
+  font-size: 11px;
+  color: var(--store-humo);
+}
+
+.store-ficha__sellos li::before {
+  content: "◈";
+  margin-right: 8px;
+  color: var(--store-oro);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 10 · Pedestal 3D de la pieza destacada (CSS, sin WebGL)                     */
+/* -------------------------------------------------------------------------- */
+
+.pedestal {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pedestal__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid rgba(197, 155, 95, 0.26);
+  background:
+    radial-gradient(circle at 50% 36%, #fffdf9 0%, #f6eddd 52%, #eadfc9 100%);
+  perspective: 1100px;
+  touch-action: pan-y;
+  cursor: grab;
+  box-shadow: var(--store-sombra);
+}
+
+.pedestal__stage:active {
+  cursor: grabbing;
+}
+
+.pedestal__halo {
+  position: absolute;
+  z-index: 0;
+  width: 76%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(197, 155, 95, 0.36), transparent 68%);
+  filter: blur(10px);
+  transform: translateY(-4%);
+}
+
+.pedestal__pieza {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 64%;
+  transform: rotateY(var(--giro, 0deg)) rotateX(2deg);
+  transform-style: preserve-3d;
+  transition: transform 140ms linear;
+}
+
+.pedestal__pieza img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 26px 26px rgba(80, 55, 25, 0.32));
+  user-select: none;
+  -webkit-user-drag: none;
+  animation: pedestal-flotar 7s ease-in-out infinite;
+}
+
+.pedestal__glifo {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #fff 0 4%, #e3cba4 18%, #c59b5f 62%, #8a6534 100%);
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(54px, 7vw, 92px);
+  color: rgba(255, 253, 249, 0.85);
+  box-shadow: 0 30px 40px -26px rgba(70, 45, 20, 0.6), inset -10px -12px 26px rgba(0, 0, 0, 0.18);
+  animation: pedestal-flotar 7s ease-in-out infinite;
+}
+
+.pedestal__disco {
+  position: absolute;
+  z-index: 1;
+  bottom: 13%;
+  width: 66%;
+  height: 15%;
+  border-radius: 50%;
+  transform: rotateX(72deg);
+  background: radial-gradient(ellipse, rgba(255, 253, 249, 0.95), rgba(197, 155, 95, 0.42) 58%, transparent 78%);
+  box-shadow: 0 0 46px rgba(197, 155, 95, 0.4);
+}
+
+.pedestal__sombra {
+  position: absolute;
+  z-index: 0;
+  bottom: 17%;
+  width: 40%;
+  height: 6%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(44, 34, 30, 0.26), transparent 70%);
+  filter: blur(5px);
+}
+
+@keyframes pedestal-flotar {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.pedestal__pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.pedestal__etiqueta {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--store-oro-tinta);
+}
+
+.pedestal__controles {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.pedestal__boton {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(197, 155, 95, 0.5);
+  background: rgba(255, 253, 249, 0.9);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--store-tinta);
+  transition: background-color 240ms ease, border-color 240ms ease;
+}
+
+.pedestal__boton:hover {
+  background: var(--store-oro);
+  border-color: var(--store-oro);
+}
+
+.pedestal__boton[aria-pressed="true"] {
+  background: var(--store-tinta);
+  border-color: var(--store-tinta);
+  color: var(--store-crema);
+}
+
+.pedestal__ayuda {
+  flex-basis: 100%;
+  font-size: 11px;
+  line-height: 1.7;
+  color: #7b7062;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 11 · Scroll-telling de la ficha                                            */
+/* -------------------------------------------------------------------------- */
+
+.store-story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(26px, 4vw, 56px);
+  margin-top: clamp(56px, 8vw, 112px);
+  padding-top: clamp(36px, 5vw, 64px);
+  border-top: 1px solid rgba(197, 155, 95, 0.26);
+}
+
+@media (min-width: 1024px) {
+  .store-story {
+    grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+    gap: clamp(40px, 6vw, 96px);
+  }
+
+  .store-story__indice {
+    position: sticky;
+    top: 118px;
+    align-self: start;
+  }
+}
+
+.store-story__modulos {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(26px, 4vw, 46px);
+}
+
+.store-story__modulo {
+  padding-top: 18px;
+  border-top: 1px solid rgba(197, 155, 95, 0.2);
+}
+
+.store-story__numero {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  color: var(--store-oro-tinta);
+}
+
+.store-story__titulo {
+  margin-top: 8px;
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(1.35rem, 2.1vw, 1.9rem);
+  color: var(--store-tinta);
+}
+
+.store-story__texto {
+  margin-top: 12px;
+  max-width: 60ch;
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--store-humo);
+}
+
+.store-story__lista {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  max-width: 60ch;
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--store-humo);
+}
+
+.store-story__enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 16px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.store-story__enlaces a {
+  color: var(--store-oro-tinta);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pedestal__pieza,
+  .pedestal__pieza img,
+  .pedestal__glifo {
+    animation: none !important;
+    transition: none !important;
+  }
+}
