@@ -26,11 +26,8 @@
   --color-obsidian: #0F1115;
   --color-obsidian-deep: #0A0C0F;
   --color-obsidian-soft: #161920;
-  --color-obsidian-elevated: #1E222B;
   --color-papyrus: #F4EFE6;
   --color-papyrus-light: #FCFAF5;
-  /* Superficie marfil para tarjetas y campos sobre Beige (BookingDialog, Mi Cuenta). */
-  --color-papyrus-soft: #FAF8F3;
   --color-papyrus-warm: #F0EBE0;
   /* Pergamino y Papiro Oxidado: superficie de papel antiguo para las tarjetas
      de servicio. La imagen de fondo se posa encima con opacidad muy baja. */
@@ -69,16 +66,12 @@
   --color-sanctuary-parchment: #F4EFE6;
   --color-sanctuary-parchment-light: #FAF8F3;
   --color-sanctuary-parchment-deep: #EFEAE0;
-  /* Marfil de marca para el shell, el header translúcido y las tarjetas. */
-  --color-sanctuary-parchment-warm: #F4EFE6;
   /* Pergamino oxidado: papel antiguo de las tarjetas de servicio. */
   --color-sanctuary-papyrus-oxidized: #E8DCC8;
-  --color-sanctuary-papyrus-oxidized-deep: #DFD1BE;
 
   /* Neutros cálidos para bandas y marcos (reemplazan al verde oliva). */
   --color-sanctuary-wood: #F7F4ED;
   --color-sanctuary-wood-light: #FCFAF5;
-  --color-sanctuary-wood-dark: #EDE7DB;
 
   --color-sanctuary-ink: #2C241B;
   --color-sanctuary-ink-soft: #514333;
@@ -96,9 +89,6 @@
      filetes, iconografía y superficies oscuras. Sobre beige/marfil los
      textos dorados usan este oro profundo de tinta. */
   --color-sanctuary-gold-ink: #6B4E1E;
-  /* Variante de oro-tinta para bandas profundas (#EFEAE0): AA también en
-     microcopy. */
-  --color-sanctuary-gold-deep-ink: #5A4116;
 
   --color-sanctuary-night: #11110F;
   --color-sanctuary-night-soft: #1B1915;
@@ -106,10 +96,8 @@
   --color-sanctuary-border: #C6BFAA;
   --color-sanctuary-border-light: #D6D0C0;
 
-  /* Sombras de alta gama: neutras, extremadamente suaves y luminosas. */
+  /* Sombra de alta gama: neutra, extremadamente suave y luminosa. */
   --shadow-sanctuary: 0 8px 30px rgba(0, 0, 0, 0.04);
-  --shadow-sanctuary-lift: 0 12px 36px rgba(0, 0, 0, 0.06);
-  --shadow-sanctuary-card: 0 8px 30px rgba(0, 0, 0, 0.04);
 }
 
 /* ------------------------------------------------------------------------- */
@@ -130,9 +118,6 @@
   --gold-300: #E3C57C;
   --cream-100: #F4EFE6;
   --cream-300: #E8E1D5;
-  --papyrus-surface: #F4EFE6;
-  --papyrus-ink: #2C241B;
-  --papyrus-accent-ink: #805F2B;
   --ink-muted: rgba(44, 36, 27, 0.62);
   --hairline: rgba(197, 160, 89, 0.2);
   --glass-fill: linear-gradient(155deg, rgba(244, 239, 230, 0.06) 0%, rgba(244, 239, 230, 0.018) 55%, rgba(197, 160, 89, 0.035) 100%);

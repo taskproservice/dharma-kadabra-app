@@ -70,7 +70,11 @@ export async function sendEmail({
   const client = getResendClient();
 
   if (!client) {
-    console.log(`[Mock Resend] Enviando correo a ${recipient} | Asunto: "${subject}"`);
+    // Sin API key no se envía nada: en desarrollo se deja rastro, en
+    // producción el resultado viaja en el objeto de respuesta (`mocked`).
+    if (process.env.NODE_ENV !== "production") {
+      console.info(`[Mock Resend] ${subject} → ${recipient}`);
+    }
     return { ok: true, mocked: true };
   }
 

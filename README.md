@@ -2,6 +2,14 @@
 
 Plataforma digital diseñada para acercar la sabiduría espiritual ancestral al mundo moderno.
 
+## Documentación
+
+El índice vive en [`docs/README.md`](./docs/README.md): operación (base de datos, variables de entorno), sistema visual, rediseño de la tienda 2027 y qué quedó conectado a datos en el panel. Los prototipos y auditorías que ya cumplieron su ciclo se retiraron del árbol y siguen en el historial de Git.
+
+## Limpieza de almacenamiento del navegador
+
+`components/cleanup-provider.tsx` (montado en `app/layout.tsx`) borra al cargar las claves de prototipos antiguos que quedaron en `localStorage`/`sessionStorage` y caduca las cookies de prueba no httpOnly. La lista es cerrada: **nunca** toca el carrito vigente (`dk-holistic-cart-v1`), las cookies de sesión (`next-auth.*`, `dk_customer_session`) ni la previsualización de rol (`dk_role_preview`). La lógica y sus pruebas están en `lib/limpieza-almacenamiento.ts` y `tests/limpieza-almacenamiento.test.mjs`.
+
 ## Integración del sistema
 
 Esta versión reúne los cambios de ambas ramas, conservando sus commits en el historial:

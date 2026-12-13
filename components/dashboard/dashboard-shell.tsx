@@ -11,7 +11,7 @@ import { usePathname } from "next/navigation";
 /**
  * Shell del dashboard: orquesta la barra lateral, el topbar y el contenido.
  *
- * Tema claro (crema y oro), el mismo del sitio y de `docs/fase-3`: el panel se
+ * Tema claro (crema y oro), el mismo del sitio y del prototipo de la Fase 3: el panel se
  * siente como una habitación más de la casa, no como un cuarto oscuro pegado
  * detrás. Todo cuelga de `.dkd`, que define la paleta en
  * `app/dashboard/dashboard.css`; fuera de ese contenedor el sitio no cambia.

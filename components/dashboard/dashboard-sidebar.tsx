@@ -9,7 +9,7 @@ import { BrandLockup } from "./brand-lockup";
 
 /**
  * Barra lateral del dashboard: tarjeta blanca flotante en escritorio, cajón en
- * móvil. Sigue el diseño de `docs/fase-3` (`.dk-panel aside`): superficie
+ * móvil. Sigue el diseño del prototipo de la Fase 3 (`.dk-panel aside`): superficie
  * blanca de esquinas amplias, el módulo activo en la pastilla de oro y el resto
  * en humo. El menú proviene de `lib/navigation.ts`, ya filtrado por rol.
  */

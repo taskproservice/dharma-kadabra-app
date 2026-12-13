@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { diaCorto, proximasFases, type FaseLunar } from "@/lib/lunares";
 
 /**
- * Ciclo lunar · portado de `docs/fase-2/componentes/Rituales.jsx`.
+ * Ciclo lunar · portado del prototipo de la Fase 2.
  *
  * Sustituye la rueda decorativa de «Próximos Rituales» por las cuatro próximas
  * fases (nuevas y llenas) calculadas con Meeus y fechadas en Tijuana. Las

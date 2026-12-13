@@ -161,3 +161,6 @@ vite.config.ts.timestamp-*
 
 # Subidas del gestor de video del Tour de marca (runtime)
 public/uploads/
+
+# Enlace local del proyecto en Vercel (cada máquina lo regenera)
+.vercel/

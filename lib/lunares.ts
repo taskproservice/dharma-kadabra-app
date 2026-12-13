@@ -1,5 +1,5 @@
 /**
- * Fases lunares · portado de `docs/fase-2/componentes/lunas.js`.
+ * Fases lunares · portado del prototipo de la Fase 2.
  *
  * Luna nueva y llena por los términos principales de Meeus (precisión de
  * minutos a pocas horas). Se muestra en hora de Tijuana, la zona del sitio

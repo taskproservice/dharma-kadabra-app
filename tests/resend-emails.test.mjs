@@ -96,8 +96,8 @@ test("sendEmail opera en modo Mock cuando RESEND_API_KEY no está configurada", 
   delete process.env.RESEND_API_KEY;
 
   const logs = [];
-  const originalLog = console.log;
-  console.log = (...args) => logs.push(args.join(" "));
+  const originalInfo = console.info;
+  console.info = (...args) => logs.push(args.join(" "));
 
   try {
     const { PasswordReset } = loadTsxComponent("../emails/PasswordReset.tsx");
@@ -112,11 +112,14 @@ test("sendEmail opera en modo Mock cuando RESEND_API_KEY no está configurada", 
     assert.equal(result.ok, true);
     assert.equal(result.mocked, true);
     assert.ok(
-      logs.some((line) => line.includes("[Mock Resend] Enviando correo a cliente@ejemplo.com")),
-      `Se esperaba log [Mock Resend], se obtuvo: ${logs.join("\n")}`,
+      logs.some(
+        (line) =>
+          line.includes("[Mock Resend]") && line.includes("cliente@ejemplo.com"),
+      ),
+      `Se esperaba aviso [Mock Resend], se obtuvo: ${logs.join("\n")}`,
     );
   } finally {
-    console.log = originalLog;
+    console.info = originalInfo;
     if (prevKey === undefined) delete process.env.RESEND_API_KEY;
     else process.env.RESEND_API_KEY = prevKey;
   }
