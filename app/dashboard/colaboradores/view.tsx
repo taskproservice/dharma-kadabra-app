@@ -48,7 +48,15 @@ export default function ColaboradoresPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-7">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div><h1 className="font-display text-3xl font-normal text-dk-cafe">Colaboradores</h1><p className="mt-2 text-dk-humo">Administra perfiles que se muestran en la Landing Page.</p></div>
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[.22em] text-dk-oro-tinta">Equipo · Contenido del sitio</p>
+          <h1 className="mt-1 font-display text-3xl font-normal text-dk-cafe">Colaboradores</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-dk-humo">
+            Perfiles que se muestran en la Landing Page. La ficha vive hoy en el archivo de contenido del sitio
+            (<code>lib/data/collaborators.ts</code>); las cuentas con acceso al panel se administran en Admin → Usuarios.
+            Editar aquí es una vista previa: no se guarda en la base.
+          </p>
+        </div>
         {editor()}
       </div>
       <Card>

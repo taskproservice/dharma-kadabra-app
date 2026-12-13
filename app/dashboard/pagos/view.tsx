@@ -1,24 +1,161 @@
-"use client";
-import { useState } from "react";
-import { Check, CreditCard, Landmark } from "lucide-react";
-import { Button } from "../../../components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "../../../components/ui/card";
+import { redirect } from "next/navigation";
+import { CreditCard, Landmark } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../../components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../../components/ui/table";
+import { prisma } from "../../../lib/prisma";
+import { DASHBOARD_HOME_BY_ROLE, getStaffPrincipal } from "../../../lib/rbac";
+import { isRouteAllowedForRole } from "../../../lib/rbac-config";
 
-const methods = [
-  { name: "Zelle", detail: "Pagos internacionales", icon: Landmark, account: "paola@dharmakadabra.mx" },
-  { name: "BBVA", detail: "Transferencia bancaria", icon: Landmark, account: "•••• 2841" },
-  { name: "Tarjeta", detail: "Débito y crédito", icon: CreditCard, account: "Visa · Mastercard" },
+export const dynamic = "force-dynamic";
+
+/**
+ * Pasarela de pagos · conciliación manual sobre datos reales.
+ *
+ * No hay procesador conectado (el cobro es manual: Zelle, BBVA o terminal), así
+ * que esta vista NO inventa transacciones: lista los cobros que ya están en la
+ * base y deja los métodos como configuración pendiente.
+ */
+
+const METHODS = [
+  { name: "Zelle", detail: "Transferencia internacional", icon: Landmark },
+  { name: "BBVA", detail: "Transferencia bancaria", icon: Landmark },
+  { name: "Tarjeta", detail: "Terminal física o link manual", icon: CreditCard },
 ];
-const initial = [
-  { id: "PG-2081", customer: "Mariana López", method: "Tarjeta", amount: 1200, status: "CONFIRMADO", date: "18 nov 2026" },
-  { id: "PG-2080", customer: "Andrés Ruiz", method: "Zelle", amount: 850, status: "PENDING", date: "18 nov 2026" },
-  { id: "PG-2079", customer: "Sofía Martínez", method: "BBVA", amount: 640, status: "PENDING", date: "17 nov 2026" },
-];
-export default function PagosPage() {
-  const [payments, setPayments] = useState(initial);
-  return <div className="mx-auto max-w-7xl space-y-7"><div><h1 className="font-display text-3xl font-normal text-dk-cafe">Pasarela de pagos</h1><p className="mt-2 text-dk-humo">Métodos disponibles y conciliación manual mientras se conecta el procesador automático.</p></div>
-    <div className="grid gap-4 md:grid-cols-3">{methods.map(({ name, detail, icon: Icon, account }) => <Card key={name}><CardHeader className="flex-row items-start justify-between"><span className="rounded-xl bg-dk-oro/12 p-3 text-dk-oro-tinta"><Icon size={21}/></span><span className="rounded-full bg-dk-oro/15 px-2.5 py-1 text-xs font-medium text-dk-oro-tinta">Conciliación manual</span></CardHeader><CardContent><CardTitle>{name}</CardTitle><p className="mt-1 text-sm text-dk-humo">{detail}</p><p className="mt-4 text-sm font-medium">{account}</p><Button variant="outline" size="sm" className="mt-4" disabled title={`Próximamente: configuración automática de ${name}`}>Configurar · Próximamente</Button></CardContent></Card>)}</div>
-    <Card><CardHeader><CardTitle>Actividad de pagos</CardTitle></CardHeader><CardContent><Table><TableHeader><TableRow><TableHead>Referencia</TableHead><TableHead>Cliente</TableHead><TableHead>Método</TableHead><TableHead>Fecha</TableHead><TableHead>Estado</TableHead><TableHead>Importe</TableHead><TableHead className="text-right">Acción</TableHead></TableRow></TableHeader><TableBody>{payments.map((p) => <TableRow key={p.id}><TableCell className="font-medium">{p.id}</TableCell><TableCell>{p.customer}</TableCell><TableCell>{p.method}</TableCell><TableCell>{p.date}</TableCell><TableCell><span className={`rounded-full px-2.5 py-1 text-xs font-medium ${p.status === "CONFIRMADO" ? "bg-[#e2f0e4] text-[#22603a]" : "bg-[#f7ecd3] text-[#72520f]"}`}>{p.status}</span></TableCell><TableCell className="font-semibold">${p.amount.toLocaleString("es-MX")}</TableCell><TableCell className="text-right">{p.status === "PENDING" && <Button size="sm" variant="outline" onClick={() => setPayments((list) => list.map((x) => x.id === p.id ? { ...x, status: "CONFIRMADO" } : x))}><Check size={15}/>Confirmar</Button>}</TableCell></TableRow>)}</TableBody></Table></CardContent></Card>
-  </div>;
+
+const money = (value: number) =>
+  new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(value);
+
+export default async function PagosPage() {
+  const staff = await getStaffPrincipal();
+  if (!staff) redirect("/login?callbackUrl=/dashboard/pagos");
+  // Mismo criterio que el menú y el middleware: `lib/rbac-config.ts` manda.
+  if (!isRouteAllowedForRole(staff.role, "/dashboard/pagos")) redirect(DASHBOARD_HOME_BY_ROLE[staff.role]);
+
+  let rows: {
+    id: string;
+    ref: string;
+    customer: string;
+    concept: string;
+    date: string;
+    amount: number | null;
+  }[] = [];
+  let total = 0;
+  let fallo = false;
+
+  try {
+    const purchases = await prisma.purchase.findMany({
+      orderBy: { purchasedAt: "desc" },
+      take: 50,
+      include: {
+        customer: { select: { name: true } },
+        product: { select: { name: true, price: true } },
+      },
+    });
+
+    rows = purchases.map((purchase) => {
+      const amount = purchase.product ? Math.round(purchase.product.price) : null;
+      total += amount ?? 0;
+      return {
+        id: purchase.id,
+        ref: `PG-${purchase.id.slice(-6).toUpperCase()}`,
+        customer: purchase.customer.name,
+        concept: purchase.product?.name ?? purchase.title,
+        date: new Intl.DateTimeFormat("es-MX", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          timeZone: "America/Tijuana",
+        }).format(purchase.purchasedAt),
+        amount,
+      };
+    });
+  } catch (error) {
+    console.error("No se pudo leer la actividad de pagos:", error);
+    fallo = true;
+  }
+
+  return (
+    <div className="mx-auto max-w-7xl space-y-7">
+      <header>
+        <p className="text-[11px] font-semibold uppercase tracking-[.22em] text-dk-oro-tinta">Cobros · Conciliación</p>
+        <h1 className="mt-1 font-display text-3xl font-normal text-dk-cafe">Pasarela de pagos</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-dk-humo">
+          Los cobros se registran a mano (transferencia o terminal). Aquí ves lo que ya entró; la conexión automática con
+          un procesador sigue pendiente.
+        </p>
+      </header>
+
+      {fallo && (
+        <div className="rounded-[26px] border border-[#c8694b]/40 bg-[#f9ece8] px-5 py-4 text-sm text-[#8a3522]">
+          No se pudo consultar la base de datos. Revisa <code>DATABASE_URL</code> en Vercel.
+        </div>
+      )}
+
+      <div className="grid gap-4 md:grid-cols-3">
+        {METHODS.map(({ name, detail, icon: Icon }) => (
+          <Card key={name}>
+            <CardHeader className="flex-row items-start justify-between">
+              <span className="rounded-xl bg-dk-oro/12 p-3 text-dk-oro-tinta"><Icon size={21} /></span>
+              <span className="rounded-full bg-dk-arena px-2.5 py-1 text-xs font-medium text-dk-oro-tinta">Conciliación manual</span>
+            </CardHeader>
+            <CardContent>
+              <CardTitle>{name}</CardTitle>
+              <p className="mt-1 text-sm text-dk-humo">{detail}</p>
+              <p className="mt-4 text-sm font-medium text-dk-humo">Datos de cobro · Próximamente</p>
+              <p className="mt-1 text-xs leading-5 text-dk-humo">
+                Los datos bancarios no viven en la app: se comparten por WhatsApp para no exponerlos en el panel.
+              </p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <Card>
+        <CardHeader className="flex-row flex-wrap items-end justify-between gap-3">
+          <div>
+            <CardTitle>Actividad de pagos</CardTitle>
+            <CardDescription>Últimos cobros registrados en la base de datos.</CardDescription>
+          </div>
+          <span className="rounded-full border border-dk-linea bg-white px-3 py-1 text-xs text-dk-humo">
+            {rows.length} registros · {money(total)} en total
+          </span>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Referencia</TableHead>
+                <TableHead>Cliente</TableHead>
+                <TableHead>Concepto</TableHead>
+                <TableHead>Fecha</TableHead>
+                <TableHead>Estado</TableHead>
+                <TableHead className="text-right">Importe</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow key={row.id}>
+                  <TableCell className="font-mono text-xs font-medium">{row.ref}</TableCell>
+                  <TableCell>{row.customer}</TableCell>
+                  <TableCell>{row.concept}</TableCell>
+                  <TableCell className="whitespace-nowrap">{row.date}</TableCell>
+                  <TableCell>
+                    <span className="rounded-full bg-[#e2f0e4] px-2.5 py-1 text-xs font-medium text-[#22603a]">Registrado</span>
+                  </TableCell>
+                  <TableCell className="text-right font-semibold">
+                    {row.amount === null ? <span className="text-xs text-dk-humo">Sin precio</span> : money(row.amount)}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          {rows.length === 0 && !fallo && (
+            <p className="py-10 text-center text-sm text-dk-humo">
+              Aún no hay cobros. Cada venta de Venta rápida aparece aquí automáticamente.
+            </p>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
 }
