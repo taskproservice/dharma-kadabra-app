@@ -74,8 +74,6 @@
   /* Pergamino oxidado: papel antiguo de las tarjetas de servicio. */
   --color-sanctuary-papyrus-oxidized: #E8DCC8;
   --color-sanctuary-papyrus-oxidized-deep: #DFD1BE;
-  /* Madera oscura del pie de página (en lugar del negro/carbón). */
-  --color-sanctuary-darkwood: #2A1F1A;
 
   /* Neutros cálidos para bandas y marcos (reemplazan al verde oliva). */
   --color-sanctuary-wood: #F7F4ED;
@@ -309,31 +307,6 @@ textarea {
   border-radius: inherit;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.40'/%3E%3C/svg%3E");
   mix-blend-mode: multiply;
-}
-
-/* ------------------------------------------------------------------------- */
-/*  Madera oscura · cierre del pie de página                                  */
-/*  Café madera (#2A1F1A) con veta muy sutil, en lugar del negro carbón.      */
-/* ------------------------------------------------------------------------- */
-.sanctuary-darkwood {
-  position: relative;
-  isolation: isolate;
-  background-color: var(--color-sanctuary-darkwood);
-  background-image:
-    radial-gradient(ellipse at 12% 0%, rgba(197, 160, 89, 0.10), transparent 46%),
-    linear-gradient(180deg, #2E231D 0%, #2A1F1A 55%, #241A15 100%);
-  color: var(--color-papyrus);
-}
-
-.sanctuary-darkwood::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.07;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .04' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)' opacity='.5'/%3E%3C/svg%3E");
-  mix-blend-mode: overlay;
 }
 
 /* Tarjetas: superficies blancas limpias posadas sobre el beige.
@@ -1408,5 +1381,22 @@ body.nogl .dk-home .fallback {
 */
 .dk-claro {
   background: radial-gradient(90% 80% at 50% 45%, #fffefb, #f7f0e4 60%, #eee2cd);
+  color: #2c221e;
+}
+
+/* ------------------------------------------------------------------------- */
+/*  Pie de página claro                                                       */
+/*                                                                           */
+/*  El dueño rechazó el bloque café oscuro: el pie tiene que ser la          */
+/*  continuación luminosa de la página. Un solo degradado crema → arena,     */
+/*  texto café (#2C221E) y humo (#5D4F45), y el oro solo para filetes.       */
+/*  Contraste sobre #F8F5F0: café 13.9:1 · humo 6.6:1 · oro de tinta 6.3:1.  */
+/*  El oro puro (#C59B5F) baja a 2.2:1, así que no se usa como color de      */
+/*  texto nunca más.                                                         */
+/* ------------------------------------------------------------------------- */
+.dk-footer-claro {
+  position: relative;
+  background-color: #f8f5f0;
+  background-image: linear-gradient(180deg, #f8f5f0 0%, #f4ede2 55%, #efe6d8 100%);
   color: #2c221e;
 }
