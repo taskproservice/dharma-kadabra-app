@@ -195,18 +195,116 @@ El panel es más seguro porque valida todo eso.
 
 ## 5. Producción (Vercel)
 
-Añade en **Vercel → Settings → Environment Variables** (Production):
+### 5.1 Las variables y sus entornos
 
+Vercel → proyecto **`dharma-kadabra`** → **Settings → Environment Variables**.
+Cada variable debe estar marcada en **Production _y_ Preview** (hoy todo está
+solo en Production, así que un preview de una PR arranca sin base y sin
+`AUTH_SECRET`).
+
+| Variable | Entornos | Valor |
+|---|---|---|
+| `DATABASE_URL` | Production + Preview | Pooler · puerto **6543** · `?pgbouncer=true&connection_limit=1` |
+| `DATABASE_URL_UNPOOLED` | Production + Preview | Directa o *session pooler* · puerto **5432** |
+| `AUTH_SECRET` | Production + Preview | `openssl rand -base64 32` |
+| `NEXTAUTH_URL` | Production + Preview | `https://dharma-kadabra.vercel.app` |
+| `NEXT_PUBLIC_APP_URL` | Production + Preview | Igual que `NEXTAUTH_URL` |
+
+> **Las variables sensibles no se pueden leer de vuelta** en el panel: solo
+> reemplazar. «Edit» → sobrescribe el valor → **Save**. Si dudas de la cadena,
+> cópiala de nuevo desde Supabase; no intentes «verla».
+
+### 5.2 Las tres trampas de Supabase en Vercel
+
+1. **Host directo = solo IPv6.** `db.<ref>.supabase.co:5432` (pestaña *Direct
+   connection*) resuelve a IPv6 y las funciones de Vercel no tienen salida
+   IPv6: la conexión se queda esperando y Prisma devuelve **P1001**. Usa el
+   **pooler**: `aws-0-<región>.pooler.supabase.com:6543` con
+   `?pgbouncer=true&connection_limit=1`.
+2. **Proyecto pausado.** El plan gratuito de Supabase pausa proyectos
+   inactivos: la cadena sigue siendo válida pero nadie responde. Se reanuda en
+   el panel de Supabase; después hay que **redeployar** para que las funciones
+   tomen la conexión.
+3. **Contraseña rotada.** Si se cambió en *Project Settings → Database*, la
+   cadena guardada queda inservible (`Authentication failed`). Reemplázala en
+   Vercel y en tu `.env`.
+
+> La integración oficial Supabase ↔ Vercel crea `POSTGRES_PRISMA_URL` y
+> `POSTGRES_URL`, **no** `DATABASE_URL`. Si activas la integración, copia los
+> valores a mano: este proyecto lee `DATABASE_URL`.
+
+### 5.3 Aplicar el esquema (una vez, a mano)
+
+`npm run build` **solo genera el cliente**: nunca toca la base. Aplica el
+esquema desde tu máquina, con las dos cadenas:
+
+```bash
+npm run db:push   # aplica el esquema (Prisma usa DATABASE_URL_UNPOOLED)
+npm run seed      # carga las 20 piezas reales
 ```
-DATABASE_URL · DATABASE_URL_UNPOOLED · AUTH_SECRET · NEXTAUTH_URL · NEXT_PUBLIC_APP_URL
+
+Si la base es nueva y no tienes `DATABASE_URL_UNPOOLED`, el `db push` falla
+aunque con `DATABASE_URL` la app casi funcione: el esquema declara `directUrl`.
+
+### 5.4 Despliegue automático desde GitHub
+
+Hoy el proyecto **no tiene repositorio conectado** (`link` vacío,
+`gitProviderOptions.createDeployments: disabled`), por eso cada `merge` hay que
+publicarlo a mano. Para dejarlo automático:
+
+1. Da acceso al repositorio: **GitHub → Settings → Applications → Vercel →
+   Configure → Repository access** → incluye `taskproservice/dharma-kadabra-app`.
+2. Vercel → `dharma-kadabra` → **Settings → Git → Connect Git Repository** →
+   GitHub → `taskproservice/dharma-kadabra-app`.
+3. **Production Branch**: `main`.
+4. **Ignored Build Step**: vacío (si hay un comando, Vercel puede saltarse el
+   despliegue sin avisar).
+5. Guarda y haz un `push` de prueba a `main`: debe aparecer un deployment con
+   `source: git` y `target: production` en **Deployments**.
+
+> Un proyecto, un repositorio. Mientras `dharma-kadabra-pao` también publique
+> sobre `dharma-kadabra.vercel.app`, cada despliegue manual puede pisar al otro
+> y el alias salta entre versiones.
+
+### 5.5 Verificación
+
+La cabecera `GET /api/store/health` es pública y es la respuesta oficial a
+«¿ya se apagó el modo muestra?».
+
+```bash
+# 1. ¿Conectada?
+curl -s https://dharma-kadabra.vercel.app/api/store/health | python3 -m json.tool
+
+# 2. Solo el código HTTP (200 = live, 503 = aún no)
+curl -s -o /dev/null -w '%{http_code}\n' https://dharma-kadabra.vercel.app/api/store/health
+
+# 3. ¿Cuántas piezas reales hay por categoría?
+curl -s 'https://dharma-kadabra.vercel.app/api/store/products?category=Pulseras' \
+  | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("total"), d.get("code"))'
 ```
 
-- `NEXTAUTH_URL` y `NEXT_PUBLIC_APP_URL` con tu dominio real (`https://…`).
-- **No** agregues `db push` al build: `npm run build` solo genera el cliente,
-  nunca toca la base. Las migraciones se corren a mano una vez (`npm run db:push`).
-- Tras cambiarlas hay que **redeployar**: las variables no se aplican en caliente.
+Respuesta esperada:
 
-**Verifica:** `https://tu-dominio/api/store/health` → `mode: "live"`.
+```json
+{
+  "connected": true,
+  "mode": "live",
+  "products": { "total": 20, "published": 20 },
+  "categories": { "Pulseras": 10, "Cadenas": 10 },
+  "build": { "commit": "075cac5", "ref": "main", "environment": "production" }
+}
+```
+
+`build.commit` confirma además **qué código** está respondiendo: si no coincide
+con el `HEAD` de `main`, el despliegue no es el que crees.
+
+En el navegador: `https://dharma-kadabra.vercel.app/tienda` **sin** aviso en la
+colección. Los dos avisos posibles no significan lo mismo:
+
+| Aviso en `/tienda` | Qué pasó |
+|---|---|
+| *«Estamos actualizando el catálogo; algunas piezas pueden no estar disponibles.»* | La consulta **falló** (sin conexión, credenciales o tablas). Es el aviso de error. |
+| *«Catálogo de muestra mientras conectamos el inventario.»* | La base respondió pero **no hay piezas publicadas**: corre `npm run seed` o publica desde el panel. |
 
 ---
 
@@ -215,7 +313,9 @@ DATABASE_URL · DATABASE_URL_UNPOOLED · AUTH_SECRET · NEXTAUTH_URL · NEXT_PUB
 | Síntoma | Causa probable | Solución |
 |---|---|---|
 | `/api/store/health` → `DB_UNCONFIGURED` | Falta `DATABASE_URL` | Añádela a `.env` y reinicia `npm run dev` |
-| → `DB_UNREACHABLE` | Contraseña mal, Supabase pausado, red | Revisa la cadena y el estado del proyecto |
+| → `DB_UNREACHABLE` con **P1001** / *Can't reach database server* | Host directo `db.<ref>.supabase.co:5432` (solo IPv6) o proyecto pausado | Usa el pooler `…pooler.supabase.com:6543` y reanuda el proyecto |
+| → `DB_UNREACHABLE` con **P1000** / *Authentication failed* | Contraseña rotada o cadena vieja | Reemplaza `DATABASE_URL` y `DATABASE_URL_UNPOOLED` en Vercel y redeploya |
+| → `DB_UNREACHABLE` solo en **Preview** | Variables marcadas únicamente en Production | Marca también Preview en cada variable |
 | → `DB_SCHEMA_MISSING` | Faltan tablas | `npm run db:push` |
 | La tienda dice `live` pero **0 piezas** | Nada publicado | `npm run seed` o publica desde el panel |
 | La tienda funciona pero `/agenda` está vacía | Sin usuarios con rol `ADMIN`/`COLLABORATOR` activos | `npm run staff:create` |
