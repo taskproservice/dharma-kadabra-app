@@ -16,10 +16,13 @@ import type { Metadata } from "next";
 import { SiteFooter } from "@/components/dk/site-footer";
 import { SiteHeader } from "@/components/dk/site-header";
 import { DkToastProvider } from "@/components/dk/ui";
+import { HeroTienda } from "@/components/store/hero-tienda";
 import { TiendaReal } from "@/components/store/tienda-real";
 import { isMaintenanceMode } from "@/lib/maintenance";
 import { getStorefrontCatalog, recordStoreVisit } from "@/modules/holistic-store/data";
 import "../fase3.css";
+// Rediseño 2027: hero, rail y tarjetas. Paleta cerrada, sin colores nuevos.
+import "../tienda-2027.css";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +42,7 @@ export default async function TiendaPage() {
   return (
     <DkToastProvider>
       <SiteHeader />
-      <main className="min-h-svh bg-dk-crema text-dk-cafe">
+      <main className="store min-h-svh bg-dk-crema text-dk-cafe">
         {mantenimiento ? (
           <section className="dk mx-auto max-w-[720px] px-[clamp(20px,6vw,104px)] pb-24 pt-[160px] text-center">
             <h1 className="font-serif text-[clamp(30px,4vw,48px)]">La tienda está en mantenimiento</h1>
@@ -50,6 +53,11 @@ export default async function TiendaPage() {
           </section>
         ) : (
           <>
+            <HeroTienda
+              videoSrc={process.env.NEXT_PUBLIC_STORE_HERO_VIDEO?.trim() || undefined}
+              videoSrcMobile={process.env.NEXT_PUBLIC_STORE_HERO_VIDEO_MOBILE?.trim() || undefined}
+              posterSrc={process.env.NEXT_PUBLIC_STORE_HERO_POSTER?.trim() || undefined}
+            />
             <Tienda />
             {/* Los tres compromisos que ya tenía la tienda se conservan: son
                 texto de la casa, no adornos del prototipo. */}

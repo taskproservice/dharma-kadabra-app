@@ -11,6 +11,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
   Drawer,
@@ -60,14 +61,14 @@ export function DkCartDrawer() {
           </p>
           <div className="mt-3 flex items-baseline gap-3">
             <DrawerTitle className="font-serif text-3xl font-normal leading-none text-dk-cafe">
-              Tu selección
+              Tu bolsa
             </DrawerTitle>
             <span className="rounded-full border border-dk-linea bg-dk-oro/12 px-2.5 py-0.5 text-[11px] font-semibold text-dk-oro-tinta">
               {count} {count === 1 ? "pieza" : "piezas"}
             </span>
           </div>
           <DrawerDescription className="mt-2 text-xs leading-6 text-dk-humo">
-            Piezas elegidas con intención, listas para acompañarte.
+            Piezas elegidas con intención. El pedido se cierra por WhatsApp con la casa.
           </DrawerDescription>
         </DrawerHeader>
 
@@ -81,10 +82,20 @@ export function DkCartDrawer() {
                 >
                   ◈
                 </span>
-                <p className="mt-5 font-serif text-2xl text-dk-cafe">Tu selección está vacía</p>
-                <p className="mt-2 text-xs leading-6 text-dk-humo">
-                  Explora la colección y agrega tus piezas favoritas para continuar.
+                <p className="mt-5 font-serif text-2xl text-dk-cafe">
+                  Tu bolsa está esperando una pieza especial
                 </p>
+                <p className="mt-2 text-xs leading-6 text-dk-humo">
+                  Explora la colección y agrega tus piezas favoritas; aquí se guardan mientras
+                  sigues mirando.
+                </p>
+                <Link
+                  href="/tienda#piezas"
+                  onClick={() => setOpen(false)}
+                  className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full border border-dk-tinta bg-dk-tinta px-6 text-[10px] font-semibold uppercase tracking-[.2em] text-dk-crema transition hover:bg-[#3a2d27]"
+                >
+                  Explorar la tienda
+                </Link>
               </div>
             </div>
           ) : (
@@ -125,7 +136,7 @@ export function DkCartDrawer() {
                         <button
                           type="button"
                           onClick={() => remove(item.id)}
-                          aria-label={`Quitar ${item.name} de la selección`}
+                          aria-label={`Quitar ${item.name} de la bolsa`}
                           className="grid size-7 place-items-center rounded-lg text-dk-humo/60 transition hover:bg-dk-arena hover:text-[#9B3A2A]"
                         >
                           <svg
@@ -197,7 +208,7 @@ export function DkCartDrawer() {
                     "text-[11px] font-semibold uppercase tracking-[.22em] text-dk-cafe transition hover:brightness-[1.06]",
                   )}
                 >
-                  Completar pedido por WhatsApp
+                  Continuar al checkout · WhatsApp
                 </a>
               ) : (
                 <>
@@ -225,10 +236,18 @@ export function DkCartDrawer() {
 
               <button
                 type="button"
+                onClick={() => setOpen(false)}
+                className="min-h-[40px] w-full text-[10px] uppercase tracking-[.2em] text-dk-humo transition hover:text-dk-cafe"
+              >
+                Seguir explorando
+              </button>
+
+              <button
+                type="button"
                 onClick={clear}
                 className="w-full py-2 text-[10px] uppercase tracking-[.2em] text-dk-humo/70 transition hover:text-dk-oro-tinta"
               >
-                Vaciar selección
+                Vaciar la bolsa
               </button>
             </div>
           </div>
