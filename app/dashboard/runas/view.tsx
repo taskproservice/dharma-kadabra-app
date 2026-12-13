@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { Flame, Users } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../../components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../../components/ui/table";
+import { EmptyState } from "../../../components/dashboard/empty-state";
 import { prisma } from "../../../lib/prisma";
 import { DASHBOARD_HOME_BY_ROLE, getStaffPrincipal } from "../../../lib/rbac";
 import { isRouteAllowedForRole } from "../../../lib/rbac-config";
@@ -147,9 +148,16 @@ export default async function RunasPage() {
             </TableBody>
           </Table>
           {clients.length === 0 && !fallo && (
-            <p className="py-10 text-center text-sm text-dk-humo">
-              Aún no hay cuentas de cliente. Se crean cuando alguien compra o reserva desde el sitio.
-            </p>
+            <div className="pt-6">
+              <EmptyState
+                icon={Users}
+                eyebrow="Comunidad en ciernes"
+                title="Aún no hay clientes registrados"
+                description="Las cuentas se crean solas cuando alguien reserva una cita o compra en la tienda. Comparte el enlace y empezarán a llegar."
+                action={{ label: "Ver la tienda", href: "/tienda" }}
+                secondary={{ label: "Compartir la agenda", href: "/agenda" }}
+              />
+            </div>
           )}
         </CardContent>
       </Card>

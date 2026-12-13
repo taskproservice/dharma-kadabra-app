@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
-import { CreditCard, Landmark } from "lucide-react";
+import { CreditCard, Landmark, Receipt } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../../components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../../components/ui/table";
+import { EmptyState } from "../../../components/dashboard/empty-state";
 import { prisma } from "../../../lib/prisma";
 import { DASHBOARD_HOME_BY_ROLE, getStaffPrincipal } from "../../../lib/rbac";
 import { isRouteAllowedForRole } from "../../../lib/rbac-config";
@@ -150,9 +151,16 @@ export default async function PagosPage() {
             </TableBody>
           </Table>
           {rows.length === 0 && !fallo && (
-            <p className="py-10 text-center text-sm text-dk-humo">
-              Aún no hay cobros. Cada venta de Venta rápida aparece aquí automáticamente.
-            </p>
+            <div className="pt-6">
+              <EmptyState
+                icon={Receipt}
+                eyebrow="Sin cobros registrados"
+                title="Aún no hay pagos registrados"
+                description="Cada venta cobrada en Venta rápida se refleja aquí el mismo día. Todavía no hay ninguna."
+                action={{ label: "Ir a Venta rápida", href: "/dashboard/inventario?tab=venta" }}
+                secondary={{ label: "Ver la tienda", href: "/tienda" }}
+              />
+            </div>
           )}
         </CardContent>
       </Card>
