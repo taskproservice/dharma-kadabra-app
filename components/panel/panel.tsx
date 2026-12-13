@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Pieza } from "@/components/store/tienda-nueva";
+import { Pieza } from "@/components/store/pieza";
 import type { CitaDemo, PiezaDemo } from "@/lib/data/demo-store";
 import { dinero } from "@/lib/data/demo-store";
 

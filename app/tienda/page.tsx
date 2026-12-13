@@ -1,124 +1,90 @@
 /**
  * Tienda · Dharma Kadabra 2027
  *
- * Página del catálogo con el sistema visual del prototipo de Claude.
- * El catálogo lo sirve `GET /api/store/products` desde el cliente (el endpoint
- * es público), de modo que cambiar de categoría NO recarga la página.
+ * Diseño de la Fase 3 (el que se revisó en `/tienda-nueva`) sobre el catálogo
+ * REAL: `getStorefrontCatalog()` lee de Prisma las piezas publicadas y visibles
+ * y, si la base de datos falla, devuelve el respaldo con un error normalizado
+ * para que la tienda nunca se caiga.
  *
- * Nota de arquitectura: antes esta página hacía SSR con Prisma directo. Ahora
- * usa la MISMA API pública que consumirá cualquier frontend, lo que permite
- * validar el contrato de extremo a extremo desde el propio sitio.
+ * El carrito es el del sitio (`stores/cart.ts` + `DkCartDrawer`), que cierra el
+ * pedido por WhatsApp con el número comercial (`NEXT_PUBLIC_STORE_WHATSAPP`).
+ * No hay un segundo carrito aquí: el contador de la cabecera, el cajón y la
+ * compra siempre hablan del mismo estado.
  */
 
 import type { Metadata } from "next";
-import Image from "next/image";
 import { SiteFooter } from "@/components/dk/site-footer";
 import { SiteHeader } from "@/components/dk/site-header";
-import { DK_IMAGES } from "@/components/dk/media";
-import { StoreCatalog } from "@/components/dk/store/store-catalog";
-import {
-  DkButtonLink,
-  DkContainer,
-  DkToastProvider,
-  Kicker,
-  SectionTitle,
-} from "@/components/dk/ui";
+import { DkToastProvider } from "@/components/dk/ui";
+import { TiendaReal } from "@/components/store/tienda-real";
+import { isMaintenanceMode } from "@/lib/maintenance";
+import { getStorefrontCatalog, recordStoreVisit } from "@/modules/holistic-store/data";
+import "../fase3.css";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "La Tienda Holística · Dharma Kadabra",
   description:
     "Pulseras, cadenas, runas y piedras elegidas con intención. Piezas auténticas para tu bienestar y equilibrio.",
+  alternates: { canonical: "/tienda" },
 };
 
-const CATEGORY_STORY = [
-  { category: "Pulseras", text: "Tejidas a mano, cargadas de intención.", image: DK_IMAGES.flor },
-  { category: "Cadenas", text: "Medallas y amuletos en dorado.", image: DK_IMAGES.moneda },
-  { category: "Runas", text: "Símbolos ancestrales para tu lectura.", image: DK_IMAGES.rombo },
-  { category: "Piedras", text: "Cristales y guardianes minerales.", image: DK_IMAGES.ovalo },
-] as const;
+export default async function TiendaPage() {
+  // Analítica de Marketing: registra la visita sin poder romper la página.
+  await recordStoreVisit("/tienda").catch(() => false);
 
-export default function TiendaPage() {
+  const mantenimiento = await isMaintenanceMode().catch(() => false);
+
   return (
     <DkToastProvider>
       <SiteHeader />
-      <main className="bg-dk-crema text-dk-cafe">
-        {/* Hero */}
-        <section className="relative overflow-hidden px-[clamp(20px,6vw,104px)] pb-[clamp(40px,6vw,72px)] pt-[118px]">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-32 -top-40 h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(197,155,95,.28),transparent_68%)] blur-2xl"
-          />
-          <DkContainer className="relative grid items-center gap-10 lg:grid-cols-[1.1fr_.9fr]">
-            <div>
-              <Kicker>La tienda holística</Kicker>
-              <SectionTitle as="h1">
-                Objetos que<em className="italic text-dk-oro-tinta"> acompañan.</em>
-              </SectionTitle>
-              <p className="mt-5 max-w-[46ch] text-[15px] leading-[1.75] text-dk-humo">
-                Cada pieza se elige por su historia, su energía y su oficio. No vendemos accesorios:
-                compartimos objetos con intención, hechos a mano en nuestro taller.
-              </p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <DkButtonLink href="#coleccion" variant="gold">
-                  Ver la colección
-                </DkButtonLink>
-                <DkButtonLink href="/agenda" variant="ghost">
-                  Reservar una sesión
-                </DkButtonLink>
-              </div>
-            </div>
-
-            <div className="relative mx-auto grid max-w-[420px] grid-cols-2 gap-3">
-              {CATEGORY_STORY.map((item, index) => (
-                <div
-                  key={item.category}
-                  className={
-                    "overflow-hidden rounded-[24px] border border-dk-linea bg-white/50 " +
-                    (index % 2 === 1 ? "translate-y-4" : "")
-                  }
-                >
-                  <div className="relative aspect-square">
-                    <Image
-                      src={item.image}
-                      alt=""
-                      fill
-                      sizes="200px"
-                      className="object-contain p-4"
-                      priority={index === 0}
-                    />
+      <main className="min-h-svh bg-dk-crema text-dk-cafe">
+        {mantenimiento ? (
+          <section className="dk mx-auto max-w-[720px] px-[clamp(20px,6vw,104px)] pb-24 pt-[160px] text-center">
+            <h1 className="font-serif text-[clamp(30px,4vw,48px)]">La tienda está en mantenimiento</h1>
+            <p className="mt-4 text-[15px] leading-relaxed text-dk-humo">
+              Estamos acomodando las piezas. Vuelve en unos minutos o escríbenos por WhatsApp si
+              necesitas algo en concreto.
+            </p>
+          </section>
+        ) : (
+          <>
+            <Tienda />
+            {/* Los tres compromisos que ya tenía la tienda se conservan: son
+                texto de la casa, no adornos del prototipo. */}
+            <section className="bg-dk-arena">
+              <div className="mx-auto grid w-full max-w-[1240px] gap-6 px-[clamp(20px,6vw,104px)] py-[clamp(48px,7vw,90px)] sm:grid-cols-3">
+                {[
+                  { title: "Hecho a mano", text: "Cada pieza se arma en el taller, una por una." },
+                  { title: "Materiales nobles", text: "Piedras naturales y metales elegidos con cuidado." },
+                  { title: "Envío con intención", text: "Empaque ritual y guía de cuidado en cada pedido." },
+                ].map((item) => (
+                  <div key={item.title}>
+                    <h2 className="font-serif text-[22px] text-dk-oro-tinta">{item.title}</h2>
+                    <p className="mt-1 text-[13px] leading-relaxed text-dk-humo">{item.text}</p>
                   </div>
-                  <div className="px-3 pb-3">
-                    <p className="text-[9px] font-semibold uppercase tracking-[.2em] text-dk-oro-tinta">
-                      {item.category}
-                    </p>
-                    <p className="mt-0.5 text-[11px] leading-snug text-dk-humo">{item.text}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </DkContainer>
-        </section>
-
-        {/* Catálogo vivo */}
-        <StoreCatalog />
-
-        {/* Compromisos */}
-        <section className="bg-dk-arena">
-          <DkContainer className="grid gap-6 px-[clamp(20px,6vw,104px)] py-[clamp(48px,7vw,90px)] sm:grid-cols-3">
-            {[
-              { title: "Hecho a mano", text: "Cada pieza se arma en el taller, una por una." },
-              { title: "Materiales nobles", text: "Piedras naturales y metales elegidos con cuidado." },
-              { title: "Envío con intención", text: "Empaque ritual y guía de cuidado en cada pedido." },
-            ].map((item) => (
-              <div key={item.title}>
-                <h3 className="font-serif text-[22px] text-dk-oro-tinta">{item.title}</h3>
-                <p className="mt-1 text-[13px] leading-relaxed text-dk-humo">{item.text}</p>
+                ))}
               </div>
-            ))}
-          </DkContainer>
-        </section>
+            </section>
+          </>
+        )}
       </main>
       <SiteFooter />
     </DkToastProvider>
   );
+}
+
+async function Tienda() {
+  const { products, error, isFallback } = await getStorefrontCatalog();
+
+  // El aviso es honesto y breve: no disfrazamos un respaldo de catálogo real,
+  // pero tampoco dejamos la tienda vacía si la base de datos no responde.
+  const aviso = error
+    ? "Estamos actualizando el catálogo; algunas piezas pueden no estar disponibles."
+    : isFallback
+      ? "Catálogo de muestra mientras conectamos el inventario."
+      : undefined;
+
+  return <TiendaReal productos={products} aviso={aviso} />;
 }

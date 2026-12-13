@@ -107,7 +107,6 @@ export function useApi<T>(
 import {
   agendaApi,
   appointmentsApi,
-  catalogApi,
   contentApi,
   productsApi,
   analyticsApi,
@@ -119,24 +118,7 @@ import type {
   AppearanceEvent,
   AvailabilityResponse,
   PublicCollaborator,
-  StoreProduct,
-  StoreTemplate,
-  StoreTemplatesResponse,
 } from "@/types/api";
-
-export function useStoreProducts(category: string, limit?: number) {
-  return useApi<{ products: StoreProduct[]; total: number }>(
-    () => catalogApi.products(category, limit),
-    [category, limit],
-    { enabled: Boolean(category) },
-  );
-}
-
-export function useStoreTemplates() {
-  const state = useApi<StoreTemplatesResponse>(() => catalogApi.templates(), []);
-  const styles = useMemo<Partial<Record<string, StoreTemplate>>>(() => state.data?.styles ?? {}, [state.data]);
-  return { ...state, styles };
-}
 
 export function useCollaborators() {
   const state = useApi<{ collaborators: PublicCollaborator[] }>(() => agendaApi.collaborators(), []);
