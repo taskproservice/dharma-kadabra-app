@@ -57,7 +57,7 @@ type NavItem = {
   staff?: boolean;
 };
 
-/** Mismo orden y mismas rutas que `docs/fase-3/componentes/Menu.jsx`. */
+/** Mismo orden y mismas rutas que el menú del prototipo de la Fase 3. */
 const NAV: NavItem[] = [
   { href: "/", label: "Inicio", short: "Inicio", icon: "home" },
   { href: "/lecturas/akashicos", label: "Akáshicos", short: "Akásh.", icon: "akashicos" },

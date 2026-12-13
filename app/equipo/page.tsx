@@ -1,7 +1,7 @@
 /**
  * Equipo · rejilla de colaboradores.
  *
- * Diseño de `docs/fase-2/componentes/Colaborador.jsx` (`<Equipo />`) pero con
+ * Diseño del prototipo de la Fase 2 (`<Equipo />`) pero con
  * la fuente de verdad del sitio: `lib/data/collaborators.ts`. Las biografías ya
  * existen ahí, así que aquí no se inventa nada; la fundadora tiene su propio
  * bloque en la home y se enlaza, no se duplica.

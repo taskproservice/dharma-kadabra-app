@@ -130,11 +130,8 @@ export async function checkUpcomingAppointments(referenceDate = new Date()): Pro
 
     if (pendingTypes.length > 0) {
       for (const item of pendingTypes) {
-        // 2 & 3. Simulación del envío de WhatsApp por consola
-        console.log(
-          `Simulando envío de WhatsApp a: ${appointment.clientPhone} (${appointment.clientName}) - [${item.label}] ${item.text}`
-        );
-
+        // 2 & 3. Simulación del envío: queda registrada en el historial del
+        // panel, sin volcar teléfonos ni nombres en la consola del navegador.
         sentList.push(item.type);
 
         notificationsGenerated.push({

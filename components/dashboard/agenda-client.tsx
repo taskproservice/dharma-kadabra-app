@@ -299,8 +299,6 @@ export default function AgendaClient({
   // Simular envío individual a un cliente
   const simulateDirectWhatsApp = (apt: AppointmentItem, type: "7_DAYS" | "1_DAY" | "1_HOUR") => {
     const label = type === "7_DAYS" ? "1 semana antes" : type === "1_DAY" ? "1 día antes" : "1 hora antes";
-    const msg = `Simulando envío de WhatsApp a: ${apt.clientPhone} (${apt.clientName}) - Recordatorio: [${label}] para tu sesión de ${apt.service}.`;
-    console.log(msg);
 
     setAppointments((prev) =>
       prev.map((item) =>
@@ -315,7 +313,7 @@ export default function AgendaClient({
       )
     );
 
-    setSimulationLog([msg]);
+    setSimulationLog([`Recordatorio de ${label} marcado para ${apt.service}.`]);
   };
 
   // Eventos para FullCalendar (en caso de alternar a vista calendario)

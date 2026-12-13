@@ -2,7 +2,7 @@ import type { HTMLAttributes } from "react";
 
 /**
  * Tarjeta del dashboard · superficie blanca de esquinas amplias y sombra
- * cálida, como `.dk-caja` de `docs/fase-3`. La piel vive en
+ * cálida, como `.dk-caja` del prototipo de la Fase 3. La piel vive en
  * `app/dashboard/dashboard.css` (`.dkd .glass-panel`); aquí solo se declara
  * el contenedor y la jerarquía de texto.
  */

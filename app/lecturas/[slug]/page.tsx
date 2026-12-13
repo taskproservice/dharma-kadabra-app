@@ -1,7 +1,7 @@
 /**
  * Landing de lectura · una por servicio agendable.
  *
- * Diseño del prototipo 2 (`docs/fase-2/componentes/Lectura.jsx`), alimentado
+ * Diseño del prototipo de la Fase 2, alimentado
  * con la fuente de verdad del sitio: `lib/data/services.ts`. Los slugs públicos
  * son los que pide el documento maestro (`/lecturas/akashicos`,
  * `/lecturas/runas`) y el `id` real se usa para reservar en `/agenda`.

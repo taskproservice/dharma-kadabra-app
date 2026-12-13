@@ -1,7 +1,7 @@
 /**
  * Perfil público de un colaborador.
  *
- * Portado de `docs/fase-2/componentes/Colaborador.jsx`. Solo se muestran los
+ * Portado del prototipo de la Fase 2. Solo se muestran los
  * bloques que tienen contenido real: frase y sesiones impartidas se omiten
  * mientras no existan en los datos (`LEEME.md` §6, no inventar). El CTA va a
  * `/agenda`, que es el flujo de reserva real con Prisma y correo.

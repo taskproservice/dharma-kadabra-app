@@ -1,7 +1,7 @@
 /**
  * Chakras y piedras · sección nueva de la Fase 2.
  *
- * Los datos vienen de `docs/fase-2/componentes/datos.js` y se conservan en la
+ * Los datos vienen del prototipo de la Fase 2 y se conservan en la
  * Fase 3. El índigo noche de la Fase 2 se retiró: la sección usa el degradado
  * claro de `dk.css`. Las asociaciones son tradicionales: aquí NO se promete
  * ningún efecto de salud (`BACKEND.md` §Tienda).

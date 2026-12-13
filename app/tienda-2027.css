@@ -18,7 +18,6 @@
   --store-blanco: #ffffff;
   --store-humo: #5d4f45;
   --store-oro-tinta: #765421;
-  --store-linea: rgba(197, 155, 95, 0.28);
   --store-gutter: clamp(20px, 6vw, 104px);
   --store-sombra: 0 18px 48px rgba(44, 34, 30, 0.08);
   background: var(--store-crema);

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond } from "next/font/google";
 import localFont from "next/font/local";
+import { CleanupProvider } from "@/components/cleanup-provider";
 import "./globals.css";
 
 // Fuentes autoalojadas vía next/font: se sirven desde el propio dominio,
@@ -47,7 +48,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="es" className={`${playfair.variable} ${cormorant.variable} ${inter.variable} ${montserrat.variable}`}>
-      <body className="bg-sanctuary-parchment font-sans text-sanctuary-ink antialiased">{children}</body>
+      <body className="bg-sanctuary-parchment font-sans text-sanctuary-ink antialiased">
+        <CleanupProvider />
+        {children}
+      </body>
     </html>
   );
 }

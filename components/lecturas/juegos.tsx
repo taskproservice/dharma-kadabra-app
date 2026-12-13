@@ -4,7 +4,7 @@ import { useState } from "react";
 
 /**
  * Juegos de las landings de lectura · portados de
- * `docs/fase-2/componentes/Lectura.jsx` y realineados al tema claro de la
+ * del prototipo de la Fase 2, realineados al tema claro de la
  * Fase 3 (piedra beige, libro marfil y texto café, como `dk.css`).
  *
  * Son una invitación a reflexionar, no una lectura: no calculan destinos ni

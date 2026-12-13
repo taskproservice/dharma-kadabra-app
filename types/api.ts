@@ -1,7 +1,7 @@
 /**
  * Tipos del contrato de API · Dharma Kadabra
  *
- * Espejo 1:1 de `docs/API_CONTRACT.md`. Los endpoints viven en `/api/*` y el
+ * Espejo 1:1 de los contratos de `/api/*`: los endpoints viven ahí y el
  * nuevo frontend (Claude) consume SOLO estos tipos: si el backend cambia un
  * campo, TypeScript marca el error en el componente antes de desplegar.
  *
