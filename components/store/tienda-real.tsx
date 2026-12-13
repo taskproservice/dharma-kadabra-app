@@ -16,7 +16,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HeroRitual } from "@/components/store/hero-ritual";
-import { RejillaEditorial } from "@/components/store/rejilla-editorial";
+import { RejillaCatalogo } from "@/components/store/rejilla-catalogo";
 import { STORE_CATEGORIES, type StoreProduct } from "@/modules/holistic-store/types";
 import { useCartStore } from "@/stores/cart";
 import { CHAKRAS } from "@/lib/chakras";
@@ -34,9 +34,6 @@ const ORDENES: Array<{ id: Orden; label: string }> = [
   { id: "nombre", label: "Nombre: A–Z" },
 ];
 
-/** Piezas que se muestran al entrar; «Ver todas» revela el resto. */
-const VISIBLES = 12;
-
 export function TiendaReal({
   productos,
   aviso,
@@ -53,7 +50,6 @@ export function TiendaReal({
   const [busca, setBusca] = useState("");
   const [buscaAplicada, setBuscaAplicada] = useState("");
   const [orden, setOrden] = useState<Orden>("destacados");
-  const [verTodas, setVerTodas] = useState(false);
   const [avisoBolsa, setAvisoBolsa] = useState<string | null>(null);
 
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -106,7 +102,9 @@ export function TiendaReal({
   }, [productos, tipo, chakra, buscaAplicada, orden]);
 
   const hayFiltro = Boolean(buscaAplicada) || tipo !== "Todo" || Boolean(chakra);
-  const visibles = verTodas ? filtradas : filtradas.slice(0, VISIBLES);
+  // La tanda de 12 vive en la rejilla; al cambiar filtro, búsqueda u orden se
+  // reinicia sola gracias a esta clave.
+  const claveFiltro = `${tipo}|${chakra}|${buscaAplicada}|${orden}`;
 
   const limpiarFiltros = () => {
     setBusca("");
@@ -135,7 +133,6 @@ export function TiendaReal({
   /** Escena del hero con filtro: activa la categoría y baja a la colección. */
   const alFiltrar = (filtro: "Pulseras" | "Cadenas") => {
     setTipo(filtro);
-    setVerTodas(false);
     const destino = document.getElementById("coleccion");
     if (!destino) return;
     const suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -262,24 +259,14 @@ export function TiendaReal({
           </div>
         ) : (
           <>
-            <RejillaEditorial productos={visibles} onAdd={agregar} />
+            <RejillaCatalogo piezas={filtradas} onAdd={agregar} claveFiltro={claveFiltro} />
 
             <div className="coleccion__pie">
               <p>
-                {visibles.length} de {filtradas.length}{" "}
-                {filtradas.length === 1 ? "pieza" : "piezas"}
+                {filtradas.length} {filtradas.length === 1 ? "pieza" : "piezas"}
                 {hayFiltro ? " con tu filtro" : " en la colección"}
               </p>
-              {!verTodas && filtradas.length > VISIBLES ? (
-                <button type="button" className="coleccion__ver-todas" onClick={() => setVerTodas(true)}>
-                  Ver todas las piezas
-                </button>
-              ) : null}
-              {verTodas && filtradas.length > VISIBLES ? (
-                <button type="button" className="coleccion__ver-todas" onClick={() => setVerTodas(false)}>
-                  Ver solo la selección
-                </button>
-              ) : null}
+              <p>Todo en piezas únicas, hechas a mano</p>
             </div>
           </>
         )}

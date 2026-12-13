@@ -1,6 +1,7 @@
 /* ==========================================================================
  *  TIENDA · REDISEÑO MAESTRO 2027
  *  Dirección de arte: docs/STORE_2027_MASTER.md
+ *  Corrección técnica: docs/STORE_2027_FIX.md (hero empalmado, rejilla uniforme)
  *  (la especificación de la tienda anterior sigue en docs/tienda-2027.md)
  *
  *  Paleta cerrada, sin colores nuevos:
@@ -33,20 +34,21 @@
 }
 
 /* -------------------------------------------------------------------------- */
-/*  1 · Hero ritual (full-bleed, scroll horizontal pegado)                    */
+/*  1 · Hero empalmado (cinco fotos apiladas, cámara sticky)                   */
 /* -------------------------------------------------------------------------- */
 
 .ritual {
-  /* La sección presta la distancia: 4,2 pantallas en móvil, 5 en escritorio. */
+  /* La sección presta la distancia: 3,4 pantallas en móvil y 4,2 en
+     escritorio. Dentro, la cámara se queda pegada al borde superior. */
   position: relative;
-  height: 420svh;
+  height: 340svh;
   background: var(--store-crema);
   --avance: 0;
 }
 
 @media (min-width: 768px) {
   .ritual {
-    height: 500svh;
+    height: 420svh;
   }
 }
 
@@ -55,35 +57,45 @@
   top: 0;
   height: 100svh;
   overflow: clip;
-}
-
-.ritual__cinta {
-  display: flex;
-  width: 100%;
-  height: 100%;
-  will-change: transform;
-}
-
-.ritual__escena {
-  position: relative;
-  flex: 0 0 100%;
-  width: 100%;
-  height: 100%;
-  overflow: clip;
   isolation: isolate;
+  background: var(--store-crema);
+  /* El dedo vertical sigue haciendo scroll; solo el horizontal se escucha. */
+  touch-action: pan-y;
 }
 
-.ritual__media {
+/* Las cinco fotos viven en el mismo rectángulo, una encima de otra. La
+   primera no lleva máscara: es el fondo que nunca se va. */
+.ritual__empalme {
   position: absolute;
   inset: 0;
+  overflow: clip;
+}
+
+.ritual__empalme:not(:first-child) {
+  -webkit-mask-image: linear-gradient(
+    105deg,
+    transparent calc(100% - var(--t, 0) * 140%),
+    #000 calc(140% - var(--t, 0) * 140%)
+  );
+  mask-image: linear-gradient(
+    105deg,
+    transparent calc(100% - var(--t, 0) * 140%),
+    #000 calc(140% - var(--t, 0) * 140%)
+  );
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
 }
 
 .ritual__foto {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* Paralaje contenido; el scale evita ver bordes al desplazarse. */
-  transform: translate3d(calc(var(--d, 0) * -6%), 0, 0) scale(1.14);
+  /* Asentamiento: entra desde +6 % en X y +3 % en Y, y el 6 % de escala deja
+     aire suficiente para que no asome el borde al posarse. */
+  transform: translate3d(calc((1 - var(--t, 1)) * 6%), calc((1 - var(--t, 1)) * 3%), 0)
+    scale(calc(1 + (1 - var(--t, 1)) * 0.06));
+  will-change: transform;
 }
 
 .ritual__velo {
@@ -112,23 +124,29 @@
   }
 }
 
+/* El texto va en su propia capa: sale antes de que entre la escena siguiente.
+   `--o` lo pone a 0 a media transición y la capa se oculta del lector. */
 .ritual__texto {
   position: absolute;
   left: var(--store-gutter);
   right: var(--store-gutter);
-  bottom: clamp(120px, 16vh, 170px);
+  bottom: clamp(122px, 17vh, 176px);
   max-width: 34rem;
-  opacity: var(--foco, 1);
-  translate: 0 calc((1 - var(--foco, 1)) * 24px);
+  opacity: var(--o, 1);
+  translate: 0 calc((1 - var(--o, 1)) * 24px);
+  pointer-events: none;
+}
+
+.ritual__texto :is(a, button) {
+  pointer-events: auto;
 }
 
 @media (min-width: 768px) {
   .ritual__texto {
-    top: 50%;
+    top: 30%;
     right: auto;
     bottom: auto;
     max-width: 36rem;
-    translate: 0 calc(-50% + (1 - var(--foco, 1)) * 24px);
   }
 }
 
@@ -192,7 +210,7 @@
   position: absolute;
   left: var(--store-gutter);
   right: var(--store-gutter);
-  bottom: 24px;
+  bottom: max(24px, env(safe-area-inset-bottom));
 }
 
 .ritual__progreso {
@@ -203,9 +221,9 @@
 .ritual__progreso span {
   display: block;
   height: 1px;
+  /* Sin transición: el motor escribe el valor en cada fotograma. */
   transform-origin: left center;
   background: var(--store-oro);
-  transition: transform 600ms var(--store-ease);
 }
 
 .ritual__nav ol {
@@ -246,16 +264,42 @@
   }
 }
 
+/* Sin movimiento: se apaga la máscara y las fotos se funden por opacidad. */
+@media (prefers-reduced-motion: reduce) {
+  .ritual__empalme:not(:first-child) {
+    -webkit-mask-image: none;
+    mask-image: none;
+    opacity: var(--t, 0);
+  }
+
+  .ritual__foto {
+    transform: none;
+  }
+
+  .ritual__texto {
+    translate: none;
+  }
+}
+
+
 /* -------------------------------------------------------------------------- */
 /*  2 · La colección: encabezado, barra y estados                             */
 /* -------------------------------------------------------------------------- */
 
 .coleccion {
+  /* Contenedor único de 1200 px (`STORE_2027_FIX.md` §1.1): el mismo que la
+     rejilla, para que la columna no cambie de ancho entre tablet y escritorio. */
   position: relative;
-  max-width: 1440px;
+  max-width: 1200px;
   margin-inline: auto;
-  padding: clamp(64px, 9vw, 140px) var(--store-gutter) clamp(48px, 7vw, 96px);
+  padding: clamp(64px, 9vw, 140px) 16px clamp(48px, 7vw, 96px);
   scroll-margin-top: 96px;
+}
+
+@media (min-width: 768px) {
+  .coleccion {
+    padding-inline: 32px;
+  }
 }
 
 .coleccion__cabecera {
@@ -489,214 +533,69 @@
   color: rgba(44, 34, 30, 0.6);
 }
 
-.coleccion__ver-todas {
-  min-height: 44px;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--store-tinta);
-  background: linear-gradient(var(--store-oro), var(--store-oro)) left bottom / 100% 1px no-repeat;
-  padding: 0 0 4px;
-  transition: color 300ms var(--store-ease);
-}
-
-.coleccion__ver-todas:hover {
-  color: var(--store-oro-tinta);
-}
-
 /* -------------------------------------------------------------------------- */
-/*  3 · Rejilla editorial                                                     */
+/*  3 · Rejilla uniforme y tarjeta                                            */
 /* -------------------------------------------------------------------------- */
 
-.rejilla {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 12px;
-  row-gap: 40px;
-  align-items: start;
-  margin: clamp(32px, 4vw, 56px) 0 0;
-  padding: 0;
-  list-style: none;
-}
+/* La rejilla y la anatomía de la tarjeta viven en Tailwind, dentro de
+   `rejilla-catalogo.tsx` y `pieza-card.tsx` (2 / 3 / 4 columnas iguales, sin
+   `col-span` ni desfases). Aquí quedan solo los dos detalles que no son
+   utilidades: el subrayado de los enlaces y la aparición de cada tarjeta. */
 
-@media (min-width: 768px) {
-  .rejilla {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: 24px;
-    row-gap: 56px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .rejilla {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 24px;
-    row-gap: 80px;
-  }
-}
-
-/* -------------------------------------------------------------------------- */
-/*  4 · Tarjeta editorial (sin caja)                                          */
-/* -------------------------------------------------------------------------- */
-
-.tarjeta {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.tarjeta__marco {
-  position: relative;
-  overflow: hidden;
-  border-radius: 2px;
-  background: linear-gradient(160deg, #f4ecde, #e9ddca);
-}
-
-.tarjeta__marco--retrato {
-  aspect-ratio: 4 / 5;
-}
-
-.tarjeta__marco--cuadrado {
-  aspect-ratio: 1 / 1;
-}
-
-.tarjeta__foto {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.tarjeta__foto img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 900ms var(--store-ease);
-}
-
-.tarjeta:hover .tarjeta__foto img,
-.tarjeta:focus-within .tarjeta__foto img {
-  transform: scale(1.045);
-}
-
-.tarjeta[data-agotada] .tarjeta__foto img {
-  opacity: 0.6;
-}
-
-.tarjeta__agotada {
-  position: absolute;
-  left: 10px;
-  top: 10px;
-  padding: 4px 8px;
-  background: rgba(248, 245, 240, 0.93);
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--store-tinta);
-}
-
-/* Botón + solo donde no hay hover (táctil). */
-.tarjeta__mas {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  display: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 999px;
-  background: rgba(248, 245, 240, 0.94);
-  font-size: 20px;
-  color: var(--store-tinta);
-}
-
-@media (hover: none) {
-  .tarjeta__mas {
-    display: grid;
-  }
-}
-
-.tarjeta__meta {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.tarjeta__categoria {
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: rgba(44, 34, 30, 0.62);
-}
-
-.tarjeta__nombre {
-  font-family: var(--font-serif), Georgia, serif;
-  font-weight: 400;
-  font-size: 15px;
-  line-height: 20px;
-  letter-spacing: -0.005em;
-  color: var(--store-tinta);
-}
-
-@media (min-width: 768px) {
-  .tarjeta__nombre {
-    font-size: 17px;
-    line-height: 22px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .tarjeta__nombre {
-    font-size: 18px;
-    line-height: 24px;
-  }
-}
-
-.tarjeta__nombre a {
-  color: inherit;
+.dk-enlace {
+  display: inline-flex;
+  align-items: center;
   text-decoration: none;
+  background: linear-gradient(var(--store-oro), var(--store-oro)) left bottom / 32px 1px
+    no-repeat;
+  transition:
+    background-size 500ms var(--store-ease),
+    opacity 400ms var(--store-ease);
 }
 
-.tarjeta__nombre a:hover {
-  text-decoration: underline;
-  text-decoration-color: rgba(197, 155, 95, 0.7);
-  text-underline-offset: 4px;
+.dk-enlace:hover,
+.dk-enlace:focus-visible {
+  background-size: 100% 1px;
 }
 
-.tarjeta__precio {
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  color: rgba(44, 34, 30, 0.8);
-}
-
-.tarjeta__agregar {
-  display: none;
-  align-self: flex-start;
-  min-height: 44px;
-  padding: 6px 0;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--store-tinta);
-  background: linear-gradient(var(--store-oro), var(--store-oro)) left bottom / 0 1px no-repeat;
-  opacity: 0;
-  transition: opacity 500ms var(--store-ease), background-size 500ms var(--store-ease);
-}
-
-@media (hover: hover) {
-  .tarjeta__agregar {
-    display: inline-block;
+@keyframes dk-aparece {
+  from {
+    opacity: 0;
+    translate: 0 10px;
   }
-
-  .tarjeta:hover .tarjeta__agregar,
-  .tarjeta:focus-within .tarjeta__agregar {
+  to {
     opacity: 1;
-    background-size: 100% 1px;
+    translate: 0 0;
   }
 }
+
+.dk-aparece {
+  animation: dk-aparece 700ms var(--store-ease) both;
+}
+
+/* El glifo del sello se enciende una vez al pasar el mouse por la tarjeta. */
+.sello-glifo {
+  transition: color 500ms var(--store-ease);
+}
+
+.group:hover .sello-glifo,
+.group:focus-within .sello-glifo {
+  color: var(--store-oro-tinta);
+  animation: dk-glifo 900ms var(--store-ease);
+}
+
+@keyframes dk-glifo {
+  40% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dk-aparece {
+    animation: none;
+  }
+}
+
 
 /* -------------------------------------------------------------------------- */
 /*  5 · Rail de relacionadas y textos compartidos                             */
@@ -953,24 +852,12 @@
     scroll-behavior: auto !important;
   }
 
-  /* Sin coreografía: las cinco escenas se apilan y todo es legible. */
-  .ritual {
-    height: auto;
-  }
-
-  .ritual__camara {
-    position: static;
-    height: auto;
-    overflow: visible;
-  }
-
-  .ritual__cinta {
-    flex-direction: column;
-    transform: none !important;
-  }
-
-  .ritual__escena {
-    height: 82svh;
+  /* El hero conserva la cámara pegada y el encuadre; solo se apaga el
+     movimiento: las fotos se funden por opacidad y el texto no se desplaza. */
+  .ritual__empalme:not(:first-child) {
+    -webkit-mask-image: none;
+    mask-image: none;
+    opacity: var(--t, 0);
   }
 
   .ritual__foto {
@@ -978,22 +865,13 @@
   }
 
   .ritual__texto {
-    opacity: 1;
+    opacity: var(--o, 1);
     translate: none;
-  }
-
-  .ritual__nav {
-    display: none;
-  }
-
-  .tarjeta:hover .tarjeta__foto img,
-  .tarjeta:focus-within .tarjeta__foto img {
-    transform: none;
   }
 }
 
 /* -------------------------------------------------------------------------- */
-/*  8 · Cajón del carrito (cristal cálido)                                    */
+/*  9 · Cajón del carrito (cristal cálido)                                    */
 /* -------------------------------------------------------------------------- */
 
 /* Superficie legible primero; el desenfoque es un detalle ambiental. */

@@ -15,6 +15,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PedestalPieza } from "@/components/store/pedestal-pieza";
+import { SelloRuna } from "@/components/store/sello-runa";
+import { runaDeProducto } from "@/lib/runas-productos";
 import { useCartStore } from "@/stores/cart";
 import { formatMoney } from "@/lib/whatsapp-order";
 import type { StoreProduct } from "@/modules/holistic-store/types";
@@ -44,6 +46,7 @@ export function FichaPieza({
   );
 
   const agotada = producto.availability === "out_of_stock";
+  const runa = runaDeProducto(producto);
 
   const agregar = () => {
     if (agotada) return;
@@ -114,6 +117,11 @@ export function FichaPieza({
           </div>
 
           <p className="store-ficha__descripcion">{producto.description}</p>
+
+          {/* Sello de runa: solo si la casa asignó la runa de esta pieza
+              (`lib/runas-productos.ts`). El significado completo no viaja al
+              navegador: se entrega con el pedido. */}
+          {runa ? <SelloRuna id={runa} tamano="ficha" className="mt-6" /> : null}
 
           <div className="store-ficha__compra">
             <div className="store-ficha__cantidad" aria-label="Cantidad">
