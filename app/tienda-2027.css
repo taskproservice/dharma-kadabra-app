@@ -783,3 +783,15 @@
     backdrop-filter: blur(18px) saturate(108%);
   }
 }
+
+/* El aviso no debe chocar con la barra inferior del móvil. */
+@media (max-width: 1179px) {
+  .store-toast {
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    max-width: calc(100vw - 24px);
+    border-radius: 22px;
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+  }
+}
