@@ -193,3 +193,13 @@ color:var(--cafe);font:15px/1.7 var(--sans);position:relative}
  .dk-cifras{grid-template-columns:repeat(2,1fr)} .dk-dos{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:520px){.dk-productos{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dk .dk-producto .dk-btn{padding:0 10px;letter-spacing:.06em;font-size:10px}.dk-runa{font-size:60px}.dk-menu nav a{font-size:9px!important}}
+
+/* Tienda real · piezas agotadas. La tarjeta sigue visible (el catálogo no
+   esconde nada), pero la pieza se atenúa y no se puede agregar. */
+.dk-producto{position:relative}
+.dk-producto.agotada .dk-vitrina img{opacity:.42;filter:grayscale(.55)}
+.dk-producto.agotada h3,.dk-producto.agotada p{opacity:.6}
+.dk-agotada{position:absolute;top:12px;right:12px;z-index:1;padding:5px 13px;border-radius:99px;
+  background:rgba(248,245,240,.94);border:1px solid var(--oro);color:var(--oro-t);
+  font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;
+  box-shadow:0 8px 18px -12px rgba(70,45,20,.6)}

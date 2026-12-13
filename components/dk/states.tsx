@@ -25,24 +25,6 @@ export function Skeleton({ className = "" }: { className?: string }) {
 }
 
 /** Rejilla de tarjetas fantasma para el catálogo. */
-export function ProductGridSkeleton({ count = 8 }: { count?: number }) {
-  return (
-    <div
-      className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4"
-      role="status"
-      aria-label="Cargando piezas"
-    >
-      {Array.from({ length: count }).map((_, index) => (
-        <div key={index} className="space-y-3">
-          <Skeleton className="aspect-square w-full" />
-          <Skeleton className="h-4 w-3/4" />
-          <Skeleton className="h-4 w-1/3" />
-        </div>
-      ))}
-    </div>
-  );
-}
-
 /* -------------------------------------------------------------------------- */
 /*  Error                                                                     */
 /* -------------------------------------------------------------------------- */
@@ -108,34 +90,4 @@ export function EmptyState({
       {action ? <div className="mt-6">{action}</div> : null}
     </div>
   );
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Wrapper que resuelve loading/error/empty de un `useApi`                   */
-/* -------------------------------------------------------------------------- */
-
-type AsyncBoundaryProps = {
-  loading: boolean;
-  error: { error: string; code?: string } | null;
-  onRetry?: () => void;
-  /** `true` cuando la consulta terminó bien pero no hay datos. */
-  isEmpty?: boolean;
-  empty?: ReactNode;
-  skeleton?: ReactNode;
-  children: ReactNode;
-};
-
-export function AsyncBoundary({
-  loading,
-  error,
-  onRetry,
-  isEmpty = false,
-  empty,
-  skeleton,
-  children,
-}: AsyncBoundaryProps) {
-  if (loading) return <>{skeleton ?? <ProductGridSkeleton />}</>;
-  if (error) return <ErrorState message={error.error} code={error.code} onRetry={onRetry} />;
-  if (isEmpty && empty) return <>{empty}</>;
-  return <>{children}</>;
 }

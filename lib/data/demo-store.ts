@@ -1,13 +1,13 @@
 /**
- * Datos de EJEMPLO para `/tienda-nueva` y el resumen de `/panel`.
+ * Datos de EJEMPLO para el resumen de `/panel`.
  *
  * Vienen de `docs/fase-3/componentes/datos.js` (`PRODUCTOS`, `CITAS_EJEMPLO`).
  * No son el catálogo real: la tienda de producción sigue leyendo sus productos
  * de la base de datos en `/tienda`, y el panel real es `/dashboard`.
  *
- * Regla del documento (`LEEME.md` §4): precios, existencias y el envío gratis
- * desde $999 son ejemplos — no se publican como oferta. Por eso las pantallas
- * que los usan muestran la etiqueta «datos de ejemplo».
+ * Regla del documento (`LEEME.md` §4): precios y existencias son ejemplos — no
+ * se publican como oferta ni como catálogo. La tienda real (`/tienda`) ya usa
+ * Prisma; estos datos solo rellenan `/panel` cuando no hay base de datos.
  */
 
 export type PiezaDemo = {
@@ -60,8 +60,6 @@ export const CITAS_EJEMPLO: CitaDemo[] = [
   { id: "cita-4", dia: 3, hora: "16:00", cliente: "Cliente de ejemplo D", servicio: "registros-akashicos", guia: "isabel-vega", estado: "confirmada" },
 ];
 
-/** Envío gratis desde este monto (ejemplo del paquete: $999). */
-export const ENVIO_GRATIS = 999;
 
 /** `$320 MXN`, igual que `datos.js`. */
 export const dinero = (n: number) => `$${n.toLocaleString("es-MX")} MXN`;

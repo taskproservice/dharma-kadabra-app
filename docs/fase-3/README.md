@@ -20,7 +20,7 @@ en el código, no en esta carpeta.
 |---|---|
 | `dk.css` (claro) | `app/fase3.css`, importado **solo** en `/tienda-nueva` y `/panel`. Renombres: `.mini`→`.dk-thumb`, `.cant`→`.dk-cant` |
 | `datos.js` (`PRODUCTOS`, `CITAS_EJEMPLO`) | `lib/data/demo-store.ts`, marcado como ejemplo en pantalla |
-| `Tienda.jsx` | `components/store/tienda-nueva.tsx` → `/tienda-nueva` |
+| `Tienda.jsx` | `components/store/tienda-real.tsx` → **`/tienda`** (catálogo real de Prisma). `/tienda-nueva` se retiró al aprobarse el diseño |
 | `Panel.jsx` | `components/panel/panel.tsx` → `/panel` (protegido en el servidor) |
 | `Menu.jsx` | `components/dk/site-header.tsx`: la cabecera única del sitio |
 | `Rituales.jsx` | `components/home/ciclo-lunar.tsx` (coordenadas a 2 decimales) |
@@ -45,8 +45,13 @@ en el código, no en esta carpeta.
 
 ## Pendiente antes de publicar
 
-- Sustituir los datos de ejemplo de `/tienda-nueva` por el catálogo real y
-  decidir si reemplaza a `/tienda` (§4 del documento).
+- ~~Sustituir los datos de ejemplo de `/tienda-nueva`~~ → hecho: `/tienda` ya usa
+  el diseño con el catálogo real. Falta confirmar el monto de envío gratis si
+  vuelve a mostrarse la barra de progreso (no se inventó: hoy no se muestra).
 - Que el panel real (`/dashboard/*`) adopte este diseño o que `/panel` lo
   reemplace: hoy conviven y `/panel` es la vista previa.
+- Cobro con tarjeta: **no existe pasarela** en el repositorio. El cierre real es
+  el pedido asistido por WhatsApp (`NEXT_PUBLIC_STORE_WHATSAPP`) y el botón de
+  tarjeta está deshabilitado como «Próximamente». Si se quiere Stripe, es un
+  PR aparte: claves, webhook, conciliación de pedidos y avisos.
 - Confirmar precios, existencias, envío gratis y horario (09:00–18:00 vs 19:00).
