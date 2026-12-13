@@ -53,7 +53,7 @@ export default async function TiendaPage() {
             <Tienda />
             {/* Los tres compromisos que ya tenía la tienda se conservan: son
                 texto de la casa, no adornos del prototipo. */}
-            <section className="bg-dk-arena">
+            <section className="border-t border-dk-linea bg-dk-crema">
               <div className="mx-auto grid w-full max-w-[1240px] gap-6 px-[clamp(20px,6vw,104px)] py-[clamp(48px,7vw,90px)] sm:grid-cols-3">
                 {[
                   { title: "Hecho a mano", text: "Cada pieza se arma en el taller, una por una." },
