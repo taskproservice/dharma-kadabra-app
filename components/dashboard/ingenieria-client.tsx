@@ -99,9 +99,9 @@ export function IngenieriaClient({ initialUsers }: { initialUsers: StaffUser[] }
   return (
     <div className="mx-auto max-w-7xl space-y-8">
       <header>
-        <p className="text-sm font-medium text-[#d8bc7f]">Panel Ingeniería · Soporte</p>
-        <h1 className="mt-1 font-display text-3xl font-semibold text-[#f7f2e7]">Estado del sistema</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#e9e2d2]/55">
+        <p className="text-[11px] font-semibold uppercase tracking-[.22em] text-dk-oro-tinta">Panel Ingeniería · Soporte</p>
+        <h1 className="mt-1 font-display text-3xl font-normal text-dk-cafe">Estado del sistema</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-dk-humo">
           Salud de la base de datos, configuración de entorno, herramientas de contingencia y gestión de usuarios del equipo.
         </p>
       </header>
@@ -111,7 +111,7 @@ export function IngenieriaClient({ initialUsers }: { initialUsers: StaffUser[] }
         <Card className="lg:col-span-2">
           <CardHeader className="flex-row items-center justify-between">
             <div>
-              <CardTitle className="flex items-center gap-2"><Activity size={18} className="text-gold" /> Health check</CardTitle>
+              <CardTitle className="flex items-center gap-2"><Activity size={18} className="text-dk-oro-tinta" /> Health check</CardTitle>
               <CardDescription>Verificación en vivo contra la base de datos.</CardDescription>
             </div>
             <Button variant="outline" onClick={loadHealth} disabled={loading}>
@@ -122,33 +122,33 @@ export function IngenieriaClient({ initialUsers }: { initialUsers: StaffUser[] }
             {loading && !health ? (
               <div className="space-y-2">
                 {Array.from({ length: 3 }).map((_, index) => (
-                  <div key={index} className="h-12 animate-pulse rounded-xl bg-white/[0.04]" />
+                  <div key={index} className="h-12 animate-pulse rounded-xl bg-dk-arena" />
                 ))}
               </div>
             ) : error ? (
-              <p role="alert" className="rounded-xl border border-red-400/25 bg-red-500/10 px-4 py-3 text-sm text-red-200">{error}</p>
+              <p role="alert" className="rounded-xl border border-[#c8694b]/40 bg-[#f9ece8] px-4 py-3 text-sm text-[#8a3522]">{error}</p>
             ) : health ? (
               <div className="grid gap-3 sm:grid-cols-3">
-                <div className="rounded-xl border border-[#c7a45a]/20 bg-white/[0.03] p-4">
-                  <p className="text-[10px] font-semibold uppercase tracking-[.16em] text-[#e9e2d2]/45">Estado general</p>
-                  <p className={`mt-2 flex items-center gap-2 text-lg font-bold ${health.status === "healthy" ? "text-emerald-300" : "text-red-300"}`}>
+                <div className="rounded-xl border border-dk-oro/40 bg-white p-4">
+                  <p className="text-[10px] font-semibold uppercase tracking-[.16em] text-dk-humo">Estado general</p>
+                  <p className={`mt-2 flex items-center gap-2 text-lg font-bold ${health.status === "healthy" ? "text-[#22603a]" : "text-[#8a3522]"}`}>
                     {health.status === "healthy" ? <Check size={17} /> : <X size={17} />}
                     {health.status === "healthy" ? "Operativo" : "Degradado"}
                   </p>
                 </div>
-                <div className="rounded-xl border border-[#c7a45a]/20 bg-white/[0.03] p-4">
-                  <p className="text-[10px] font-semibold uppercase tracking-[.16em] text-[#e9e2d2]/45">Base de datos</p>
-                  <p className={`mt-2 flex items-center gap-2 text-lg font-bold ${health.database.ok ? "text-emerald-300" : "text-red-300"}`}>
+                <div className="rounded-xl border border-dk-oro/40 bg-white p-4">
+                  <p className="text-[10px] font-semibold uppercase tracking-[.16em] text-dk-humo">Base de datos</p>
+                  <p className={`mt-2 flex items-center gap-2 text-lg font-bold ${health.database.ok ? "text-[#22603a]" : "text-[#8a3522]"}`}>
                     <Database size={17} />
                     {health.database.ok ? `${health.database.latencyMs} ms` : "Sin conexión"}
                   </p>
                 </div>
-                <div className="rounded-xl border border-[#c7a45a]/20 bg-white/[0.03] p-4">
-                  <p className="text-[10px] font-semibold uppercase tracking-[.16em] text-[#e9e2d2]/45">Servidor</p>
-                  <p className="mt-2 flex items-center gap-2 text-lg font-bold text-[#f7f2e7]">
-                    <Server size={17} className="text-gold" /> {formatUptime(health.uptimeSeconds)}
+                <div className="rounded-xl border border-dk-oro/40 bg-white p-4">
+                  <p className="text-[10px] font-semibold uppercase tracking-[.16em] text-dk-humo">Servidor</p>
+                  <p className="mt-2 flex items-center gap-2 text-lg font-bold text-dk-cafe">
+                    <Server size={17} className="text-dk-oro-tinta" /> {formatUptime(health.uptimeSeconds)}
                   </p>
-                  <p className="mt-1 text-[11px] text-[#e9e2d2]/45">entorno: {health.nodeEnv}</p>
+                  <p className="mt-1 text-[11px] text-dk-humo">entorno: {health.nodeEnv}</p>
                 </div>
               </div>
             ) : null}
@@ -158,11 +158,11 @@ export function IngenieriaClient({ initialUsers }: { initialUsers: StaffUser[] }
         {/* Modo mantenimiento */}
         <Card className={health?.maintenance ? "border-amber-400/40" : ""}>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Hammer size={18} className="text-gold" /> Modo Mantenimiento</CardTitle>
+            <CardTitle className="flex items-center gap-2"><Hammer size={18} className="text-dk-oro-tinta" /> Modo Mantenimiento</CardTitle>
             <CardDescription>Oculta la tienda pública si hay un fallo.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ${health?.maintenance ? "bg-amber-400/15 text-amber-300" : "bg-emerald-400/15 text-emerald-300"}`}>
+            <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ${health?.maintenance ? "bg-[#f7ecd3] text-[#72520f]" : "bg-[#e2f0e4] text-[#22603a]"}`}>
               <span className={`size-2 rounded-full ${health?.maintenance ? "bg-amber-300" : "bg-emerald-300"}`} />
               {health?.maintenance ? "Tienda oculta" : "Tienda visible"}
             </span>
@@ -176,11 +176,11 @@ export function IngenieriaClient({ initialUsers }: { initialUsers: StaffUser[] }
               {busy ? <Loader2 size={16} className="animate-spin" /> : <ShieldCheck size={16} />}
               {health?.maintenance ? "Desactivar mantenimiento" : "Activar mantenimiento"}
             </Button>
-            <p className="text-[11px] leading-5 text-[#e9e2d2]/45">
-              Al activarlo, <span className="font-mono text-[#e9e2d2]/65">/tienda</span> muestra un aviso y el catálogo deja de servirse.
+            <p className="text-[11px] leading-5 text-dk-humo">
+              Al activarlo, <span className="font-mono text-dk-humo">/tienda</span> muestra un aviso y el catálogo deja de servirse.
             </p>
             {notice && (
-              <p role="status" className="rounded-lg border border-[#c7a45a]/30 bg-[#c7a45a]/10 px-3 py-2 text-xs leading-5 text-[#e8d19a]">{notice}</p>
+              <p role="status" className="rounded-lg border border-dk-oro/40 bg-dk-oro/10 px-3 py-2 text-xs leading-5 text-dk-oro-tinta">{notice}</p>
             )}
           </CardContent>
         </Card>
@@ -189,23 +189,23 @@ export function IngenieriaClient({ initialUsers }: { initialUsers: StaffUser[] }
       {/* Variables de entorno */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2"><Server size={18} className="text-gold" /> Variables de entorno</CardTitle>
+          <CardTitle className="flex items-center gap-2"><Server size={18} className="text-dk-oro-tinta" /> Variables de entorno</CardTitle>
           <CardDescription>Presencia de la configuración necesaria. Nunca se muestran los valores.</CardDescription>
         </CardHeader>
         <CardContent>
           {!health ? (
-            <p className="text-sm text-[#e9e2d2]/45">Cargando configuración…</p>
+            <p className="text-sm text-dk-humo">Cargando configuración…</p>
           ) : (
             <ul className="grid gap-2.5 sm:grid-cols-2">
               {Object.entries(ENV_LABELS).map(([key, label]) => {
                 const configured = Boolean(health.env[key]);
                 return (
-                  <li key={key} className="flex items-center justify-between gap-3 rounded-xl border border-[#c7a45a]/15 bg-white/[0.03] px-4 py-3">
+                  <li key={key} className="flex items-center justify-between gap-3 rounded-xl border border-dk-oro/40 bg-white px-4 py-3">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-[#f7f2e7]">{label}</p>
-                      <p className="truncate font-mono text-[11px] text-[#e9e2d2]/40">{key}</p>
+                      <p className="truncate text-sm font-medium text-dk-cafe">{label}</p>
+                      <p className="truncate font-mono text-[11px] text-dk-humo">{key}</p>
                     </div>
-                    <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${configured ? "bg-emerald-400/15 text-emerald-300" : "bg-red-500/15 text-red-300"}`}>
+                    <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${configured ? "bg-[#e2f0e4] text-[#22603a]" : "bg-[#f5e3de] text-[#8a3522]"}`}>
                       {configured ? <Check size={11} /> : <X size={11} />}
                       {configured ? "Lista" : "Falta"}
                     </span>
@@ -224,19 +224,19 @@ export function IngenieriaClient({ initialUsers }: { initialUsers: StaffUser[] }
           <CardDescription>Accesos directos a las plataformas del proyecto.</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-2">
-          <a href="https://vercel.com/dashboard" target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between gap-3 rounded-xl border border-[#c7a45a]/20 bg-white/[0.03] px-5 py-4 transition hover:border-[#c7a45a]/50">
+          <a href="https://vercel.com/dashboard" target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between gap-3 rounded-xl border border-dk-oro/40 bg-white px-5 py-4 transition hover:border-dk-oro/50">
             <span>
-              <span className="block text-sm font-semibold text-[#f7f2e7]">Vercel · Deployments y logs</span>
-              <span className="block text-xs text-[#e9e2d2]/45">Estado del despliegue, funciones serverless y cron.</span>
+              <span className="block text-sm font-semibold text-dk-cafe">Vercel · Deployments y logs</span>
+              <span className="block text-xs text-dk-humo">Estado del despliegue, funciones serverless y cron.</span>
             </span>
-            <ExternalLink size={17} className="shrink-0 text-[#d8bc7f] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            <ExternalLink size={17} className="shrink-0 text-dk-oro-tinta transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </a>
-          <a href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between gap-3 rounded-xl border border-[#c7a45a]/20 bg-white/[0.03] px-5 py-4 transition hover:border-[#c7a45a]/50">
+          <a href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between gap-3 rounded-xl border border-dk-oro/40 bg-white px-5 py-4 transition hover:border-dk-oro/50">
             <span>
-              <span className="block text-sm font-semibold text-[#f7f2e7]">Supabase · Base de datos</span>
-              <span className="block text-xs text-[#e9e2d2]/45">Tablas, migraciones, roles y conexión.</span>
+              <span className="block text-sm font-semibold text-dk-cafe">Supabase · Base de datos</span>
+              <span className="block text-xs text-dk-humo">Tablas, migraciones, roles y conexión.</span>
             </span>
-            <ExternalLink size={17} className="shrink-0 text-[#d8bc7f] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            <ExternalLink size={17} className="shrink-0 text-dk-oro-tinta transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </a>
         </CardContent>
       </Card>

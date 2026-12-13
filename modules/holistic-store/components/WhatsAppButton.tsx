@@ -46,7 +46,7 @@ export function WhatsAppButton({
         })
       }
       aria-label={`Consultar ${product.name} con Cozy`}
-      className={`${baseClasses} border-stone-200 text-sanctuary-ink-soft hover:border-gold/60 hover:bg-gold/10 hover:text-bronze cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold ${className}`}
+      className={`${baseClasses} border-stone-200 text-sanctuary-ink-soft hover:border-dk-oro/60 hover:bg-dk-oro/10 hover:text-bronze cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dk-oro ${className}`}
     >
       <MessageCircle size={14} className="shrink-0" aria-hidden="true" />
       <span>PREGUNTAR A COZY</span>

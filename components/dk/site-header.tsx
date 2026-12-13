@@ -20,7 +20,7 @@ import { useCartStore } from "@/stores/cart";
  *   pinten de negro si el CSS no carga o cambia de orden.
  * - «Panel» solo se muestra al equipo: se pregunta a `/api/auth/session`, que
  *   responde con la sesión de NextAuth del dashboard. Un visitante nunca ve el
- *   enlace y, aunque escriba la URL, `/panel` responde 404 desde el servidor.
+ *   enlace y, aunque escriba `/dashboard`, el middleware lo manda a /login.
  * - Se conservan carrito y «Mi Cuenta», que la cabecera anterior no tenía.
  */
 
@@ -64,7 +64,7 @@ const NAV: NavItem[] = [
   { href: "/lecturas/runas", label: "Runas", short: "Runas", icon: "runas" },
   { href: "/agenda", label: "Agenda", short: "Agenda", icon: "calendar" },
   { href: "/equipo", label: "Equipo", short: "Equipo", icon: "equipo" },
-  { href: "/panel", label: "Panel", short: "Panel", icon: "panel", staff: true },
+  { href: "/dashboard", label: "Panel", short: "Panel", icon: "panel", staff: true },
   { href: "/tienda", label: "Tienda", short: "Tienda", icon: "tienda" },
 ];
 

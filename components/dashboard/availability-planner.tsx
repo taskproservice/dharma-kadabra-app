@@ -100,19 +100,19 @@ export function AvailabilityPlanner({ viewerRole, userId, viewerId }: { viewerRo
         </Button>
       </CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-xs text-[#e9e2d2]/50">
-          <span className="font-semibold text-[#e3c57c]">{enabledCount}</span>{" "}
+        <p className="text-xs text-dk-humo">
+          <span className="font-semibold text-dk-oro-tinta">{enabledCount}</span>{" "}
           {enabledCount === 1 ? "bloque activo" : "bloques activos"} · 09:00–18:00
         </p>
 
         {loading ? (
           <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] gap-1.5" aria-label="Cargando disponibilidad">
             {Array.from({ length: 10 }).map((_, index) => (
-              <div key={index} className="col-span-8 h-9 animate-pulse rounded-lg bg-white/[0.04]" />
+              <div key={index} className="col-span-8 h-9 animate-pulse rounded-lg bg-dk-arena" />
             ))}
           </div>
         ) : error ? (
-          <p role="alert" className="rounded-xl border border-red-400/25 bg-red-500/10 px-4 py-3 text-sm text-red-200">{error}</p>
+          <p role="alert" className="rounded-xl border border-[#c8694b]/40 bg-[#f9ece8] px-4 py-3 text-sm text-[#8a3522]">{error}</p>
         ) : (
           <div className="overflow-x-auto pb-1">
             <div className="min-w-[640px]">
@@ -120,7 +120,7 @@ export function AvailabilityPlanner({ viewerRole, userId, viewerId }: { viewerRo
               <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] gap-1.5">
                 <span />
                 {AVAILABILITY_WEEKDAYS.map((day) => (
-                  <span key={day.value} className="pb-1 text-center text-[10px] font-semibold uppercase tracking-[.14em] text-[#e9e2d2]/55">
+                  <span key={day.value} className="pb-1 text-center text-[10px] font-semibold uppercase tracking-[.14em] text-dk-humo">
                     {day.short}
                   </span>
                 ))}
@@ -129,7 +129,7 @@ export function AvailabilityPlanner({ viewerRole, userId, viewerId }: { viewerRo
               <div className="space-y-1.5">
                 {AVAILABILITY_HOURS.map(({ value, label }) => (
                   <div key={value} className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] gap-1.5">
-                    <span className="flex items-center justify-end pr-1 font-mono text-[10px] text-[#e9e2d2]/50">{label}</span>
+                    <span className="flex items-center justify-end pr-1 font-mono text-[10px] text-dk-humo">{label}</span>
                     {AVAILABILITY_WEEKDAYS.map((day) => {
                       const enabled = isSlotEnabled(slots, day.value, value);
                       return (
@@ -142,8 +142,8 @@ export function AvailabilityPlanner({ viewerRole, userId, viewerId }: { viewerRo
                           aria-label={`${day.label} ${label}: ${enabled ? "activo" : "inactivo"}`}
                           className={`h-8 rounded-lg border transition ${
                             enabled
-                              ? "border-gold/60 bg-gold/25 text-gold-bright shadow-[0_0_10px_rgba(197,160,89,.25)]"
-                              : "border-white/8 bg-white/[0.02] text-[#e9e2d2]/25 hover:border-gold/30 hover:bg-white/[0.05]"
+                              ? "border-dk-oro/60 bg-dk-oro/25 text-dk-oro-tinta shadow-[0_0_10px_rgba(197,160,89,.25)]"
+                              : "border-dk-linea bg-white text-dk-humo hover:border-dk-oro/40 hover:bg-dk-arena/60"
                           }`}
                         >
                           {enabled && <Check size={12} className="mx-auto" />}
@@ -158,7 +158,7 @@ export function AvailabilityPlanner({ viewerRole, userId, viewerId }: { viewerRo
         )}
 
         {saved && (
-          <p role="status" className="flex items-center gap-2 text-xs text-emerald-300">
+          <p role="status" className="flex items-center gap-2 text-xs text-[#22603a]">
             <Check size={14} /> Disponibilidad guardada.
           </p>
         )}

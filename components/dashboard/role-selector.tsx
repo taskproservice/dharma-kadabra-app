@@ -32,9 +32,9 @@ export function RoleSelector({ currentRole }: { currentRole: Role }) {
   };
 
   return (
-    <div className="flex items-center gap-1.5 rounded-full border border-[#c7a45a]/25 bg-white/[0.04] px-2.5 py-1 text-xs backdrop-blur-md">
-      <span className="hidden items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[.18em] text-[#e9e2d2]/45 sm:flex">
-        <Eye size={11} className="text-[#c7a45a]/80" />
+    <div className="flex items-center gap-1.5 rounded-full border border-dk-oro/40 bg-white px-2.5 py-1 text-xs">
+      <span className="hidden items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[.18em] text-dk-humo sm:flex">
+        <Eye size={11} className="text-dk-oro-tinta" />
         Ver como
       </span>
       <select
@@ -42,18 +42,18 @@ export function RoleSelector({ currentRole }: { currentRole: Role }) {
         onChange={(e) => handleRoleChange(e.target.value as Role)}
         disabled={isPending}
         aria-label="Previsualizar el dashboard como otro rol"
-        className="cursor-pointer appearance-none bg-transparent py-1 text-[11px] font-semibold text-[#d8bc7f] outline-none focus:ring-0"
+        className="cursor-pointer appearance-none bg-transparent py-1 text-[11px] font-semibold text-dk-oro-tinta outline-none focus:ring-0"
       >
         {ROLE_OPTIONS.map((opt) => (
-          <option key={opt.role} value={opt.role} className="bg-[#11182b] text-[#e9e2d2]">
+          <option key={opt.role} value={opt.role} className="bg-white text-dk-cafe">
             {opt.label}
           </option>
         ))}
       </select>
       {isPending ? (
-        <Sparkles size={12} className="animate-spin text-[#c7a45a]" />
+        <Sparkles size={12} className="animate-spin text-dk-oro" />
       ) : (
-        <Shield size={12} className="text-[#c7a45a]/70" />
+        <Shield size={12} className="text-dk-oro-tinta/70" />
       )}
     </div>
   );

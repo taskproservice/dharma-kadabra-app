@@ -329,8 +329,8 @@ export default function AgendaClient({
         start: apt.date,
         end: endDate,
         backgroundColor: isConfirmed ? "#c7a45a" : "#4a5678",
-        borderColor: "#e3c57c",
-        textColor: "#0b1020",
+        borderColor: "#765421",
+        textColor: "#F8F5F0",
         extendedProps: { ...apt },
       };
     });
@@ -363,33 +363,33 @@ export default function AgendaClient({
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 text-papyrus">
+    <div className="mx-auto max-w-7xl space-y-8 text-dk-cafe">
       {/* Encabezado Editorial */}
-      <header className="border-b border-[#c7a45a]/30 pb-7">
+      <header className="border-b border-dk-oro/40 pb-7">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.3em] text-[#d8bc7f] before:h-px before:w-8 before:bg-[#c7a45a]/60">
+            <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.3em] text-dk-oro-tinta before:h-px before:w-8 before:bg-dk-oro/60">
               Agenda Electrónica Editorial · Dharma Kadabra
             </p>
             {/* Encabezado elegante con la fecha actual en formato largo */}
-            <h1 className="mt-2 font-display font-serif text-4xl sm:text-5xl text-[#f7f2e7] tracking-tight leading-tight">
+            <h1 className="mt-2 font-display font-serif text-4xl sm:text-5xl text-dk-cafe tracking-tight leading-tight">
               {formattedLongDate}
             </h1>
-            <p className="mt-2 text-sm text-[#e9e2d2]/70">
+            <p className="mt-2 text-sm text-dk-humo">
               Gestión de lecturas akáshicas, sesiones rituales y recordatorios automatizados de WhatsApp.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             {/* Selector de modo de vista */}
-            <div className="flex items-center rounded-xl border border-[#c7a45a]/30 bg-white/[0.03] p-1 backdrop-blur-sm">
+            <div className="flex items-center rounded-xl border border-dk-oro/40 bg-white p-1 backdrop-blur-sm">
               <button
                 type="button"
                 onClick={() => setViewMode("editorial")}
                 className={`flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-medium transition ${
                   viewMode === "editorial"
-                    ? "bg-[#c7a45a] text-[#0b1020] shadow-sm"
-                    : "text-[#e9e2d2]/70 hover:text-[#e9e2d2]"
+                    ? "bg-dk-oro text-dk-cafe shadow-sm"
+                    : "text-dk-humo hover:text-dk-cafe"
                 }`}
               >
                 <Clock size={14} /> Slots Editoriales
@@ -399,8 +399,8 @@ export default function AgendaClient({
                 onClick={() => setViewMode("calendar")}
                 className={`flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-medium transition ${
                   viewMode === "calendar"
-                    ? "bg-[#c7a45a] text-[#0b1020] shadow-sm"
-                    : "text-[#e9e2d2]/70 hover:text-[#e9e2d2]"
+                    ? "bg-dk-oro text-dk-cafe shadow-sm"
+                    : "text-dk-humo hover:text-dk-cafe"
                 }`}
               >
                 <Calendar size={14} /> Calendario
@@ -413,9 +413,9 @@ export default function AgendaClient({
                 onClick={runNotificationSimulation}
                 disabled={isSimulating}
                 variant="outline"
-                className="border-[#c7a45a]/40 bg-white/[0.04] text-[#d8bc7f] hover:bg-[#c7a45a]/12 hover:border-[#c7a45a]"
+                className="border-dk-oro/40 bg-white text-dk-oro-tinta hover:bg-dk-oro/12 hover:border-dk-oro"
               >
-                <Bell size={16} className={isSimulating ? "animate-spin" : "text-[#e3c57c]"} />
+                <Bell size={16} className={isSimulating ? "animate-spin" : "text-dk-oro-tinta"} />
                 {isSimulating ? "Verificando..." : "Motor de Recordatorios"}
               </Button>
             )}
@@ -438,14 +438,14 @@ export default function AgendaClient({
               type="button"
               onClick={() => changeDay(-1)}
               aria-label="Día anterior"
-              className="grid size-9 place-items-center rounded-xl border border-[#c7a45a]/30 bg-white/[0.04] text-[#e9e2d2] transition hover:bg-white/[0.06] hover:border-[#c7a45a]"
+              className="grid size-9 place-items-center rounded-xl border border-dk-oro/40 bg-white text-dk-cafe transition hover:bg-dk-arena/60 hover:border-dk-oro"
             >
               <ChevronLeft size={18} />
             </button>
             <button
               type="button"
               onClick={goToToday}
-              className="rounded-xl border border-gold/30 bg-papyrus/[0.04] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-papyrus transition hover:border-gold hover:bg-papyrus/[0.06]"
+              className="rounded-xl border border-dk-oro/40 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-wider text-dk-cafe transition hover:border-dk-oro hover:bg-dk-arena/60"
             >
               Hoy
             </button>
@@ -453,28 +453,49 @@ export default function AgendaClient({
               type="button"
               onClick={() => changeDay(1)}
               aria-label="Día siguiente"
-              className="grid size-9 place-items-center rounded-xl border border-[#c7a45a]/30 bg-white/[0.04] text-[#e9e2d2] transition hover:bg-white/[0.06] hover:border-[#c7a45a]"
+              className="grid size-9 place-items-center rounded-xl border border-dk-oro/40 bg-white text-dk-cafe transition hover:bg-dk-arena/60 hover:border-dk-oro"
             >
               <ChevronRight size={18} />
             </button>
           </div>
 
           <div className="flex flex-wrap items-center gap-4 text-xs">
-            <span className="flex items-center gap-2 rounded-full border border-[#c7a45a]/25 bg-white/[0.03] px-3 py-1 text-[#e9e2d2]/75">
-              <span className="size-2 rounded-full bg-[#c7a45a]" />
+            <span className="flex items-center gap-2 rounded-full border border-dk-oro/40 bg-white px-3 py-1 text-dk-humo">
+              <span className="size-2 rounded-full bg-dk-oro" />
               <strong>{dayAppointments.length}</strong> Citas para este día
             </span>
-            <span className="flex items-center gap-2 rounded-full border border-[#c7a45a]/25 bg-white/[0.03] px-3 py-1 text-[#e9e2d2]/75">
-              <span className="size-2 rounded-full bg-emerald-500" />
+            <span className="flex items-center gap-2 rounded-full border border-dk-oro/40 bg-white px-3 py-1 text-dk-humo">
+              <span className="size-2 rounded-full bg-[#2f7a4f]" />
               <strong>{TIME_SLOTS.length - dayAppointments.length}</strong> Espacios disponibles
             </span>
-            <span className="flex items-center gap-2 rounded-full border border-[#c7a45a]/25 bg-white/[0.03] px-3 py-1 text-[#e9e2d2]/75">
-              <ShieldCheck size={14} className="text-[#e3c57c]" />
+            <span className="flex items-center gap-2 rounded-full border border-dk-oro/40 bg-white px-3 py-1 text-dk-humo">
+              <ShieldCheck size={14} className="text-dk-oro-tinta" />
               Recordatorios automatizados: 1 sem · 1 día · 1 hora
             </span>
           </div>
         </div>
       </header>
+
+      {/* Cifras del día · el bloque de tarjetas del resumen de la Fase 3 */}
+      <section aria-label="Resumen del día" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {[
+          { label: "Citas del día", value: dayAppointments.length, detail: "En la fecha abierta" },
+          { label: "Confirmadas", value: dayAppointments.filter((item) => item.status === "CONFIRMED").length, detail: "Con recordatorio activo" },
+          { label: "Por confirmar", value: dayAppointments.filter((item) => item.status === "PENDING").length, detail: "Esperan respuesta" },
+        ].map((card) => (
+          <div key={card.label} className="rounded-[26px] border border-dk-linea bg-white px-5 py-4 shadow-[0_26px_50px_-40px_rgba(70,48,24,.7)]">
+            <p className="text-[11px] font-semibold uppercase tracking-[.18em] text-dk-humo">{card.label}</p>
+            <p className="mt-1 font-display text-3xl leading-none text-dk-oro-tinta">{card.value}</p>
+            <p className="mt-1.5 text-[11px] text-dk-humo">{card.detail}</p>
+          </div>
+        ))}
+        {/* El precio por sesión todavía no existe en la base: se anuncia, no se inventa. */}
+        <div className="rounded-[26px] border border-dashed border-dk-oro/50 bg-dk-arena/45 px-5 py-4">
+          <p className="text-[11px] font-semibold uppercase tracking-[.18em] text-dk-humo">Valor de las citas</p>
+          <p className="mt-1 font-display text-2xl leading-tight text-dk-oro-tinta">Próximamente</p>
+          <p className="mt-1.5 text-[11px] text-dk-humo">El precio por sesión aún no vive en la base de datos.</p>
+        </div>
+      </section>
 
       {/* Panel del colaborador: su parrilla semanal de disponibilidad */}
       {isCollaborator && (
@@ -483,17 +504,17 @@ export default function AgendaClient({
 
       {/* Banner de Feedback de Simulación de WhatsApp */}
       {simulationLog && (
-        <div className="relative rounded-2xl border border-[#c7a45a]/40 bg-white/[0.05] p-5 shadow-lg backdrop-blur-md">
+        <div className="relative rounded-2xl border border-dk-oro/40 bg-white p-5 shadow-lg backdrop-blur-md">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-center gap-3">
-              <span className="grid size-10 place-items-center rounded-xl bg-[#c7a45a]/12 text-[#d8bc7f]">
+              <span className="grid size-10 place-items-center rounded-xl bg-dk-oro/12 text-dk-oro-tinta">
                 <MessageCircle size={20} />
               </span>
               <div>
-                <h2 className="font-display font-serif text-lg font-semibold text-[#f7f2e7]">
+                <h2 className="font-display font-serif text-lg font-semibold text-dk-cafe">
                   Motor de Notificaciones WhatsApp (Simulado)
                 </h2>
-                <p className="text-xs text-[#e9e2d2]/70">
+                <p className="text-xs text-dk-humo">
                   Verificación de citas a 7 días, 1 día y 1 hora ejecutada con éxito.
                 </p>
               </div>
@@ -502,15 +523,15 @@ export default function AgendaClient({
               type="button"
               onClick={() => setSimulationLog(null)}
               aria-label="Cerrar log"
-              className="rounded-lg p-1.5 text-[#e9e2d2]/40 hover:bg-white/[0.06] hover:text-[#e9e2d2]"
+              className="rounded-lg p-1.5 text-dk-humo hover:bg-dk-arena/60 hover:text-dk-cafe"
             >
               <X size={16} />
             </button>
           </div>
-          <div className="mt-3 space-y-2 rounded-xl bg-white/[0.04] p-3.5 font-mono text-xs text-[#e9e2d2]/80 border border-[#c7a45a]/20">
+          <div className="mt-3 space-y-2 rounded-xl bg-white p-3.5 font-mono text-xs text-dk-humo border border-dk-oro/40">
             {simulationLog.map((log, index) => (
               <p key={index} className="flex items-start gap-2">
-                <span className="text-[#d8bc7f] font-bold">›</span>
+                <span className="text-dk-oro-tinta font-bold">›</span>
                 <span>{log}</span>
               </p>
             ))}
@@ -521,7 +542,7 @@ export default function AgendaClient({
       {/* VISTA 1: SLOTS EDITORIALES (GLASSMORPHISM) */}
       {viewMode === "editorial" && (
         <section aria-label="Horario Editorial de Citas" className="space-y-4">
-          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-[0.2em] text-[#d8bc7f]/80 px-1">
+          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-[0.2em] text-dk-oro-tinta/80 px-1">
             <span>Hora y Espacio</span>
             <span>Detalles del Cliente y Estado</span>
           </div>
@@ -537,34 +558,34 @@ export default function AgendaClient({
                 return (
                   <article
                     key={slot.hour}
-                    className="relative flex flex-col md:flex-row md:items-center justify-between gap-5 p-5 sm:p-6 bg-white/[0.04] backdrop-blur-md rounded-xl border border-[#c7a45a]/30 border-l-4 border-l-[#c7a45a] shadow-sm transition-all duration-300 hover:shadow-md hover:bg-white/[0.07]"
+                    className="relative flex flex-col md:flex-row md:items-center justify-between gap-5 p-5 sm:p-6 bg-white backdrop-blur-md rounded-xl border border-dk-oro/40 border-l-4 border-l-dk-oro shadow-sm transition-all duration-300 hover:shadow-md hover:bg-dk-arena/60"
                   >
                     {/* Sección Izquierda: Hora, Nombre (Playfair Display) y Servicio */}
                     <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 min-w-0">
                       <div className="flex sm:flex-col items-center sm:items-start justify-between gap-1 shrink-0">
-                        <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold tracking-wider text-[#d8bc7f] bg-[#c7a45a]/12 px-3 py-1 rounded-md border border-[#c7a45a]/30">
+                        <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold tracking-wider text-dk-oro-tinta bg-dk-oro/12 px-3 py-1 rounded-md border border-dk-oro/40">
                           <Clock size={13} /> {slot.label}
                         </span>
-                        <span className="text-[10px] uppercase tracking-widest text-[#e9e2d2]/40 sm:mt-1">
+                        <span className="text-[10px] uppercase tracking-widest text-dk-humo sm:mt-1">
                           Sesión Reservada
                         </span>
                       </div>
 
                       <div className="min-w-0">
                         {/* Nombre de la persona en Playfair Display */}
-                        <h2 className="font-display font-serif text-2xl sm:text-3xl text-[#f7f2e7] tracking-tight truncate">
+                        <h2 className="font-display font-serif text-2xl sm:text-3xl text-dk-cafe tracking-tight truncate">
                           {appointment.clientName}
                         </h2>
                         <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs">
-                          <span className="flex items-center gap-1 font-medium text-[#d8bc7f]">
+                          <span className="flex items-center gap-1 font-medium text-dk-oro-tinta">
                             <Sparkles size={13} /> {appointment.service}
                           </span>
                           {/* Modalidad: cámara si es videollamada, ubicación si es presencial */}
                           <span
                             className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold ${
                               appointment.modality === "VIDEO_CALL"
-                                ? "bg-sky-400/12 text-sky-300 border border-sky-400/30"
-                                : "bg-emerald-400/10 text-emerald-300 border border-emerald-400/25"
+                                ? "bg-[#e6eef6] text-[#2f5068] border border-[#2f5068]/40"
+                                : "bg-[#eaf4ec] text-[#22603a] border border-[#2f7a4f]/35"
                             }`}
                             title={appointment.modality === "VIDEO_CALL" ? "Videollamada (Zoom / Meet)" : "Presencial en el estudio"}
                           >
@@ -572,12 +593,12 @@ export default function AgendaClient({
                             {appointment.modality === "VIDEO_CALL" ? "Videollamada" : "Presencial"}
                           </span>
                           {appointment.assigneeName && (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-[#c7a45a]/25 bg-[#c7a45a]/10 px-2 py-0.5 text-[#e3c57c]">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-dk-oro/40 bg-dk-oro/10 px-2 py-0.5 text-dk-oro-tinta">
                               <UserRound size={11} /> {appointment.assigneeName}
                             </span>
                           )}
-                          <span className="text-[#e9e2d2]/30">·</span>
-                          <span className="flex items-center gap-1 font-mono text-[#e9e2d2]/70">
+                          <span className="text-dk-humo">·</span>
+                          <span className="flex items-center gap-1 font-mono text-dk-humo">
                             <Phone size={12} /> {appointment.clientPhone}
                           </span>
                         </div>
@@ -585,13 +606,13 @@ export default function AgendaClient({
                     </div>
 
                     {/* Sección Derecha: Estado de Notificaciones y Acciones */}
-                    <div className="flex flex-wrap items-center gap-3 border-t border-[#c7a45a]/14 pt-3 md:border-t-0 md:pt-0 shrink-0">
+                    <div className="flex flex-wrap items-center gap-3 border-t border-dk-oro/40 pt-3 md:border-t-0 md:pt-0 shrink-0">
                       {/* Estado de la cita */}
                       <span
                         className={`px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider ${
                           appointment.status === "CONFIRMED"
-                            ? "bg-[#c7a45a] text-[#f7f2e7]"
-                            : "bg-[#c7a45a]/20 text-[#d8bc7f] border border-[#c7a45a]/40"
+                            ? "bg-dk-oro text-dk-cafe"
+                            : "bg-dk-oro/20 text-dk-oro-tinta border border-dk-oro/40"
                         }`}
                       >
                         {appointment.status === "CONFIRMED" ? "Confirmada" : "Pendiente"}
@@ -602,8 +623,8 @@ export default function AgendaClient({
                         <span
                           className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-md ${
                             appointment.notificationsSent.includes("7_DAYS")
-                              ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
-                              : "bg-white/[0.04] text-[#e9e2d2]/40"
+                              ? "bg-[#e2f0e4] text-[#22603a] border border-[#2f7a4f]/45"
+                              : "bg-white text-dk-humo"
                           }`}
                         >
                           {appointment.notificationsSent.includes("7_DAYS") && <CheckCircle2 size={10} />}
@@ -612,8 +633,8 @@ export default function AgendaClient({
                         <span
                           className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-md ${
                             appointment.notificationsSent.includes("1_DAY")
-                              ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
-                              : "bg-white/[0.04] text-[#e9e2d2]/40"
+                              ? "bg-[#e2f0e4] text-[#22603a] border border-[#2f7a4f]/45"
+                              : "bg-white text-dk-humo"
                           }`}
                         >
                           {appointment.notificationsSent.includes("1_DAY") && <CheckCircle2 size={10} />}
@@ -622,8 +643,8 @@ export default function AgendaClient({
                         <span
                           className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-md ${
                             appointment.notificationsSent.includes("1_HOUR")
-                              ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
-                              : "bg-white/[0.04] text-[#e9e2d2]/40"
+                              ? "bg-[#e2f0e4] text-[#22603a] border border-[#2f7a4f]/45"
+                              : "bg-white text-dk-humo"
                           }`}
                         >
                           {appointment.notificationsSent.includes("1_HOUR") && <CheckCircle2 size={10} />}
@@ -635,7 +656,7 @@ export default function AgendaClient({
                       <button
                         type="button"
                         onClick={() => simulateDirectWhatsApp(appointment, "1_DAY")}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#c7a45a]/50 bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-[#d8bc7f] transition hover:bg-[#c7a45a] hover:text-[#0b1020] hover:border-[#c7a45a]"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-dk-oro/50 bg-white px-3 py-1.5 text-xs font-medium text-dk-oro-tinta transition hover:bg-dk-oro hover:text-dk-cafe hover:border-dk-oro"
                       >
                         <Send size={12} /> WhatsApp
                       </button>
@@ -648,17 +669,17 @@ export default function AgendaClient({
               return (
                 <div
                   key={slot.hour}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 bg-white/[0.04] backdrop-blur-md rounded-xl border border-[#c7a45a]/30 transition-all duration-300 hover:bg-white/[0.07] hover:border-[#c7a45a]/60 group"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 bg-white backdrop-blur-md rounded-xl border border-dk-oro/40 transition-all duration-300 hover:bg-dk-arena/60 hover:border-dk-oro/60 group"
                 >
                   <div className="flex items-center gap-4">
-                    <span className="font-mono text-xs font-medium text-[#e9e2d2]/40 bg-white/[0.04] px-3 py-1 rounded-md">
+                    <span className="font-mono text-xs font-medium text-dk-humo bg-white px-3 py-1 rounded-md">
                       {slot.label}
                     </span>
                     <div>
-                      <p className="font-display font-serif text-lg text-[#e9e2d2]/45 italic font-normal">
+                      <p className="font-display font-serif text-lg text-dk-humo italic font-normal">
                         Espacio disponible
                       </p>
-                      <p className="text-xs text-[#e9e2d2]/35">
+                      <p className="text-xs text-dk-humo">
                         Lectura akáshica o sesión ritual
                       </p>
                     </div>
@@ -667,7 +688,7 @@ export default function AgendaClient({
                   <button
                     type="button"
                     onClick={() => openNewAppointmentModal(slot.hour)}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#c7a45a]/40 bg-[#c7a45a]/10 px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-[#d8bc7f] transition hover:bg-[#c7a45a] hover:text-[#0b1020]"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-dk-oro/40 bg-dk-oro/10 px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-dk-oro-tinta transition hover:bg-dk-oro hover:text-dk-cafe"
                   >
                     <Plus size={14} /> Agendar en esta hora
                   </button>
@@ -701,9 +722,9 @@ export default function AgendaClient({
                 </Button>
               ))}
             </div>
-            <div className="flex items-center gap-4 text-xs text-[#e9e2d2]/70">
+            <div className="flex items-center gap-4 text-xs text-dk-humo">
               <span className="flex items-center gap-1.5">
-                <i className="size-2.5 rounded-full bg-[#c7a45a]" /> Cita Confirmada
+                <i className="size-2.5 rounded-full bg-dk-oro" /> Cita Confirmada
               </span>
               <span className="flex items-center gap-1.5">
                 <i className="size-2.5 rounded-full bg-[#4a5678]" /> Cita Pendiente
@@ -711,7 +732,7 @@ export default function AgendaClient({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#c7a45a]/30 bg-white/[0.04] p-5 shadow-sm backdrop-blur-md">
+          <div className="rounded-2xl border border-dk-oro/40 bg-white p-5 shadow-sm backdrop-blur-md">
             <div className="calendar-papiro">
               <FullCalendar
                 key={calendarKey}
@@ -740,7 +761,7 @@ export default function AgendaClient({
       {/* MODAL DE NUEVA CITA EDITORIAL */}
       {isModalOpen && (
         <div
-          className="fixed inset-0 z-50 grid place-items-center bg-[#05070d]/75 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 grid place-items-center bg-dk-cafe/35 p-4 backdrop-blur-sm"
           role="presentation"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setIsModalOpen(false);
@@ -750,21 +771,21 @@ export default function AgendaClient({
             role="dialog"
             aria-modal="true"
             aria-labelledby={modalTitleId}
-            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#c7a45a]/40 bg-[#11182b] p-6 text-[#e9e2d2] shadow-2xl"
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-dk-oro/40 bg-white p-6 text-dk-cafe shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-[#c7a45a]/18 pb-4">
+            <div className="flex items-center justify-between border-b border-dk-oro/40 pb-4">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#d8bc7f]">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-dk-oro-tinta">
                   Dharma Kadabra
                 </p>
-                <h2 id={modalTitleId} className="font-display font-serif text-2xl text-[#f7f2e7]">
+                <h2 id={modalTitleId} className="font-display font-serif text-2xl text-dk-cafe">
                   Agendar Nueva Cita
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="rounded-lg p-2 text-[#e9e2d2]/55 transition hover:bg-white/[0.06] hover:text-[#e9e2d2]"
+                className="rounded-lg p-2 text-dk-humo transition hover:bg-dk-arena/60 hover:text-dk-cafe"
                 aria-label="Cerrar modal"
               >
                 <X size={18} />
@@ -773,7 +794,7 @@ export default function AgendaClient({
 
             <form onSubmit={handleSaveAppointment} className="mt-5 space-y-4">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#e9e2d2]/80 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-dk-humo mb-1.5">
                   Nombre del Cliente
                 </label>
                 <input
@@ -782,12 +803,12 @@ export default function AgendaClient({
                   placeholder="Ej. Mariana Silva"
                   value={modalClientName}
                   onChange={(e) => setModalClientName(e.target.value)}
-                  className="w-full rounded-xl border border-[#c7a45a]/20 bg-white/[0.05] px-4 py-2.5 text-sm text-[#e9e2d2] outline-none focus:border-[#c7a45a] focus:ring-2 focus:ring-[#c7a45a]/30"
+                  className="w-full rounded-xl border border-dk-oro/40 bg-white px-4 py-2.5 text-sm text-dk-cafe outline-none focus:border-dk-oro focus:ring-2 focus:ring-dk-oro/30"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#e9e2d2]/80 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-dk-humo mb-1.5">
                   Teléfono / WhatsApp (para recordatorios)
                 </label>
                 <input
@@ -797,19 +818,19 @@ export default function AgendaClient({
                   placeholder="+52 55 1234 5678"
                   value={modalClientPhone}
                   onChange={(e) => setModalClientPhone(e.target.value)}
-                  className="w-full rounded-xl border border-[#c7a45a]/20 bg-white/[0.05] px-4 py-2.5 text-sm text-[#e9e2d2] outline-none focus:border-[#c7a45a] focus:ring-2 focus:ring-[#c7a45a]/30"
+                  className="w-full rounded-xl border border-dk-oro/40 bg-white px-4 py-2.5 text-sm text-dk-cafe outline-none focus:border-dk-oro focus:ring-2 focus:ring-dk-oro/30"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#e9e2d2]/80 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-dk-humo mb-1.5">
                     Servicio
                   </label>
                   <select
                     value={modalService}
                     onChange={(e) => setModalService(e.target.value)}
-                    className="w-full rounded-xl border border-[#c7a45a]/20 bg-white/[0.05] px-3.5 py-2.5 text-sm text-[#e9e2d2] outline-none focus:border-[#c7a45a]"
+                    className="w-full rounded-xl border border-dk-oro/40 bg-white px-3.5 py-2.5 text-sm text-dk-cafe outline-none focus:border-dk-oro"
                   >
                     {SERVICES_LIST.map((srv) => (
                       <option key={srv} value={srv}>
@@ -820,13 +841,13 @@ export default function AgendaClient({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#e9e2d2]/80 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-dk-humo mb-1.5">
                     Hora
                   </label>
                   <select
                     value={modalHour}
                     onChange={(e) => setModalHour(e.target.value)}
-                    className="w-full rounded-xl border border-[#c7a45a]/20 bg-white/[0.05] px-3.5 py-2.5 text-sm text-[#e9e2d2] outline-none focus:border-[#c7a45a]"
+                    className="w-full rounded-xl border border-dk-oro/40 bg-white px-3.5 py-2.5 text-sm text-dk-cafe outline-none focus:border-dk-oro"
                   >
                     {TIME_SLOTS.map((slot) => (
                       <option key={slot.hour} value={String(slot.hour)}>
@@ -838,31 +859,31 @@ export default function AgendaClient({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#e9e2d2]/80 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-dk-humo mb-1.5">
                   Modalidad
                 </label>
                 <div className="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="Modalidad de la cita">
-                  <label className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2.5 text-sm transition ${modalModality === "IN_PERSON" ? "border-[#c7a45a]/70 bg-[#c7a45a]/12 text-[#f7f2e7]" : "border-[#c7a45a]/20 bg-white/[0.04] text-[#e9e2d2]/65"}`}>
-                    <input type="radio" name="modality" value="IN_PERSON" checked={modalModality === "IN_PERSON"} onChange={() => setModalModality("IN_PERSON")} className="accent-[#c7a45a]" />
-                    <MapPin size={14} className="shrink-0 text-[#d8bc7f]" /> Presencial
+                  <label className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2.5 text-sm transition ${modalModality === "IN_PERSON" ? "border-dk-oro/70 bg-dk-oro/12 text-dk-cafe" : "border-dk-oro/40 bg-white text-dk-humo"}`}>
+                    <input type="radio" name="modality" value="IN_PERSON" checked={modalModality === "IN_PERSON"} onChange={() => setModalModality("IN_PERSON")} className="accent-dk-oro" />
+                    <MapPin size={14} className="shrink-0 text-dk-oro-tinta" /> Presencial
                   </label>
-                  <label className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2.5 text-sm transition ${modalModality === "VIDEO_CALL" ? "border-[#c7a45a]/70 bg-[#c7a45a]/12 text-[#f7f2e7]" : "border-[#c7a45a]/20 bg-white/[0.04] text-[#e9e2d2]/65"}`}>
-                    <input type="radio" name="modality" value="VIDEO_CALL" checked={modalModality === "VIDEO_CALL"} onChange={() => setModalModality("VIDEO_CALL")} className="accent-[#c7a45a]" />
-                    <Video size={14} className="shrink-0 text-[#d8bc7f]" /> Videollamada
+                  <label className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2.5 text-sm transition ${modalModality === "VIDEO_CALL" ? "border-dk-oro/70 bg-dk-oro/12 text-dk-cafe" : "border-dk-oro/40 bg-white text-dk-humo"}`}>
+                    <input type="radio" name="modality" value="VIDEO_CALL" checked={modalModality === "VIDEO_CALL"} onChange={() => setModalModality("VIDEO_CALL")} className="accent-dk-oro" />
+                    <Video size={14} className="shrink-0 text-dk-oro-tinta" /> Videollamada
                   </label>
                 </div>
               </div>
 
               {canAssign && (
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#e9e2d2]/80 mb-1.5" htmlFor="modal-assignee">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-dk-humo mb-1.5" htmlFor="modal-assignee">
                     Colaborador responsable
                   </label>
                   <select
                     id="modal-assignee"
                     value={modalAssignee}
                     onChange={(e) => setModalAssignee(e.target.value)}
-                    className="w-full rounded-xl border border-[#c7a45a]/20 bg-white/[0.05] px-3.5 py-2.5 text-sm text-[#e9e2d2] outline-none focus:border-[#c7a45a]"
+                    className="w-full rounded-xl border border-dk-oro/40 bg-white px-3.5 py-2.5 text-sm text-dk-cafe outline-none focus:border-dk-oro"
                   >
                     <option value="">Sin asignar</option>
                     {collaborators.map((collaborator) => (
@@ -873,7 +894,7 @@ export default function AgendaClient({
               )}
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#e9e2d2]/80 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-dk-humo mb-1.5">
                   Estado
                 </label>
                 <div className="flex gap-4">
@@ -884,7 +905,7 @@ export default function AgendaClient({
                       value="CONFIRMED"
                       checked={modalStatus === "CONFIRMED"}
                       onChange={() => setModalStatus("CONFIRMED")}
-                      className="accent-[#c7a45a]"
+                      className="accent-dk-oro"
                     />
                     Confirmada
                   </label>
@@ -895,7 +916,7 @@ export default function AgendaClient({
                       value="PENDING"
                       checked={modalStatus === "PENDING"}
                       onChange={() => setModalStatus("PENDING")}
-                      className="accent-[#c7a45a]"
+                      className="accent-dk-oro"
                     />
                     Pendiente
                   </label>
@@ -903,23 +924,23 @@ export default function AgendaClient({
               </div>
 
               {modalConflict && (
-                <div role="alert" className="rounded-xl border border-[#c7a45a]/45 bg-[#c7a45a]/10 p-4">
-                  <p className="flex items-start gap-2 text-sm font-semibold text-[#e8d19a]">
+                <div role="alert" className="rounded-xl border border-dk-oro/45 bg-dk-oro/10 p-4">
+                  <p className="flex items-start gap-2 text-sm font-semibold text-dk-oro-tinta">
                     <Clock size={16} className="mt-0.5 shrink-0" />
                     {modalConflict}
                   </p>
-                  <p className="mt-1.5 text-xs leading-5 text-[#e9e2d2]/70">
+                  <p className="mt-1.5 text-xs leading-5 text-dk-humo">
                     Elige otra hora entre los slots disponibles para guardar la cita.
                   </p>
                 </div>
               )}
               {modalError && (
-                <div role="alert" className="rounded-xl border border-red-500/35 bg-red-500/10 p-4">
-                  <p className="text-sm text-red-200">{modalError}</p>
+                <div role="alert" className="rounded-xl border border-[#c8694b]/50 bg-[#f9ece8] p-4">
+                  <p className="text-sm text-[#8a3522]">{modalError}</p>
                 </div>
               )}
 
-              <div className="pt-4 flex items-center justify-end gap-3 border-t border-[#c7a45a]/18">
+              <div className="pt-4 flex items-center justify-end gap-3 border-t border-dk-oro/40">
                 <Button
                   type="button"
                   variant="outline"

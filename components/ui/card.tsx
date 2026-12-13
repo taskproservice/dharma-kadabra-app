@@ -1,12 +1,13 @@
 import type { HTMLAttributes } from "react";
 
+/**
+ * Tarjeta del dashboard · superficie blanca de esquinas amplias y sombra
+ * cálida, como `.dk-caja` de `docs/fase-3`. La piel vive en
+ * `app/dashboard/dashboard.css` (`.dkd .glass-panel`); aquí solo se declara
+ * el contenedor y la jerarquía de texto.
+ */
 export function Card({ className = "", ...props }: HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      className={`glass-panel text-papyrus ${className}`}
-      {...props}
-    />
-  );
+  return <div className={`glass-panel text-dk-cafe ${className}`} {...props} />;
 }
 
 export function CardHeader({ className = "", ...props }: HTMLAttributes<HTMLDivElement>) {
@@ -14,11 +15,11 @@ export function CardHeader({ className = "", ...props }: HTMLAttributes<HTMLDivE
 }
 
 export function CardTitle({ className = "", ...props }: HTMLAttributes<HTMLHeadingElement>) {
-  return <h2 className={`text-lg font-semibold tracking-tight text-papyrus ${className}`} {...props} />;
+  return <h2 className={`font-display text-lg font-normal tracking-tight text-dk-cafe ${className}`} {...props} />;
 }
 
 export function CardDescription({ className = "", ...props }: HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={`text-sm text-papyrus/55 ${className}`} {...props} />;
+  return <p className={`text-sm text-dk-humo ${className}`} {...props} />;
 }
 
 export function CardContent({ className = "", ...props }: HTMLAttributes<HTMLDivElement>) {

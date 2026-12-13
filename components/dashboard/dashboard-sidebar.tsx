@@ -8,8 +8,10 @@ import { ROLE_PERMISSIONS, type Role } from "../../lib/rbac-config";
 import { BrandLockup } from "./brand-lockup";
 
 /**
- * Barra lateral del dashboard: fija en escritorio, cajón (drawer) en móvil.
- * El menú proviene de `lib/navigation.ts` y ya llega filtrado por rol.
+ * Barra lateral del dashboard: tarjeta blanca flotante en escritorio, cajón en
+ * móvil. Sigue el diseño de `docs/fase-3` (`.dk-panel aside`): superficie
+ * blanca de esquinas amplias, el módulo activo en la pastilla de oro y el resto
+ * en humo. El menú proviene de `lib/navigation.ts`, ya filtrado por rol.
  */
 export function DashboardSidebar({
   currentRole,
@@ -28,15 +30,15 @@ export function DashboardSidebar({
 
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-40 flex w-[272px] max-w-[86vw] flex-col border-r border-gold/15 bg-obsidian/95 backdrop-blur-2xl transition-transform duration-300 ease-[cubic-bezier(.22,.61,.36,1)] lg:translate-x-0 ${
+      className={`fixed inset-y-0 left-0 z-40 flex w-[272px] max-w-[86vw] flex-col border-r border-dk-linea bg-white shadow-[0_30px_60px_-40px_rgba(70,48,24,.55)] transition-transform duration-300 ease-[cubic-bezier(.22,.61,.36,1)] lg:inset-y-4 lg:left-4 lg:rounded-[28px] lg:border lg:shadow-[0_26px_50px_-40px_rgba(70,48,24,.7)] lg:translate-x-0 ${
         open ? "translate-x-0" : "-translate-x-full"
       }`}
       aria-label="Navegación del dashboard"
     >
-      {/* Resplandor superior */}
+      {/* Resplandor superior: el mismo velo de oro del prototipo. */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -left-24 top-0 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(197,160,89,.16),transparent_70%)] blur-2xl"
+        className="pointer-events-none absolute -left-24 top-0 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(197,155,95,.18),transparent_70%)] blur-2xl"
       />
 
       <div className="flex items-center justify-between gap-3 px-6 pb-5 pt-6">
@@ -47,30 +49,28 @@ export function DashboardSidebar({
           type="button"
           aria-label="Cerrar menú"
           onClick={onClose}
-          className="grid size-8 place-items-center rounded-lg border border-gold/20 text-papyrus/60 transition hover:border-gold/50 hover:text-gold lg:hidden"
+          className="grid size-8 place-items-center rounded-lg border border-dk-linea text-dk-humo transition hover:border-dk-oro hover:text-dk-cafe lg:hidden"
         >
           <X size={15} />
         </button>
       </div>
 
       {/* Rol activo */}
-      <div className="mx-4 mb-4 rounded-xl border border-gold/20 bg-papyrus/[0.03] px-3.5 py-3">
+      <div className="mx-4 mb-4 rounded-2xl border border-dk-oro/35 bg-dk-crema/70 px-3.5 py-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[9px] font-semibold uppercase tracking-[.22em] text-papyrus/45">
-            Rol activo
-          </span>
-          <span className="rounded-full border border-gold/35 bg-gold/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[.12em] text-gold-light">
+          <span className="text-[9px] font-semibold uppercase tracking-[.22em] text-dk-humo">Rol activo</span>
+          <span className="rounded-full border border-dk-oro/50 bg-dk-arena px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[.12em] text-dk-oro-tinta">
             {roleConfig.badge}
           </span>
         </div>
-        <p className="mt-1.5 font-display text-[15px] leading-tight text-papyrus">{roleConfig.label}</p>
+        <p className="mt-1.5 font-display text-[15px] leading-tight text-dk-cafe">{roleConfig.label}</p>
       </div>
 
       <nav className="flex-1 overflow-y-auto overscroll-contain px-3 pb-6" aria-label="Navegación principal">
         {sections.map((section) => (
           <div key={section.title} className="mb-5">
-            <h2 className="mb-2 flex items-center gap-2.5 px-3 text-[9px] font-semibold uppercase tracking-[.26em] text-gold/55">
-              <span className="h-px w-3 bg-gold/35" aria-hidden="true" />
+            <h2 className="mb-2 flex items-center gap-2.5 px-3 text-[9px] font-semibold uppercase tracking-[.26em] text-dk-oro-tinta">
+              <span className="h-px w-3 bg-dk-oro/60" aria-hidden="true" />
               {section.title}
             </h2>
             <ul className="space-y-0.5">
@@ -82,22 +82,17 @@ export function DashboardSidebar({
                       href={href}
                       onClick={onClose}
                       aria-current={active ? "page" : undefined}
-                      className={`group relative flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] transition-colors ${
+                      className={`group relative flex items-center gap-3 rounded-2xl px-3 py-2 text-[13px] transition-colors ${
                         active
-                          ? "bg-gradient-to-r from-gold/18 to-transparent text-papyrus"
-                          : "text-papyrus/65 hover:bg-papyrus/[0.045] hover:text-papyrus"
+                          ? "bg-gradient-to-r from-[#d6b377] to-dk-oro font-semibold text-dk-cafe shadow-[0_12px_24px_-18px_rgba(150,105,40,.9)]"
+                          : "text-dk-humo hover:bg-dk-arena/70 hover:text-dk-cafe"
                       }`}
                     >
-                      {active && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-y-1.5 left-0 w-[2px] rounded-full bg-gradient-to-b from-gold-bright to-gold shadow-[0_0_10px_rgba(197,160,89,.8)]"
-                        />
-                      )}
                       <Icon
                         size={17}
                         strokeWidth={1.6}
-                        className={active ? "text-gold-light" : "text-papyrus/45 transition-colors group-hover:text-gold-light"}
+                        className={active ? "text-dk-cafe" : "text-dk-oro-tinta/70 transition-colors group-hover:text-dk-oro-tinta"}
+                        aria-hidden="true"
                       />
                       <span className="truncate">{label}</span>
                     </Link>
@@ -109,10 +104,8 @@ export function DashboardSidebar({
         ))}
       </nav>
 
-      <div className="border-t border-gold/12 px-6 py-4">
-        <p className="font-display text-[13px] italic text-papyrus/45">
-          Conecta · Transforma · Armoniza
-        </p>
+      <div className="border-t border-dk-linea px-6 py-4">
+        <p className="font-display text-[13px] italic text-dk-humo">Conecta · Transforma · Armoniza</p>
       </div>
     </aside>
   );
