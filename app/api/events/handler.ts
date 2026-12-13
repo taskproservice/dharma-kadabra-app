@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { products as catalog } from "../../../lib/data/products";
 import { prisma } from "../../../lib/prisma";
 import { authorize } from "../../../lib/rbac";
 
@@ -64,15 +63,14 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Completa el título, la descripción y la fecha del evento." }, { status: 400 });
   const date = new Date(parsed.data.date);
   if (Number.isNaN(date.getTime())) return NextResponse.json({ error: "La fecha del evento no es válida." }, { status: 400 });
-  const selected = catalog.filter((product) => parsed.data.productIds.includes(product.id));
-
-  for (const product of selected) {
-    await prisma.product.upsert({
-      where: { id: product.id },
-      update: { name: product.name, description: product.description, price: product.price, imageUrl: product.imageUrl, category: product.category },
-      create: { ...product },
-    });
-  }
+  // Las piezas viven en la base (no en un catálogo estático): se vinculan las
+  // que existen de verdad y se ignoran los ids que ya no están.
+  const selected = parsed.data.productIds.length
+    ? await prisma.product.findMany({
+        where: { id: { in: parsed.data.productIds } },
+        select: { id: true },
+      })
+    : [];
 
   const event = await prisma.specialEvent.create({
     data: {

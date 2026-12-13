@@ -1,5 +1,4 @@
 import { PrismaClient } from '../src/generated/prisma';
-import { products as catalogProducts } from "./data/products";
 import { hashPassword } from "./password";
 import type { Role } from "./rbac-config";
 

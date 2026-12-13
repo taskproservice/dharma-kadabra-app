@@ -1,11 +1,15 @@
 import { prisma } from "../../../lib/prisma";
-import { products } from "../../../lib/data/products";
 import { EventsCalendar, type CalendarEvent } from "../../../components/events-calendar";
 
 export const dynamic = "force-dynamic";
 
 export default async function EventsPage() {
   const events = await prisma.specialEvent.findMany({ include: { products: true }, orderBy: { date: "asc" } });
+  // Piezas reales del catálogo para vincularlas al evento.
+  const productOptions = await prisma.product
+    .findMany({ select: { id: true, name: true }, orderBy: { name: "asc" }, take: 300 })
+    .catch(() => []);
+
   const initialEvents: CalendarEvent[] = events.map((event: { id: string; title: string; description: string; date: Date; products: { id: string; name: string }[] }) => ({
     id: event.id,
     title: event.title,
@@ -23,6 +27,6 @@ export default async function EventsPage() {
       </div>
       <span className="rounded-full border border-dk-oro/40 bg-white px-4 py-2 text-xs text-dk-humo">{initialEvents.length} eventos en calendario</span>
     </header>
-    <EventsCalendar initialEvents={initialEvents} products={products.map(({ id, name }) => ({ id, name }))} />
+    <EventsCalendar initialEvents={initialEvents} products={productOptions} />
   </div>;
 }

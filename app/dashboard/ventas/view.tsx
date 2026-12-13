@@ -1,36 +1,100 @@
-"use client";
-import { useMemo, useState } from "react";
-import { Download, Search } from "lucide-react";
-import { Button } from "../../../components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "../../../components/ui/card";
-import { Input } from "../../../components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../../components/ui/table";
+import { redirect } from "next/navigation";
+import { VentasClient, type VentaRow } from "../../../components/dashboard/ventas-client";
+import { prisma } from "../../../lib/prisma";
+import { DASHBOARD_HOME_BY_ROLE, getStaffPrincipal } from "../../../lib/rbac";
+import { isRouteAllowedForRole } from "../../../lib/rbac-config";
 
-const transactions = [
-  { id: "DK-1048", date: "2026-11-18", client: "Mariana López", product: "Lectura de runas", method: "Tarjeta", amount: 1200, status: "Completado" },
-  { id: "DK-1047", date: "2026-11-18", client: "Andrés Ruiz", product: "Sesión de bienestar", method: "Zelle", amount: 850, status: "Completado" },
-  { id: "DK-1046", date: "2026-11-17", client: "Sofía Martínez", product: "Kit de intención", method: "BBVA", amount: 640, status: "Pendiente" },
-  { id: "DK-1045", date: "2026-11-17", client: "Diego Torres", product: "Consulta personalizada", method: "Tarjeta", amount: 1500, status: "Completado" },
-  { id: "DK-1044", date: "2026-11-16", client: "Valeria Cruz", product: "Audio de meditación", method: "Zelle", amount: 320, status: "Completado" },
-];
-export default function VentasPage() {
-  const [query, setQuery] = useState(""); const [date, setDate] = useState(""); const [method, setMethod] = useState("Todos"); const [exportNotice, setExportNotice] = useState(false);
-  const filtered = useMemo(() => transactions.filter((t) => t.client.toLowerCase().includes(query.toLowerCase()) && (!date || t.date === date) && (method === "Todos" || t.method === method)), [query, date, method]);
-  const exportCsv = () => {
-    const csv = ["Referencia,Fecha,Cliente,Producto,Metodo,Estado,Importe", ...filtered.map((t) => `${t.id},${t.date},"${t.client}","${t.product}",${t.method},${t.status},${t.amount}`)].join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `transacciones-dharma-kadabra.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
-    setExportNotice(true);
-    setTimeout(() => setExportNotice(false), 3000);
-  };
-  return <div className="mx-auto max-w-7xl space-y-7"><div><h1 className="font-display text-3xl font-normal text-dk-cafe">Módulo de ventas</h1><p className="mt-2 text-dk-humo">Consulta y filtra las transacciones recientes.</p></div>
-    <Card><CardHeader className="flex-row flex-wrap items-center justify-between gap-4"><CardTitle>Transacciones</CardTitle><div className="flex items-center gap-3">{exportNotice && <span role="status" className="text-xs text-[#22603a]">CSV descargado</span>}<Button variant="outline" onClick={exportCsv}><Download size={16}/>Exportar CSV</Button></div></CardHeader><CardContent><div className="mb-5 grid gap-3 md:grid-cols-[1fr_190px_190px]"><div className="relative"><Search size={16} className="absolute left-3 top-3 text-dk-cafe"/><Input className="pl-9" placeholder="Buscar cliente..." value={query} onChange={(e) => setQuery(e.target.value)}/></div><Input aria-label="Filtrar por fecha" type="date" value={date} onChange={(e) => setDate(e.target.value)}/><select className="field-light h-10 px-3" value={method} onChange={(e) => setMethod(e.target.value)}><option>Todos</option><option>Tarjeta</option><option>Zelle</option><option>BBVA</option></select></div>
-      <Table><TableHeader><TableRow><TableHead>Referencia</TableHead><TableHead>Fecha</TableHead><TableHead>Cliente / producto</TableHead><TableHead>Método</TableHead><TableHead>Estado</TableHead><TableHead className="text-right">Importe</TableHead></TableRow></TableHeader><TableBody>{filtered.map((t) => <TableRow key={t.id}><TableCell className="font-medium">{t.id}</TableCell><TableCell>{t.date}</TableCell><TableCell><div className="font-medium">{t.client}</div><div className="text-xs text-dk-humo">{t.product}</div></TableCell><TableCell>{t.method}</TableCell><TableCell><span className={`rounded-full px-2.5 py-1 text-xs ${t.status === "Completado" ? "bg-[#e2f0e4] text-[#22603a]" : "bg-[#f7ecd3] text-[#72520f]"}`}>{t.status}</span></TableCell><TableCell className="text-right font-semibold">${t.amount.toLocaleString("es-MX")}</TableCell></TableRow>)}</TableBody></Table>
-      {filtered.length === 0 && <p className="py-8 text-center text-sm text-dk-humo">No hay transacciones que coincidan con los filtros.</p>}
-    </CardContent></Card></div>;
+export const dynamic = "force-dynamic";
+
+/**
+ * Módulo de ventas · datos reales.
+ *
+ * Fuente: `prisma.purchase` (cada unidad cobrada en el POS crea una fila) y
+ * `prisma.audioPurchase` (audios vendidos desde Mi Cuenta). Antes esta vista
+ * mostraba cinco transacciones inventadas; ahora, si no hay ventas, se dice.
+ *
+ * `Purchase` no guarda importe ni método de cobro: el importe se toma del
+ * precio actual de la pieza y, si la pieza ya no existe, se muestra «Sin
+ * precio» en lugar de inventar una cifra.
+ */
+async function loadVentas(): Promise<VentaRow[]> {
+  const [purchases, audioPurchases] = await Promise.all([
+    prisma.purchase.findMany({
+      orderBy: { purchasedAt: "desc" },
+      take: 200,
+      include: {
+        customer: { select: { name: true, email: true } },
+        product: { select: { name: true, price: true } },
+      },
+    }),
+    prisma.audioPurchase.findMany({
+      orderBy: { purchasedAt: "desc" },
+      take: 100,
+      include: { customer: { select: { name: true, email: true } } },
+    }),
+  ]);
+
+  const toDay = (date: Date) =>
+    new Intl.DateTimeFormat("en-CA", { timeZone: "America/Tijuana", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+
+  const rows: VentaRow[] = [
+    ...purchases.map((purchase) => ({
+      id: `pos-${purchase.id}`,
+      ref: `POS-${purchase.id.slice(-6).toUpperCase()}`,
+      date: toDay(purchase.purchasedAt),
+      customer: purchase.customer.name,
+      email: purchase.customer.email,
+      title: purchase.product?.name ?? purchase.title,
+      amount: purchase.product ? Math.round(purchase.product.price) : null,
+      channel: "POS" as const,
+    })),
+    ...audioPurchases.map((purchase) => ({
+      id: `audio-${purchase.id}`,
+      ref: `AUD-${purchase.id.slice(-6).toUpperCase()}`,
+      date: toDay(purchase.purchasedAt),
+      customer: purchase.customer.name,
+      email: purchase.customer.email,
+      title: purchase.title,
+      amount: null,
+      channel: "Audio" as const,
+    })),
+  ];
+
+  return rows.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+}
+
+export default async function VentasPage() {
+  const staff = await getStaffPrincipal();
+  if (!staff) redirect("/login?callbackUrl=/dashboard/ventas");
+  // Mismo criterio que el menú y el middleware: `lib/rbac-config.ts` manda.
+  if (!isRouteAllowedForRole(staff.role, "/dashboard/ventas")) redirect(DASHBOARD_HOME_BY_ROLE[staff.role]);
+
+  let rows: VentaRow[] = [];
+  let fallo = false;
+  try {
+    rows = await loadVentas();
+  } catch (error) {
+    console.error("No se pudieron leer las ventas:", error);
+    fallo = true;
+  }
+
+  return (
+    <div className="mx-auto max-w-7xl space-y-7">
+      <header>
+        <p className="text-[11px] font-semibold uppercase tracking-[.22em] text-dk-oro-tinta">Caja · Base de datos</p>
+        <h1 className="mt-1 font-display text-3xl font-normal text-dk-cafe">Módulo de ventas</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-dk-humo">
+          Todo lo cobrado desde Venta rápida y los audios comprados en Mi Cuenta. Se lee en vivo de la base de datos.
+        </p>
+      </header>
+
+      {fallo ? (
+        <div className="rounded-[26px] border border-[#c8694b]/40 bg-[#f9ece8] px-5 py-4 text-sm text-[#8a3522]">
+          No se pudo consultar la base de datos. Revisa <code>DATABASE_URL</code> en Vercel y vuelve a cargar la página.
+        </div>
+      ) : (
+        <VentasClient rows={rows} />
+      )}
+    </div>
+  );
 }

@@ -1,16 +1,83 @@
-"use client";
-import { useState } from "react";
-import { Check, Mail, MapPin, Phone, Sparkles } from "lucide-react";
-import { Button } from "../../../components/ui/button";
+import { redirect } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../../components/ui/card";
-import { Input } from "../../../components/ui/input";
+import { InfoForm } from "../../../components/dashboard/info-form";
+import { prisma } from "../../../lib/prisma";
+import { getStaffPrincipal } from "../../../lib/rbac";
+import { isRouteAllowedForRole } from "../../../lib/rbac-config";
+import type { InfoGeneral } from "./actions";
 
-export default function InfoPage() {
-  const [saved, setSaved] = useState(false);
-  return <div className="mx-auto max-w-4xl space-y-7"><div><h1 className="font-display text-3xl font-normal text-dk-cafe">Información general</h1><p className="mt-2 text-dk-humo">Los datos que representan a Dharma Kadabra.</p></div>
-    <Card><CardHeader><CardTitle className="flex items-center gap-2"><Sparkles size={19} className="text-dk-oro-tinta"/>Datos del negocio</CardTitle><CardDescription>Esta información puede mostrarse a tus clientes.</CardDescription></CardHeader><CardContent><form className="space-y-5" onChange={() => setSaved(false)} onSubmit={(e) => { e.preventDefault(); setSaved(true); }}>
-      <label className="block space-y-2 text-sm font-medium">Nombre comercial<Input defaultValue="Dharma Kadabra"/></label><label className="block space-y-2 text-sm font-medium">Descripción<textarea className="field-light min-h-24 p-3" defaultValue="Un espacio de bienestar, sabiduría ancestral y crecimiento consciente."/></label>
-      <div className="grid gap-5 sm:grid-cols-2"><label className="space-y-2 text-sm font-medium"><span className="flex items-center gap-2"><Mail size={15}/>Correo de contacto</span><Input type="email" defaultValue="hola@dharmakadabra.mx"/></label><label className="space-y-2 text-sm font-medium"><span className="flex items-center gap-2"><Phone size={15}/>Teléfono</span><Input defaultValue="+52 664 123 4567"/></label></div>
-      <label className="block space-y-2 text-sm font-medium"><span className="flex items-center gap-2"><MapPin size={15}/>Ubicación</span><Input defaultValue="Tijuana, Baja California, México"/></label><div className="flex items-center justify-end gap-3">{saved && <span role="status" className="inline-flex items-center gap-1.5 text-sm text-[#22603a]"><Check size={15}/>Información guardada en esta sesión</span>}<Button type="submit">Guardar información</Button></div>
-    </form></CardContent></Card></div>;
+export const dynamic = "force-dynamic";
+
+const KEYS: Record<keyof InfoGeneral, string> = {
+  name: "business.name",
+  description: "business.description",
+  email: "business.email",
+  phone: "business.phone",
+  location: "business.location",
+};
+
+const FALLBACK: InfoGeneral = {
+  name: "Dharma Kadabra",
+  description: "Un espacio de bienestar, sabiduría ancestral y crecimiento consciente.",
+  email: "hola@dharmakadabra.mx",
+  phone: "",
+  location: "Tijuana, Baja California, México",
+};
+
+/** Lee los valores guardados en `SystemSetting` (sin inventar los que falten). */
+async function loadInfo(): Promise<{ info: InfoGeneral; fallo: boolean }> {
+  try {
+    const rows = await prisma.systemSetting.findMany({
+      where: { key: { in: Object.values(KEYS) } },
+      select: { key: true, value: true },
+    });
+    const stored = new Map(rows.map((row) => [row.key, row.value]));
+    return {
+      info: {
+        name: stored.get(KEYS.name) ?? FALLBACK.name,
+        description: stored.get(KEYS.description) ?? FALLBACK.description,
+        email: stored.get(KEYS.email) ?? FALLBACK.email,
+        phone: stored.get(KEYS.phone) ?? FALLBACK.phone,
+        location: stored.get(KEYS.location) ?? FALLBACK.location,
+      },
+      fallo: false,
+    };
+  } catch (error) {
+    console.error("No se pudo leer la información general:", error);
+    return { info: FALLBACK, fallo: true };
+  }
+}
+
+export default async function InfoPage() {
+  const staff = await getStaffPrincipal();
+  if (!staff) redirect("/login?callbackUrl=/dashboard/info");
+  if (!isRouteAllowedForRole(staff.role, "/dashboard/info")) redirect("/dashboard/perfil");
+
+  const { info, fallo } = await loadInfo();
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-7">
+      <header>
+        <p className="text-[11px] font-semibold uppercase tracking-[.22em] text-dk-oro-tinta">Marca · Contacto</p>
+        <h1 className="mt-1 font-display text-3xl font-normal text-dk-cafe">Información general</h1>
+        <p className="mt-2 text-dk-humo">Los datos que representan a Dharma Kadabra.</p>
+      </header>
+
+      {fallo && (
+        <div className="rounded-[26px] border border-[#c8694b]/40 bg-[#f9ece8] px-5 py-4 text-sm text-[#8a3522]">
+          No se pudo leer la base de datos; se muestran los valores por defecto y no se guardará nada hasta que vuelva.
+        </div>
+      )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Datos del negocio</CardTitle>
+          <CardDescription>Se guardan en la base de datos y se reutilizan en el sitio.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <InfoForm initial={info} />
+        </CardContent>
+      </Card>
+    </div>
+  );
 }
