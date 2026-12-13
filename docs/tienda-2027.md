@@ -37,17 +37,50 @@ Lo que **no** se movió ni se reescribió: `getStorefrontCatalog()`, `stores/car
 
 El video se reproduce silencioso, en loop, `playsinline`, con `preload="metadata"` y se pausa cuando sale del viewport. Con `prefers-reduced-motion` no se descarga ni se reproduce.
 
-## Pendiente (fases siguientes del documento)
+## Fases 2 y 3 · ficha `/tienda/[sku]` y pedestal
 
-- **Ficha de producto** (`/tienda/[slug]`): galería 55–60 % / panel 40–45 %, módulos de historia, cuidado y envío, relacionados. Hoy la tarjeta no enlaza a ninguna ficha porque esa ruta no existe; no se dejaron enlaces muertos.
-- **Pedestal 3D** de una sola pieza destacada (fase 3): requiere fotografía/medios reales y medición de LCP/INP antes de habilitarse.
-- **Pieza destacada** con video de giro: depende del material del taller.
-- **Core Web Vitals en producción**: no se pudieron medir desde este entorno (sin navegador ni acceso a Vercel); se validó `tsc`, `next build` y HTTP local.
+### Cómo se construye la URL
+
+El esquema de Prisma **no tiene columna `slug`** y no se toca: la URL de la ficha usa el **SKU**, que ya es único y estable (`/tienda/pul-001`). La comparación es insensible a mayúsculas y solo resuelve piezas publicadas y visibles.
+
+### Estructura de la ficha
+
+| Bloque | Contenido |
+| --- | --- |
+| Migas | Tienda / Categoría / Nombre (con `aria-current`) |
+| Vitrina + compra | Galería 55–60 % / panel 40–45 % en desktop; apilado en móvil. La pieza destacada usa el **pedestal**; el resto, vitrina sobria |
+| Panel | Categoría, `h1`, precio real, Disponible/Agotada, SKU, descripción, cantidad (1–9), «Agregar a la bolsa · total», «Ver la bolsa (n)», nota de cierre por WhatsApp y tres sellos de la casa |
+| Scroll-telling | Índice fijo en desktop + módulos 01 La intención (descripción real) · 02 Materiales y taller (copy por categoría) · 03 Cuidado · 04 Envío y empaque con enlaces a políticas |
+| Relacionadas | Mismas tarjetas y mismo carrito que la tienda, mismas categorías primero |
+| SEO | `generateMetadata` con título/descripción/imagen + JSON-LD `Product` con precio y disponibilidad reales (sin reseñas inventadas) |
+
+No se prometen propiedades médicas ni energéticas: el copy editorial habla de material, taller, cuidado y envío. **La descripción de cada pieza es la que está cargada en el panel**, así que si alguna frase promete algo que la casa no quiere afirmar, se corrige desde ahí.
+
+### Pedestal 3D (fase 3)
+
+`components/store/pedestal-pieza.tsx` — **sin WebGL y sin librerías**: 3D en CSS (`perspective` + `rotateY`), deliberadamente, porque el documento pide evitar librerías 3D si el efecto se resuelve sin ellas y medir antes de expandir.
+
+- Oscilación automática de **±9°** (el documento pide 8–15°), nunca vueltas completas.
+- **Drag** con puntero limitado a ±16° y **flechas ← →** con el foco en el pedestal (`role="slider"`, `aria-valuenow`).
+- Controles «Girar pieza» / «Detener giro» (`aria-pressed`) y «Ver de frente».
+- Se detiene al salir del viewport y con `prefers-reduced-motion` (queda estática, el drag sigue disponible).
+
+**Qué pieza lo usa:** la que indique `NEXT_PUBLIC_STORE_FEATURED_SKU`; si está vacía, la más reciente del catálogo. Es **una sola** pieza, como pide el documento; el resto de fichas usan la vitrina fotográfica. Cuando haya foto de giro o video 360°, el componente se sustituye sin tocar el resto de la ficha.
+
+### Detalle honesto sobre la URL inexistente
+
+Una URL con un SKU que no existe muestra la pantalla de «Pieza no encontrada» con `robots: noindex`, pero Next devuelve **HTTP 200** en rutas dinámicas con streaming (el estado ya se envió). El contenido y el `noindex` son correctos para buscadores; si se quiere un 404 duro haría falta una comprobación previa en middleware con acceso a base de datos.
+
+## Pendiente
+
+- **Foto de giro / video 360°** de la pieza destacada (hoy el pedestal gira la foto real).
+- **Medición de Core Web Vitals** en producción: no se puede medir desde este entorno (sin navegador ni acceso a Vercel).
+- **Sitemap de fichas**: no existe `sitemap.ts`; sería el siguiente paso para que Google descubra las URLs por SKU.
 
 ## Verificación hecha
 
 - `npx tsc --noEmit` → 0 errores.
 - `next build` → compila (ver PR).
-- HTTP local: `/` `/tienda` `/agenda` `/login` responden 200; `/panel` sigue en 404.
+- HTTP local: `/` `/tienda` `/agenda` `/login` responden 200; `/panel` sigue en 404; `/tienda/pul-001` (destacada, con pedestal) y `/tienda/pul-003` (vitrina) responden 200; un SKU inexistente muestra la pantalla de no encontrada con `noindex`.
 - Accesibilidad revisada en código: foco visible, contraste AA con los tokens existentes (oro puro solo como filete, texto en `#765421`), `aria-live` en el aviso del carrito, foco atrapado por el `Drawer` (Vaul) y devuelto al cerrar, objetivos táctiles ≥ 44 px, `prefers-reduced-motion` global.
 - **No** se pudo validar visualmente (sin navegador/GPU en este entorno): el veredicto estético queda al dueño.

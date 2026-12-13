@@ -438,6 +438,42 @@ export async function getPublishedProducts(category: StoreCategory, limit = MAX_
   return { products: rows.map(toStoreProduct), total };
 }
 
+/**
+ * Ficha pública de UNA pieza, por su «handle» de URL.
+ *
+ * El catálogo no tiene columna `slug` (no se toca el esquema), así que la URL
+ * usa el **SKU**, que ya es único y estable: `/tienda/pul-001`. La comparación
+ * es sin distinguir mayúsculas para que el enlace se pueda escribir a mano.
+ *
+ * Mismas reglas que el catálogo: solo piezas publicadas y visibles. Si la base
+ * falla se busca en el respaldo para que la ficha no desaparezca.
+ */
+export async function getStorefrontProduct(handle: string): Promise<{
+  product: StoreProduct | null;
+  error: StoreDataError | null;
+  isFallback: boolean;
+}> {
+  const limpio = (handle ?? "").trim();
+  if (!limpio) return { product: null, error: null, isFallback: false };
+
+  try {
+    const row = await prisma.product.findFirst({
+      where: {
+        published: true,
+        isVisible: true,
+        sku: { equals: limpio, mode: "insensitive" },
+      },
+      select: PUBLIC_SELECT,
+    });
+    return { product: row ? toStoreProduct(row) : null, error: null, isFallback: false };
+  } catch (error) {
+    const normalized = normalizeStoreError(error, "no se pudo leer la ficha de la pieza");
+    const respaldo =
+      FALLBACK_STORE_PRODUCTS.find((p) => p.sku.toLowerCase() === limpio.toLowerCase()) ?? null;
+    return { product: respaldo, error: normalized, isFallback: Boolean(respaldo) };
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /*  Analítica de Marketing · visitas y productos más vistos                    */
 /* -------------------------------------------------------------------------- */
