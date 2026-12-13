@@ -10,7 +10,11 @@ import { usePathname } from "next/navigation";
 
 /**
  * Shell del dashboard: orquesta la barra lateral, el topbar y el contenido.
- * Tema nocturno con superficies de cristal y acentos dorados.
+ *
+ * Tema claro (crema y oro), el mismo del sitio y de `docs/fase-3`: el panel se
+ * siente como una habitación más de la casa, no como un cuarto oscuro pegado
+ * detrás. Todo cuelga de `.dkd`, que define la paleta en
+ * `app/dashboard/dashboard.css`; fuera de ese contenedor el sitio no cambia.
  */
 export function DashboardShell({
   staffName,
@@ -44,11 +48,11 @@ export function DashboardShell({
   }, [sidebarOpen]);
 
   return (
-    <div className="relative min-h-screen bg-obsidian text-papyrus">
-      {/* Atmósfera: halos dorados muy tenues */}
+    <div className="dkd relative min-h-screen bg-dk-crema text-dk-cafe">
+      {/* Atmósfera: dos halos de oro muy tenues sobre el crema. */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <span className="absolute -left-40 top-[-10rem] h-[32rem] w-[32rem] rounded-full bg-[radial-gradient(circle,rgba(197,160,89,.10),transparent_70%)] blur-3xl" />
-        <span className="absolute bottom-[-14rem] right-[-10rem] h-[36rem] w-[36rem] rounded-full bg-[radial-gradient(circle,rgba(22,25,32,.9),transparent_70%)] blur-3xl" />
+        <span className="absolute -left-40 top-[-10rem] h-[32rem] w-[32rem] rounded-full bg-[radial-gradient(circle,rgba(197,155,95,.16),transparent_70%)] blur-3xl" />
+        <span className="absolute bottom-[-14rem] right-[-10rem] h-[36rem] w-[36rem] rounded-full bg-[radial-gradient(circle,rgba(239,230,216,.9),transparent_70%)] blur-3xl" />
       </div>
 
       {sidebarOpen && (
@@ -56,20 +60,20 @@ export function DashboardShell({
           type="button"
           aria-label="Cerrar menú"
           onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 z-30 bg-obsidian-deep/75 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-30 bg-dk-cafe/25 backdrop-blur-sm lg:hidden"
         />
       )}
 
       <DashboardSidebar currentRole={currentRole} homeHref={homeHref} open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      <div className="relative min-h-screen lg:pl-[272px]">
+      <div className="relative min-h-screen lg:pl-[296px]">
         <DashboardTopbar
           name={staffName}
           currentRole={currentRole}
           isRealAdmin={isRealAdmin}
           onMenuClick={() => setSidebarOpen(true)}
         />
-        <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
+        <main className="px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:py-8 lg:pb-10">{children}</main>
       </div>
 
       {/* Acceso flotante al asistente Cozy del Dashboard (oculto si ya estamos en /dashboard/cozy) */}
@@ -78,9 +82,9 @@ export function DashboardShell({
           href="/dashboard/cozy"
           aria-label="Abrir asistente Cozy"
           title="Abrir asistente Cozy"
-          className="fixed bottom-6 right-6 z-40 flex items-center justify-center border-0 bg-transparent p-0 text-[#ff7a1a] shadow-none transition-transform duration-300 hover:scale-110 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
+          className="fixed bottom-6 right-6 z-40 flex items-center justify-center rounded-full border border-dk-oro/40 bg-white/90 p-2 shadow-[0_18px_40px_-22px_rgba(70,48,24,.6)] transition-transform duration-300 hover:scale-110 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-dk-oro"
         >
-          <Flame className="h-11 w-11 text-[#ff7a1a] cozy-flame-live" aria-hidden="true" />
+          <Flame className="h-9 w-9 text-[#ff7a1a] cozy-flame-live" aria-hidden="true" />
         </Link>
       )}
     </div>

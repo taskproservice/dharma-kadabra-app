@@ -56,8 +56,8 @@ function ProductCard({
   const showImage = Boolean(product.imageUrl) && !imgError;
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#c7a45a]/20 bg-[#11182b]/80  backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-[#c7a45a]/60 hover:shadow-[0_20px_44px_-20px_rgba(0,0,0,0.55)]">
-      <div className="relative aspect-square w-full overflow-hidden bg-gradient-to-br from-[#1c2438] to-[#c7a45a]/10">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-dk-oro/40 bg-white/80  backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-dk-oro/60 hover:shadow-[0_20px_44px_-20px_rgba(70,48,24,0.55)]">
+      <div className="relative aspect-square w-full overflow-hidden bg-gradient-to-br from-[#EFE6D8] to-dk-oro/10">
         {showImage ? (
           <Image
             src={product.imageUrl}
@@ -68,22 +68,22 @@ function ProductCard({
             onError={() => setImgError(true)}
           />
         ) : (
-          <span className="grid h-full w-full place-items-center text-5xl text-[#d8bc7f]" aria-hidden="true">
+          <span className="grid h-full w-full place-items-center text-5xl text-dk-oro-tinta" aria-hidden="true">
             {CATEGORY_EMOJI[product.category] ?? "✧"}
           </span>
         )}
-        <span className="absolute left-2.5 top-2.5 rounded-full bg-[#0b1020]/85 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[.18em] text-[#e9d3a1] shadow-sm backdrop-blur-sm">
+        <span className="absolute left-2.5 top-2.5 rounded-full bg-white/90 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[.18em] text-dk-oro-tinta shadow-sm backdrop-blur-sm">
           {product.category}
         </span>
-        <span className="absolute right-2.5 top-2.5 rounded-full bg-[#0b1020]/85 px-2 py-1 font-mono text-[9px] font-semibold tracking-[.08em] text-[#e9e2d2]/70 shadow-sm backdrop-blur-sm">
+        <span className="absolute right-2.5 top-2.5 rounded-full bg-white/90 px-2 py-1 font-mono text-[9px] font-semibold tracking-[.08em] text-dk-humo shadow-sm backdrop-blur-sm">
           {product.sku}
         </span>
       </div>
       <div className="flex flex-1 flex-col p-3.5 sm:p-4">
-        <h2 className="line-clamp-1 font-display text-base leading-snug text-[#f7f2e7] sm:text-lg">{product.name}</h2>
-        <p className="mt-1 line-clamp-2 text-xs leading-5 text-[#e9e2d2]/45">{product.description}</p>
+        <h2 className="line-clamp-1 font-display text-base leading-snug text-dk-cafe sm:text-lg">{product.name}</h2>
+        <p className="mt-1 line-clamp-2 text-xs leading-5 text-dk-humo">{product.description}</p>
         <div className="mt-auto flex items-center justify-between gap-2 pt-3">
-          <span className="text-sm font-bold text-[#d8bc7f]">{money(product.price)}</span>
+          <span className="text-sm font-bold text-dk-oro-tinta">{money(product.price)}</span>
         </div>
         <button
           type="button"
@@ -91,8 +91,8 @@ function ProductCard({
           aria-label={`Agregar ${product.name} al carrito`}
           className={`mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold uppercase tracking-[.14em] transition-all duration-300 ${
             added
-              ? "bg-emerald-600 text-white"
-              : "border border-[#c7a45a]/45 bg-[#c7a45a]/12 text-[#e3c57c] hover:bg-[#c7a45a] hover:text-[#0b1020]"
+              ? "bg-emerald-600 text-dk-cafe"
+              : "border border-dk-oro/45 bg-dk-oro/12 text-dk-oro-tinta hover:bg-dk-oro hover:text-dk-cafe"
           }`}
         >
           {added ? (
@@ -220,10 +220,10 @@ export function PosClient() {
       <section className="min-w-0 flex-1" aria-label="Catálogo de productos">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-sm font-medium text-[#d8bc7f]">Terminal de venta</p>
-            <h1 className="mt-1 font-display text-3xl font-semibold text-[#f7f2e7]">Punto de Venta</h1>
+            <p className="text-[11px] font-semibold uppercase tracking-[.22em] text-dk-oro-tinta">Terminal de venta</p>
+            <h1 className="mt-1 font-display text-3xl font-normal text-dk-cafe">Punto de Venta</h1>
           </div>
-          <div className="rounded-xl bg-white/[0.04] px-4 py-2 text-sm capitalize text-[#e9e2d2]/55">
+          <div className="rounded-xl bg-white px-4 py-2 text-sm capitalize text-dk-humo">
             {new Date().toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" })}
           </div>
         </div>
@@ -231,7 +231,7 @@ export function PosClient() {
         {/* Buscador + filtros de categoría */}
         <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="relative flex-1">
-            <Search size={17} className="absolute left-3 top-3 text-[#e9e2d2]/40" />
+            <Search size={17} className="absolute left-3 top-3 text-dk-humo" />
             <Input
               className="pl-9"
               placeholder="Buscar productos..."
@@ -251,11 +251,11 @@ export function PosClient() {
                   aria-pressed={active}
                   onClick={() => setCategory(item)}
                   className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-medium transition ${
-                    active ? "border border-[#c7a45a]/55 bg-[#c7a45a]/18 text-[#f7f2e7] shadow-sm" : "bg-white/[0.04] hover:bg-white/[0.06]"
+                    active ? "border border-dk-oro/55 bg-dk-oro/18 text-dk-cafe shadow-sm" : "bg-white hover:bg-dk-arena/60"
                   }`}
                 >
                   {item}
-                  <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${active ? "bg-[#c7a45a]/20 text-[#e3c57c]" : "bg-white/[0.06] text-[#e9e2d2]/45"}`}>
+                  <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${active ? "bg-dk-oro/20 text-dk-oro-tinta" : "bg-white text-dk-humo"}`}>
                     {itemCount}
                   </span>
                 </button>
@@ -272,21 +272,21 @@ export function PosClient() {
             ))}
           </div>
         ) : error ? (
-          <div className="grid place-items-center rounded-2xl border border-dashed border-[#c7a45a]/20 bg-white/[0.025] px-6 py-16 text-center">
+          <div className="grid place-items-center rounded-2xl border border-dashed border-dk-oro/40 bg-white px-6 py-16 text-center">
             <div>
-              <p className="font-display text-xl text-[#f7f2e7]">No pudimos cargar el catálogo</p>
-              <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#e9e2d2]/55">{error}</p>
+              <p className="font-display text-xl text-dk-cafe">No pudimos cargar el catálogo</p>
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-dk-humo">{error}</p>
               <Button variant="outline" className="mt-5" onClick={loadProducts}>
                 <RefreshCw size={15} /> Reintentar
               </Button>
             </div>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="grid place-items-center rounded-2xl border border-dashed border-[#c7a45a]/20 bg-white/[0.025] px-6 py-16 text-center">
+          <div className="grid place-items-center rounded-2xl border border-dashed border-dk-oro/40 bg-white px-6 py-16 text-center">
             <div>
-              <Sparkles size={26} className="mx-auto text-[#d8bc7f]" />
-              <p className="mt-3 font-display text-xl text-[#f7f2e7]">Aún no hay piezas en esta categoría</p>
-              <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#e9e2d2]/55">
+              <Sparkles size={26} className="mx-auto text-dk-oro-tinta" />
+              <p className="mt-3 font-display text-xl text-dk-cafe">Aún no hay piezas en esta categoría</p>
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-dk-humo">
                 {category === "Todos"
                   ? "Cuando agregues productos desde la base de datos, aparecerán aquí."
                   : `La categoría ${category} todavía no tiene productos. Explora otra categoría o agrega piezas nuevas.`}
@@ -303,15 +303,15 @@ export function PosClient() {
       </section>
 
       {/* Carrito lateral */}
-      <aside className="flex w-full flex-col rounded-2xl border border-[#c7a45a]/20 bg-[#11182b]/60 p-5  backdrop-blur-xl sm:p-6 xl:sticky xl:top-[92px] xl:h-[calc(100vh-116px)] xl:w-[370px] xl:shrink-0">
+      <aside className="flex w-full flex-col rounded-2xl border border-dk-oro/40 bg-white/60 p-5  backdrop-blur-xl sm:p-6 xl:sticky xl:top-[92px] xl:h-[calc(100vh-116px)] xl:w-[370px] xl:shrink-0">
         <div className="mb-5 flex items-center justify-between">
-          <h2 className="flex items-center gap-2 font-display text-xl font-semibold text-[#f7f2e7]">
-            <ShoppingBag size={20} className="text-[#d8bc7f]" /> Carrito
+          <h2 className="flex items-center gap-2 font-display text-xl font-semibold text-dk-cafe">
+            <ShoppingBag size={20} className="text-dk-oro-tinta" /> Carrito
           </h2>
           <span
             key={count}
             aria-live="polite"
-            className={`cart-pop rounded-full bg-[#c7a45a]/20 px-2.5 py-1 text-xs font-bold text-[#d8bc7f] ${count > 0 ? "" : ""}`}
+            className={`cart-pop rounded-full bg-dk-oro/20 px-2.5 py-1 text-xs font-bold text-dk-oro-tinta ${count > 0 ? "" : ""}`}
           >
             {count}
           </span>
@@ -322,18 +322,18 @@ export function PosClient() {
             items.map((item) => (
               <div
                 key={`${item.id}-${item.quantity}`}
-                className="cart-item-in rounded-2xl border border-[#c7a45a]/20 bg-white/[0.05] p-4"
+                className="cart-item-in rounded-2xl border border-dk-oro/40 bg-white p-4"
               >
                 <div className="flex justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="truncate font-semibold text-[#f7f2e7]">{item.name}</p>
-                    <p className="mt-1 text-sm text-[#e9e2d2]/45">{money(item.price)} c/u</p>
+                    <p className="truncate font-semibold text-dk-cafe">{item.name}</p>
+                    <p className="mt-1 text-sm text-dk-humo">{money(item.price)} c/u</p>
                   </div>
                   <button
                     type="button"
                     aria-label={`Quitar ${item.name}`}
                     onClick={() => remove(item.id)}
-                    className="self-start rounded-lg p-1.5 text-[#e9e2d2]/40 transition hover:bg-red-500/15 hover:text-red-300"
+                    className="self-start rounded-lg p-1.5 text-dk-humo transition hover:bg-[#f5e3de] hover:text-[#8a3522]"
                   >
                     <Trash2 size={15} />
                   </button>
@@ -344,7 +344,7 @@ export function PosClient() {
                       type="button"
                       aria-label={`Quitar uno de ${item.name}`}
                       onClick={() => decrement(item.id)}
-                      className="grid size-7 place-items-center rounded-lg border border-[#c7a45a]/18 transition hover:bg-white/[0.06]"
+                      className="grid size-7 place-items-center rounded-lg border border-dk-oro/40 transition hover:bg-dk-arena/60"
                     >
                       <Minus size={13} />
                     </button>
@@ -353,17 +353,17 @@ export function PosClient() {
                       type="button"
                       aria-label={`Agregar uno de ${item.name}`}
                       onClick={() => add(item)}
-                      className="grid size-7 place-items-center rounded-lg border border-[#c7a45a]/18 transition hover:bg-white/[0.06]"
+                      className="grid size-7 place-items-center rounded-lg border border-dk-oro/40 transition hover:bg-dk-arena/60"
                     >
                       <Plus size={13} />
                     </button>
                   </div>
-                  <span className="font-bold text-[#f7f2e7]">{money(item.price * item.quantity)}</span>
+                  <span className="font-bold text-dk-cafe">{money(item.price * item.quantity)}</span>
                 </div>
               </div>
             ))
           ) : (
-            <div className="grid min-h-48 place-items-center rounded-2xl border border-dashed border-[#c7a45a]/20 px-4 text-center text-sm text-[#e9e2d2]/35">
+            <div className="grid min-h-48 place-items-center rounded-2xl border border-dashed border-dk-oro/40 px-4 text-center text-sm text-dk-humo">
               <div>
                 <ShoppingBag size={26} className="mx-auto mb-2 opacity-50" />
                 El carrito está vacío.
@@ -374,30 +374,30 @@ export function PosClient() {
           )}
         </div>
 
-        <div className="mt-5 shrink-0 space-y-3 border-t border-[#c7a45a]/18 pt-5">
-          <div className="flex justify-between text-sm text-[#e9e2d2]/55">
+        <div className="mt-5 shrink-0 space-y-3 border-t border-dk-oro/40 pt-5">
+          <div className="flex justify-between text-sm text-dk-humo">
             <span>Subtotal</span>
             <span aria-live="polite">{money(subtotal)}</span>
           </div>
-          <div className="flex justify-between text-sm text-[#e9e2d2]/55">
+          <div className="flex justify-between text-sm text-dk-humo">
             <span>Impuestos</span>
             <span>Incluidos</span>
           </div>
           <div className="flex items-baseline justify-between">
-            <span className="text-base font-semibold text-[#f7f2e7]">Total</span>
-            <span key={subtotal} aria-live="polite" className="total-tick font-display text-2xl font-bold text-[#f7f2e7]">
+            <span className="text-base font-semibold text-dk-cafe">Total</span>
+            <span key={subtotal} aria-live="polite" className="total-tick font-display text-2xl font-bold text-dk-cafe">
               {money(subtotal)}
             </span>
           </div>
           {checkoutError && (
-            <p role="alert" className="rounded-xl bg-red-500/10 px-3 py-2 text-xs leading-5 text-red-300">
+            <p role="alert" className="rounded-xl bg-[#f9ece8] px-3 py-2 text-xs leading-5 text-[#8a3522]">
               {checkoutError}
             </p>
           )}
           <Button
             disabled={!items.length || checkoutState === "sending"}
             onClick={checkout}
-            className="h-12 w-full bg-gold text-obsidian hover:bg-gold-light"
+            className="h-12 w-full bg-dk-oro text-dk-cafe hover:bg-dk-oro"
           >
             {checkoutState === "sending" ? (
               <>
@@ -413,7 +413,7 @@ export function PosClient() {
               </>
             )}
           </Button>
-          <p className="flex items-center justify-center gap-1 text-center text-[11px] text-[#e9e2d2]/40">
+          <p className="flex items-center justify-center gap-1 text-center text-[11px] text-dk-humo">
             <Check size={12} /> Cobro seguro · Pago registrado al confirmar
           </p>
         </div>
@@ -423,9 +423,9 @@ export function PosClient() {
       {toast && (
         <div
           role="status"
-          className="toast-in fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2.5 rounded-full bg-[#0b1020] px-5 py-3 text-sm font-medium text-[#f7f2e7] shadow-2xl"
+          className="toast-in fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2.5 rounded-full border border-dk-linea bg-white px-5 py-3 text-sm font-medium text-dk-cafe shadow-[0_20px_44px_-24px_rgba(70,48,24,.6)]"
         >
-          <span className="grid size-6 place-items-center rounded-full bg-[#c7a45a] text-[#0b1020]">
+          <span className="grid size-6 place-items-center rounded-full bg-dk-oro text-dk-cafe">
             <Check size={13} />
           </span>
           {toast}

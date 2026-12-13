@@ -86,21 +86,21 @@ function StockBadge({ product }: { product: AdminProduct }) {
   const level = stockLevel(product);
   if (level === "out") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.14em] text-red-300">
-        <span className="size-1.5 rounded-full bg-red-400" /> Agotado
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f5e3de] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.14em] text-[#8a3522]">
+        <span className="size-1.5 rounded-full bg-[#b8553a]" /> Agotado
       </span>
     );
   }
   if (level === "low") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.14em] text-amber-300">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f7ecd3] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.14em] text-[#72520f]">
         <AlertTriangle size={11} /> Por agotarse · {product.stock}
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.14em] text-emerald-300">
-      <span className="size-1.5 rounded-full bg-emerald-400" /> Stock · {product.stock}
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e2f0e4] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.14em] text-[#22603a]">
+      <span className="size-1.5 rounded-full bg-[#2f7a4f]" /> Stock · {product.stock}
     </span>
   );
 }
@@ -206,9 +206,9 @@ function ProductFormDialog({ product, trigger, notify, onSaved }: ProductFormPro
     }
   };
 
-  const label = "mb-1.5 block text-[11px] font-semibold uppercase tracking-[.16em] text-[#e9e2d2]/55";
+  const label = "mb-1.5 block text-[11px] font-semibold uppercase tracking-[.16em] text-dk-humo";
   const selectClass =
-    "field-dark h-10 w-full rounded-xl px-3 text-sm";
+    "field-light h-10 w-full rounded-xl px-3 text-sm";
 
   return (
     <Dialog trigger={trigger} title={isEdit ? "Editar producto" : "Nuevo producto"}>
@@ -237,7 +237,7 @@ function ProductFormDialog({ product, trigger, notify, onSaved }: ProductFormPro
               required
               className="font-mono text-xs uppercase tracking-[.08em]"
             />
-            <p className="mt-1.5 text-[11px] leading-4 text-[#e9e2d2]/40">
+            <p className="mt-1.5 text-[11px] leading-4 text-dk-humo">
               Identificador único para sincronización con Meta.
             </p>
           </div>
@@ -254,7 +254,7 @@ function ProductFormDialog({ product, trigger, notify, onSaved }: ProductFormPro
               placeholder="Obsidiana negra · protección y arraigo"
               rows={2}
               maxLength={500}
-              className="field-dark w-full rounded-xl px-3 py-2.5 text-sm"
+              className="field-light w-full rounded-xl px-3 py-2.5 text-sm"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -276,15 +276,15 @@ function ProductFormDialog({ product, trigger, notify, onSaved }: ProductFormPro
           </div>
 
           {/* Precio / costo / margen */}
-          <div className="rounded-xl border border-[#c7a45a]/20 bg-white/[0.03] p-4">
+          <div className="rounded-xl border border-dk-oro/40 bg-white p-4">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-[#d8bc7f]">
+              <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-dk-oro-tinta">
                 Precio · Costo · Margen
               </p>
               <button
                 type="button"
                 onClick={() => setPriceFromMargin((v) => !v)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#c7a45a]/30 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[.12em] text-[#e3c57c] transition hover:bg-[#c7a45a]/10"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-dk-oro/40 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[.12em] text-dk-oro-tinta transition hover:bg-dk-oro/10"
                 title={priceFromMargin ? "Fijar el precio manualmente" : "Calcular el precio desde el margen"}
               >
                 {priceFromMargin ? <Lock size={12} /> : <Unlock size={12} />}
@@ -328,7 +328,7 @@ function ProductFormDialog({ product, trigger, notify, onSaved }: ProductFormPro
                 />
               </div>
             </div>
-            <p className="mt-2.5 text-xs leading-5 text-[#e9e2d2]/50">
+            <p className="mt-2.5 text-xs leading-5 text-dk-humo">
               {priceFromMargin
                 ? `Precio sugerido: ${formatPrice(effectivePrice, form.currency)} con ${marginNum}% de margen.`
                 : `Margen actual: ${liveMargin.toFixed(1)}% · Ganancia: ${formatPrice(Math.max(0, priceNum - costNum), form.currency)} por pieza.`}
@@ -353,11 +353,11 @@ function ProductFormDialog({ product, trigger, notify, onSaved }: ProductFormPro
           <div>
             <label htmlFor="f-img" className={label}>Imagen (URL)</label>
             <div className="flex gap-3">
-              <div className="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#c7a45a]/20 bg-[#1c2438]">
+              <div className="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-xl border border-dk-oro/40 bg-[#EFE6D8]">
                 {previewSrc && !imgError ? (
                   <Image src={previewSrc} alt="Vista previa" fill sizes="80px" className="object-cover" onError={() => setImgError(true)} />
                 ) : (
-                  <ImagePlus size={20} className="text-[#e9e2d2]/30" />
+                  <ImagePlus size={20} className="text-dk-humo" />
                 )}
               </div>
               <div className="min-w-0 flex-1 space-y-2">
@@ -368,7 +368,7 @@ function ProductFormDialog({ product, trigger, notify, onSaved }: ProductFormPro
                   placeholder="/images/productos/mi-pieza.jpg"
                   className="font-mono text-xs"
                 />
-                <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-[#e9e2d2]/55 transition hover:text-[#d8bc7f]">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-dk-humo transition hover:text-dk-oro-tinta">
                   <ImagePlus size={14} /> Previsualizar archivo local
                   <input
                     type="file"
@@ -386,29 +386,29 @@ function ProductFormDialog({ product, trigger, notify, onSaved }: ProductFormPro
                 </label>
               </div>
             </div>
-            <p className="mt-1.5 text-[11px] leading-4 text-[#e9e2d2]/40">
+            <p className="mt-1.5 text-[11px] leading-4 text-dk-humo">
               Sube la imagen a <span className="font-mono">public/images/</span> y pega aquí su ruta. Sin imagen se muestra un ornamento dorado.
             </p>
           </div>
 
-          <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#c7a45a]/20 bg-white/[0.03] px-4 py-3">
+          <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-dk-oro/40 bg-white px-4 py-3">
             <span>
-              <span className="block text-sm font-semibold text-[#f7f2e7]">Publicado en la tienda</span>
-              <span className="block text-xs text-[#e9e2d2]/50">Solo las piezas publicadas aparecen en la web.</span>
+              <span className="block text-sm font-semibold text-dk-cafe">Publicado en la tienda</span>
+              <span className="block text-xs text-dk-humo">Solo las piezas publicadas aparecen en la web.</span>
             </span>
             <button
               type="button"
               role="switch"
               aria-checked={form.published}
               onClick={() => set("published", !form.published)}
-              className={`relative h-6 w-11 shrink-0 rounded-full transition ${form.published ? "bg-gold" : "bg-papyrus/10"}`}
+              className={`relative h-6 w-11 shrink-0 rounded-full transition ${form.published ? "bg-dk-oro" : "bg-white"}`}
             >
-              <span className={`absolute top-0.5 size-5 rounded-full bg-papyrus shadow transition-all ${form.published ? "left-[22px]" : "left-0.5"}`} />
+              <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-all ${form.published ? "left-[22px]" : "left-0.5"}`} />
             </button>
           </label>
 
           {formError && (
-            <p role="alert" className="rounded-xl bg-red-500/10 px-3 py-2 text-xs leading-5 text-red-300">
+            <p role="alert" className="rounded-xl bg-[#f9ece8] px-3 py-2 text-xs leading-5 text-[#8a3522]">
               {formError}
             </p>
           )}
@@ -526,7 +526,7 @@ function InventoryTab({
       {/* Alertas + filtros */}
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center">
         <div className="relative flex-1">
-          <Search size={17} className="absolute left-3 top-3 text-[#e9e2d2]/40" />
+          <Search size={17} className="absolute left-3 top-3 text-dk-humo" />
           <Input className="pl-9" placeholder="Buscar por nombre, ID o descripción…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Buscar productos" />
         </div>
         <div className="flex items-center gap-2">
@@ -534,7 +534,7 @@ function InventoryTab({
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             aria-label="Filtrar por categoría"
-            className="field-dark h-10 rounded-xl px-3 text-sm"
+            className="field-light h-10 rounded-xl px-3 text-sm"
           >
             <option value="Todas">Todas las categorías</option>
             {ADMIN_CATEGORIES.map((c) => (
@@ -543,10 +543,10 @@ function InventoryTab({
           </select>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold ${alerts.out > 0 ? "bg-red-500/15 text-red-300" : "bg-white/[0.05] text-[#e9e2d2]/45"}`}>
+          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold ${alerts.out > 0 ? "bg-[#f5e3de] text-[#8a3522]" : "bg-white text-dk-humo"}`}>
             <span className="size-1.5 rounded-full bg-current" /> {alerts.out} agotados
           </span>
-          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold ${alerts.low > 0 ? "bg-amber-500/15 text-amber-300" : "bg-white/[0.05] text-[#e9e2d2]/45"}`}>
+          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold ${alerts.low > 0 ? "bg-[#f7ecd3] text-[#72520f]" : "bg-white text-dk-humo"}`}>
             <AlertTriangle size={12} /> {alerts.low} por agotarse
           </span>
         </div>
@@ -559,11 +559,11 @@ function InventoryTab({
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="grid place-items-center rounded-2xl border border-dashed border-[#c7a45a]/20 bg-white/[0.025] px-6 py-16 text-center">
+        <div className="grid place-items-center rounded-2xl border border-dashed border-dk-oro/40 bg-white px-6 py-16 text-center">
           <div>
-            <Package size={26} className="mx-auto text-[#d8bc7f]" />
-            <p className="mt-3 font-display text-xl text-[#f7f2e7]">Sin productos por aquí</p>
-            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#e9e2d2]/55">
+            <Package size={26} className="mx-auto text-dk-oro-tinta" />
+            <p className="mt-3 font-display text-xl text-dk-cafe">Sin productos por aquí</p>
+            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-dk-humo">
               {products.length === 0 ? "Crea tu primer producto con el botón «Nuevo producto»." : "Ningún producto coincide con tu búsqueda."}
             </p>
           </div>
@@ -573,28 +573,28 @@ function InventoryTab({
           {filtered.map((product) => (
             <li
               key={product.id}
-              className={`flex flex-col gap-4 rounded-2xl border bg-[#11182b]/60 p-4 backdrop-blur-xl sm:p-5 lg:flex-row lg:items-center ${
-                stockLevel(product) === "out" ? "border-red-400/25" : stockLevel(product) === "low" ? "border-amber-400/25" : "border-[#c7a45a]/15"
+              className={`flex flex-col gap-4 rounded-2xl border bg-white/60 p-4 backdrop-blur-xl sm:p-5 lg:flex-row lg:items-center ${
+                stockLevel(product) === "out" ? "border-[#c8694b]/40" : stockLevel(product) === "low" ? "border-amber-400/25" : "border-dk-oro/40"
               }`}
             >
               {/* Identidad */}
               <div className="flex min-w-0 flex-1 items-center gap-4">
-                <div className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#c7a45a]/20 bg-[#1c2438]">
+                <div className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl border border-dk-oro/40 bg-[#EFE6D8]">
                   {product.imageUrl ? (
                     <Image src={product.imageUrl} alt={product.name} fill sizes="64px" className="object-cover" />
                   ) : (
-                    <span className="text-xl text-[#d8bc7f]">{CATEGORY_EMOJI[product.category] ?? "✧"}</span>
+                    <span className="text-xl text-dk-oro-tinta">{CATEGORY_EMOJI[product.category] ?? "✧"}</span>
                   )}
                 </div>
                 <div className="min-w-0">
-                  <p className="truncate font-mono text-[10px] uppercase tracking-[.16em] text-[#c7a45a]/80" title={product.id}>
+                  <p className="truncate font-mono text-[10px] uppercase tracking-[.16em] text-dk-oro-tinta" title={product.id}>
                     #{product.id}
                   </p>
-                  <h3 className="truncate font-display text-lg leading-snug text-[#f7f2e7]">{product.name}</h3>
-                  <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#e9e2d2]/50">
-                    <span className="rounded-full bg-white/[0.06] px-2 py-0.5">{product.category}</span>
+                  <h3 className="truncate font-display text-lg leading-snug text-dk-cafe">{product.name}</h3>
+                  <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-dk-humo">
+                    <span className="rounded-full bg-white px-2 py-0.5">{product.category}</span>
                     <StockBadge product={product} />
-                    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 ${product.published ? "bg-[#c7a45a]/15 text-[#e3c57c]" : "bg-white/[0.05] text-[#e9e2d2]/45"}`}>
+                    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 ${product.published ? "bg-dk-oro/15 text-dk-oro-tinta" : "bg-white text-dk-humo"}`}>
                       {product.published ? <Eye size={11} /> : <EyeOff size={11} />}
                       {product.published ? "Publicado" : "Oculto"}
                     </span>
@@ -603,29 +603,29 @@ function InventoryTab({
               </div>
 
               {/* Comercial */}
-              <div className="grid shrink-0 grid-cols-3 gap-4 rounded-xl bg-white/[0.03] px-4 py-3 text-center lg:w-72">
+              <div className="grid shrink-0 grid-cols-3 gap-4 rounded-xl bg-white px-4 py-3 text-center lg:w-72">
                 <div>
-                  <p className="text-[10px] uppercase tracking-[.14em] text-[#e9e2d2]/40">Precio</p>
-                  <p className="mt-0.5 text-sm font-bold text-[#e3c57c]">{formatPrice(product.price, product.currency)}</p>
+                  <p className="text-[10px] uppercase tracking-[.14em] text-dk-humo">Precio</p>
+                  <p className="mt-0.5 text-sm font-bold text-dk-oro-tinta">{formatPrice(product.price, product.currency)}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-[.14em] text-[#e9e2d2]/40">Costo</p>
-                  <p className="mt-0.5 text-sm font-semibold text-[#e9e2d2]/75">{formatPrice(product.cost, product.currency)}</p>
+                  <p className="text-[10px] uppercase tracking-[.14em] text-dk-humo">Costo</p>
+                  <p className="mt-0.5 text-sm font-semibold text-dk-humo">{formatPrice(product.cost, product.currency)}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-[.14em] text-[#e9e2d2]/40">Margen</p>
-                  <p className="mt-0.5 text-sm font-semibold text-emerald-300">{product.profitMargin.toFixed(1)}%</p>
+                  <p className="text-[10px] uppercase tracking-[.14em] text-dk-humo">Margen</p>
+                  <p className="mt-0.5 text-sm font-semibold text-[#22603a]">{product.profitMargin.toFixed(1)}%</p>
                 </div>
               </div>
 
               {/* Acciones */}
               <div className="flex shrink-0 flex-wrap items-center gap-2">
-                <div className="flex items-center gap-1.5 rounded-xl border border-[#c7a45a]/20 px-2 py-1.5">
-                  <button type="button" aria-label={`Quitar uno del stock de ${product.name}`} onClick={() => adjustStock(product, -1)} disabled={busyId === product.id || product.stock === 0} className="grid size-7 place-items-center rounded-lg transition hover:bg-white/[0.07] disabled:opacity-40">
+                <div className="flex items-center gap-1.5 rounded-xl border border-dk-oro/40 px-2 py-1.5">
+                  <button type="button" aria-label={`Quitar uno del stock de ${product.name}`} onClick={() => adjustStock(product, -1)} disabled={busyId === product.id || product.stock === 0} className="grid size-7 place-items-center rounded-lg transition hover:bg-dk-arena/60 disabled:opacity-40">
                     <Minus size={14} />
                   </button>
                   <span className="w-8 text-center text-sm font-bold" aria-live="polite">{product.stock}</span>
-                  <button type="button" aria-label={`Agregar uno al stock de ${product.name}`} onClick={() => adjustStock(product, 1)} disabled={busyId === product.id} className="grid size-7 place-items-center rounded-lg transition hover:bg-white/[0.07] disabled:opacity-40">
+                  <button type="button" aria-label={`Agregar uno al stock de ${product.name}`} onClick={() => adjustStock(product, 1)} disabled={busyId === product.id} className="grid size-7 place-items-center rounded-lg transition hover:bg-dk-arena/60 disabled:opacity-40">
                     <Plus size={14} />
                   </button>
                 </div>
@@ -634,7 +634,7 @@ function InventoryTab({
                   onClick={() => togglePublished(product)}
                   disabled={busyId === product.id}
                   title={product.published ? "Ocultar de la tienda" : "Publicar en la tienda"}
-                  className="grid size-10 place-items-center rounded-xl border border-[#c7a45a]/25 text-[#e3c57c] transition hover:bg-[#c7a45a]/10 disabled:opacity-40"
+                  className="grid size-10 place-items-center rounded-xl border border-dk-oro/40 text-dk-oro-tinta transition hover:bg-dk-oro/10 disabled:opacity-40"
                 >
                   {busyId === product.id ? <Loader2 size={15} className="animate-spin" /> : product.published ? <Eye size={15} /> : <EyeOff size={15} />}
                 </button>
@@ -643,7 +643,7 @@ function InventoryTab({
                   notify={notify}
                   onSaved={reload}
                   trigger={
-                    <span className="grid size-10 place-items-center rounded-xl border border-[#c7a45a]/25 text-[#e9e2d2]/75 transition hover:border-[#c7a45a]/60 hover:text-[#e3c57c]" title={`Editar ${product.name}`}>
+                    <span className="grid size-10 place-items-center rounded-xl border border-dk-oro/40 text-dk-humo transition hover:border-dk-oro/60 hover:text-dk-oro-tinta" title={`Editar ${product.name}`}>
                       <Pencil size={15} />
                     </span>
                   }
@@ -660,7 +660,7 @@ function InventoryTab({
                     type="button"
                     onClick={() => setConfirmDeleteId(product.id)}
                     title={`Eliminar ${product.name}`}
-                    className="grid size-10 place-items-center rounded-xl border border-red-400/25 text-red-300/80 transition hover:bg-red-500/15"
+                    className="grid size-10 place-items-center rounded-xl border border-[#c8694b]/40 text-[#8a3522] transition hover:bg-[#f5e3de]"
                   >
                     <Trash2 size={15} />
                   </button>
@@ -755,10 +755,10 @@ function TemplatesTab({ products, notify }: { products: AdminProduct[]; notify: 
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#c7a45a]/20 bg-[#11182b]/60 p-5">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-dk-oro/40 bg-white/60 p-5">
         <div>
-          <h2 className="font-display text-xl text-[#f7f2e7]">Plantillas de tarjeta por categoría</h2>
-          <p className="mt-1 max-w-xl text-sm leading-6 text-[#e9e2d2]/55">
+          <h2 className="font-display text-xl text-dk-cafe">Plantillas de tarjeta por categoría</h2>
+          <p className="mt-1 max-w-xl text-sm leading-6 text-dk-humo">
             Elige cómo se ven las tarjetas de cada colección en la tienda pública. La vista previa usa una pieza real de tu inventario.
           </p>
         </div>
@@ -771,13 +771,13 @@ function TemplatesTab({ products, notify }: { products: AdminProduct[]; notify: 
         {STORE_CATEGORIES.map((category) => {
           const current: StoreTemplateId = styles[category] ?? DEFAULT_CATEGORY_TEMPLATES[category] ?? "oro";
           return (
-            <article key={category} className="overflow-hidden rounded-2xl border border-[#c7a45a]/20 bg-[#0b1020]/60">
-              <div className="flex items-center justify-between border-b border-[#c7a45a]/15 px-5 py-3.5">
-                <h3 className="font-display text-lg text-[#f7f2e7]">
-                  <span className="mr-2 text-[#d8bc7f]">{CATEGORY_META[category].symbol}</span>
+            <article key={category} className="overflow-hidden rounded-2xl border border-dk-oro/40 bg-dk-crema">
+              <div className="flex items-center justify-between border-b border-dk-oro/40 px-5 py-3.5">
+                <h3 className="font-display text-lg text-dk-cafe">
+                  <span className="mr-2 text-dk-oro-tinta">{CATEGORY_META[category].symbol}</span>
                   {category}
                 </h3>
-                <span className="text-[10px] font-semibold uppercase tracking-[.18em] text-[#e9e2d2]/45">
+                <span className="text-[10px] font-semibold uppercase tracking-[.18em] text-dk-humo">
                   {STORE_TEMPLATE_META.find((t) => t.id === current)?.name}
                 </span>
               </div>
@@ -797,8 +797,8 @@ function TemplatesTab({ products, notify }: { products: AdminProduct[]; notify: 
                         onClick={() => setStyles((prev) => ({ ...prev, [category]: template.id }))}
                         className={`flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition ${
                           selected
-                            ? "border-[#c7a45a]/70 bg-[#c7a45a]/10"
-                            : "border-white/10 bg-white/[0.02] hover:border-[#c7a45a]/40"
+                            ? "border-dk-oro/70 bg-dk-oro/10"
+                            : "border-dk-linea bg-white hover:border-dk-oro/40"
                         }`}
                       >
                         <span className="flex shrink-0 -space-x-1.5" aria-hidden="true">
@@ -807,10 +807,10 @@ function TemplatesTab({ products, notify }: { products: AdminProduct[]; notify: 
                           ))}
                         </span>
                         <span className="min-w-0">
-                          <span className="block text-sm font-semibold text-[#f7f2e7]">{template.name}</span>
-                          <span className="block truncate text-xs text-[#e9e2d2]/50">{template.description}</span>
+                          <span className="block text-sm font-semibold text-dk-cafe">{template.name}</span>
+                          <span className="block truncate text-xs text-dk-humo">{template.description}</span>
                         </span>
-                        {selected && <Check size={16} className="ml-auto shrink-0 text-[#e3c57c]" />}
+                        {selected && <Check size={16} className="ml-auto shrink-0 text-dk-oro-tinta" />}
                       </button>
                     );
                   })}
@@ -885,7 +885,7 @@ function QuickSaleTab({ products, notify, reload }: { products: AdminProduct[]; 
       {/* Selector de piezas */}
       <section aria-label="Piezas para venta presencial" className="min-w-0">
         <div className="relative mb-4">
-          <Search size={17} className="absolute left-3 top-3 text-[#e9e2d2]/40" />
+          <Search size={17} className="absolute left-3 top-3 text-dk-humo" />
           <Input className="pl-9" placeholder="Buscar pieza para vender…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Buscar pieza" />
         </div>
         <ul className="max-h-[60vh] space-y-2 overflow-y-auto overscroll-contain pr-1">
@@ -895,15 +895,15 @@ function QuickSaleTab({ products, notify, reload }: { products: AdminProduct[]; 
               <li
                 key={product.id}
                 className={`flex items-center gap-3 rounded-2xl border p-3 transition ${
-                  soldOut ? "border-white/5 bg-white/[0.015] opacity-55" : "border-[#c7a45a]/15 bg-[#11182b]/60 hover:border-[#c7a45a]/40"
+                  soldOut ? "border-dk-linea bg-white opacity-55" : "border-dk-oro/40 bg-white/60 hover:border-dk-oro/40"
                 }`}
               >
-                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/[0.05] text-lg text-[#d8bc7f]" aria-hidden="true">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white text-lg text-dk-oro-tinta" aria-hidden="true">
                   {CATEGORY_EMOJI[product.category] ?? "✧"}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-[#f7f2e7]">{product.name}</p>
-                  <p className="mt-0.5 text-xs text-[#e9e2d2]/50">
+                  <p className="truncate text-sm font-semibold text-dk-cafe">{product.name}</p>
+                  <p className="mt-0.5 text-xs text-dk-humo">
                     {formatPrice(product.price, product.currency)} · {soldOut ? "Agotado" : `Stock: ${product.stock}`}
                   </p>
                 </div>
@@ -930,7 +930,7 @@ function QuickSaleTab({ products, notify, reload }: { products: AdminProduct[]; 
             );
           })}
           {sellable.length === 0 && (
-            <li className="rounded-2xl border border-dashed border-[#c7a45a]/20 px-4 py-10 text-center text-sm text-[#e9e2d2]/45">
+            <li className="rounded-2xl border border-dashed border-dk-oro/40 px-4 py-10 text-center text-sm text-dk-humo">
               Sin piezas que coincidan con tu búsqueda.
             </li>
           )}
@@ -938,62 +938,62 @@ function QuickSaleTab({ products, notify, reload }: { products: AdminProduct[]; 
       </section>
 
       {/* Carrito del staff */}
-      <aside aria-label="Carrito de venta presencial" className="flex h-fit flex-col rounded-2xl border border-[#c7a45a]/20 bg-[#11182b]/70 p-5 backdrop-blur-xl xl:sticky xl:top-[92px]">
+      <aside aria-label="Carrito de venta presencial" className="flex h-fit flex-col rounded-2xl border border-dk-oro/40 bg-white/70 p-5 backdrop-blur-xl xl:sticky xl:top-[92px]">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="flex items-center gap-2 font-display text-xl text-[#f7f2e7]">
-            <Wallet size={19} className="text-[#d8bc7f]" /> Venta presencial
+          <h2 className="flex items-center gap-2 font-display text-xl text-dk-cafe">
+            <Wallet size={19} className="text-dk-oro-tinta" /> Venta presencial
           </h2>
-          <span className="rounded-full bg-[#c7a45a]/20 px-2.5 py-1 text-xs font-bold text-[#d8bc7f]" aria-live="polite">{count}</span>
+          <span className="rounded-full bg-dk-oro/20 px-2.5 py-1 text-xs font-bold text-dk-oro-tinta" aria-live="polite">{count}</span>
         </div>
-        <p className="mb-4 rounded-xl bg-[#c7a45a]/8 px-3 py-2 text-[11px] leading-5 text-[#e9e2d2]/50">
+        <p className="mb-4 rounded-xl bg-dk-oro/8 px-3 py-2 text-[11px] leading-5 text-dk-humo">
           Carrito interno del staff: no es visible en la web pública. Al cobrar se descuenta el stock automáticamente.
         </p>
         <div className="max-h-64 space-y-2.5 overflow-y-auto overscroll-contain pr-1">
           {items.length ? (
             items.map((item) => (
-              <div key={item.id} className="rounded-xl border border-[#c7a45a]/15 bg-white/[0.04] p-3">
+              <div key={item.id} className="rounded-xl border border-dk-oro/40 bg-white p-3">
                 <div className="flex items-start justify-between gap-2">
-                  <p className="min-w-0 truncate text-sm font-semibold text-[#f7f2e7]">{item.name}</p>
-                  <button type="button" aria-label={`Quitar ${item.name}`} onClick={() => remove(item.id)} className="rounded-lg p-1 text-[#e9e2d2]/40 transition hover:bg-red-500/15 hover:text-red-300">
+                  <p className="min-w-0 truncate text-sm font-semibold text-dk-cafe">{item.name}</p>
+                  <button type="button" aria-label={`Quitar ${item.name}`} onClick={() => remove(item.id)} className="rounded-lg p-1 text-dk-humo transition hover:bg-[#f5e3de] hover:text-[#8a3522]">
                     <Trash2 size={13} />
                   </button>
                 </div>
                 <div className="mt-2 flex items-center justify-between">
                   <span className="flex items-center gap-2">
-                    <button type="button" aria-label="Quitar uno" onClick={() => decrement(item.id)} className="grid size-6 place-items-center rounded-lg border border-[#c7a45a]/20 transition hover:bg-white/[0.06]">
+                    <button type="button" aria-label="Quitar uno" onClick={() => decrement(item.id)} className="grid size-6 place-items-center rounded-lg border border-dk-oro/40 transition hover:bg-dk-arena/60">
                       <Minus size={12} />
                     </button>
                     <span className="w-4 text-center text-xs font-bold">{item.quantity}</span>
-                    <button type="button" aria-label="Agregar uno" onClick={() => add(item)} className="grid size-6 place-items-center rounded-lg border border-[#c7a45a]/20 transition hover:bg-white/[0.06]">
+                    <button type="button" aria-label="Agregar uno" onClick={() => add(item)} className="grid size-6 place-items-center rounded-lg border border-dk-oro/40 transition hover:bg-dk-arena/60">
                       <Plus size={12} />
                     </button>
                   </span>
-                  <span className="text-sm font-bold text-[#f7f2e7]">{formatPrice(item.price * item.quantity, item.currency ?? "MXN")}</span>
+                  <span className="text-sm font-bold text-dk-cafe">{formatPrice(item.price * item.quantity, item.currency ?? "MXN")}</span>
                 </div>
               </div>
             ))
           ) : (
-            <p className="rounded-xl border border-dashed border-[#c7a45a]/20 px-4 py-8 text-center text-xs leading-5 text-[#e9e2d2]/40">
+            <p className="rounded-xl border border-dashed border-dk-oro/40 px-4 py-8 text-center text-xs leading-5 text-dk-humo">
               El carrito está vacío.<br />Agrega piezas para comenzar la venta.
             </p>
           )}
         </div>
-        <div className="mt-4 space-y-1.5 border-t border-[#c7a45a]/15 pt-4">
+        <div className="mt-4 space-y-1.5 border-t border-dk-oro/40 pt-4">
           {totals.map(([currency, total]) => (
             <div key={currency} className="flex items-baseline justify-between">
-              <span className="text-sm text-[#e9e2d2]/55">Total {currency}</span>
-              <span className="font-display text-xl font-bold text-[#f7f2e7]">{formatPrice(total, currency)}</span>
+              <span className="text-sm text-dk-humo">Total {currency}</span>
+              <span className="font-display text-xl font-bold text-dk-cafe">{formatPrice(total, currency)}</span>
             </div>
           ))}
           {totals.length === 0 && (
             <div className="flex items-baseline justify-between">
-              <span className="text-sm text-[#e9e2d2]/55">Total</span>
-              <span className="font-display text-xl font-bold text-[#f7f2e7]">{formatPrice(0, "MXN")}</span>
+              <span className="text-sm text-dk-humo">Total</span>
+              <span className="font-display text-xl font-bold text-dk-cafe">{formatPrice(0, "MXN")}</span>
             </div>
           )}
         </div>
         {saleError && (
-          <p role="alert" className="mt-3 rounded-xl bg-red-500/10 px-3 py-2 text-xs leading-5 text-red-300">{saleError}</p>
+          <p role="alert" className="mt-3 rounded-xl bg-[#f9ece8] px-3 py-2 text-xs leading-5 text-[#8a3522]">{saleError}</p>
         )}
         <Button variant="gold" className="mt-4 h-12 w-full" disabled={!items.length || state === "sending"} onClick={checkout}>
           {state === "sending" ? (<><Loader2 size={16} className="animate-spin" /> Registrando…</>) : state === "done" ? (<><Check size={16} /> Venta registrada</>) : (<><Wallet size={16} /> Cobrar venta</>)}
@@ -1053,14 +1053,14 @@ function VideoTab({ notify }: { notify: (m: string) => void }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
       {/* Formulario */}
-      <section aria-label="Generar video comercial" className="h-fit rounded-2xl border border-[#c7a45a]/20 bg-[#11182b]/60 p-5 backdrop-blur-xl sm:p-6">
-        <h2 className="flex items-center gap-2 font-display text-xl text-[#f7f2e7]">
-          <Sparkles size={19} className="text-[#d8bc7f]" /> Generar Video Comercial
+      <section aria-label="Generar video comercial" className="h-fit rounded-2xl border border-dk-oro/40 bg-white/60 p-5 backdrop-blur-xl sm:p-6">
+        <h2 className="flex items-center gap-2 font-display text-xl text-dk-cafe">
+          <Sparkles size={19} className="text-dk-oro-tinta" /> Generar Video Comercial
         </h2>
-        <p className="mt-1.5 text-sm leading-6 text-[#e9e2d2]/55">
+        <p className="mt-1.5 text-sm leading-6 text-dk-humo">
           Describe el comercial y la IA lo produce con la estética Dharma Kadabra. Demo funcional: la API externa de video se conecta después.
         </p>
-        <label htmlFor="video-prompt" className="mb-1.5 mt-5 block text-[11px] font-semibold uppercase tracking-[.16em] text-[#e9e2d2]/55">
+        <label htmlFor="video-prompt" className="mb-1.5 mt-5 block text-[11px] font-semibold uppercase tracking-[.16em] text-dk-humo">
           Descripción del video
         </label>
         <textarea
@@ -1070,12 +1070,12 @@ function VideoTab({ notify }: { notify: (m: string) => void }) {
           rows={4}
           maxLength={600}
           placeholder="Ej. Comercial de 30 segundos: travelling sobre pulseras de obsidiana y cuarzo entre velas, destellos dorados, texto final «Holistic Store · Piezas con intención»…"
-          className="field-dark w-full rounded-xl px-3 py-2.5 text-sm leading-6"
+          className="field-light w-full rounded-xl px-3 py-2.5 text-sm leading-6"
         />
         <div className="mt-4 grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor="video-style" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[.16em] text-[#e9e2d2]/55">Estilo</label>
-            <select id="video-style" value={style} onChange={(e) => setStyle(e.target.value)} className="field-dark h-10 w-full rounded-xl px-3 text-sm">
+            <label htmlFor="video-style" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[.16em] text-dk-humo">Estilo</label>
+            <select id="video-style" value={style} onChange={(e) => setStyle(e.target.value)} className="field-light h-10 w-full rounded-xl px-3 text-sm">
               <option>Cinematográfico dorado</option>
               <option>Ritual minimalista</option>
               <option>Editorial papiro</option>
@@ -1083,8 +1083,8 @@ function VideoTab({ notify }: { notify: (m: string) => void }) {
             </select>
           </div>
           <div>
-            <label htmlFor="video-duration" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[.16em] text-[#e9e2d2]/55">Duración</label>
-            <select id="video-duration" className="field-dark h-10 w-full rounded-xl px-3 text-sm" defaultValue="30 segundos">
+            <label htmlFor="video-duration" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[.16em] text-dk-humo">Duración</label>
+            <select id="video-duration" className="field-light h-10 w-full rounded-xl px-3 text-sm" defaultValue="30 segundos">
               <option>15 segundos</option>
               <option>30 segundos</option>
               <option>60 segundos</option>
@@ -1101,50 +1101,50 @@ function VideoTab({ notify }: { notify: (m: string) => void }) {
         </div>
         {status === "processing" && (
           <div className="mt-4" role="status" aria-label="Generando video">
-            <div className="h-2 overflow-hidden rounded-full bg-white/[0.07]">
-              <div className="h-full rounded-full bg-gradient-to-r from-[#d8bc7f] via-[#c7a45a] to-[#e3c57c] transition-[width]" style={{ width: `${progress}%` }} />
+            <div className="h-2 overflow-hidden rounded-full bg-white">
+              <div className="h-full rounded-full bg-gradient-to-r from-[#765421] via-dk-oro to-[#765421] transition-[width]" style={{ width: `${progress}%` }} />
             </div>
-            <p className="mt-2 animate-pulse text-xs text-[#d8bc7f]">{VIDEO_PHASES[phase]}</p>
+            <p className="mt-2 animate-pulse text-xs text-dk-oro-tinta">{VIDEO_PHASES[phase]}</p>
           </div>
         )}
       </section>
 
       {/* Resultado + historial */}
       <div className="space-y-5">
-        <section aria-label="Vista previa del video" className="overflow-hidden rounded-2xl border border-[#c7a45a]/20 bg-[#0b1020]">
+        <section aria-label="Vista previa del video" className="overflow-hidden rounded-2xl border border-dk-oro/40 bg-dk-crema">
           <div className="relative grid aspect-video place-items-center overflow-hidden">
-            <span aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_50%_45%,rgba(199,164,90,.22),transparent_70%),linear-gradient(150deg,#171208,#0b1020)]" />
-            <span aria-hidden="true" className="pointer-events-none absolute inset-5 border border-[#c7a45a]/25" />
+            <span aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_50%_45%,rgba(199,164,90,.22),transparent_70%),linear-gradient(150deg,#F4EDE2,#F8F5F0)]" />
+            <span aria-hidden="true" className="pointer-events-none absolute inset-5 border border-dk-oro/40" />
             {status === "done" ? (
               <div className="relative px-8 text-center">
                 <button
                   type="button"
                   onClick={() => notify("Reproducción demo: conecta la API de video para ver el comercial real")}
                   aria-label="Reproducir video de demostración"
-                  className="group mx-auto grid size-20 place-items-center rounded-full bg-gradient-to-br from-[#d8bc7f] via-[#c7a45a] to-[#e3c57c] text-[#0b1020] shadow-[0_0_50px_-10px_rgba(199,164,90,.7)] transition hover:scale-105"
+                  className="group mx-auto grid size-20 place-items-center rounded-full bg-gradient-to-br from-[#d6b377] via-dk-oro to-[#d6b377] text-dk-cafe shadow-[0_0_50px_-10px_rgba(199,164,90,.7)] transition hover:scale-105"
                 >
                   <Play size={30} className="ml-1" />
                 </button>
-                <p className="mt-4 inline-block rounded-full bg-[#c7a45a]/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[.2em] text-[#e3c57c]">
+                <p className="mt-4 inline-block rounded-full bg-dk-oro/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[.2em] text-dk-oro-tinta">
                   Video demo · {style}
                 </p>
-                <p className="mx-auto mt-3 max-w-md truncate font-display text-lg italic text-[#f7f2e7]/85" title={prompt}>“{prompt}”</p>
+                <p className="mx-auto mt-3 max-w-md truncate font-display text-lg italic text-dk-humo" title={prompt}>“{prompt}”</p>
               </div>
             ) : (
               <div className="relative px-8 text-center">
-                <Clapperboard size={40} className="mx-auto text-[#c7a45a]/50" />
-                <p className="mt-3 font-display text-xl text-[#f7f2e7]/80">
+                <Clapperboard size={40} className="mx-auto text-dk-oro-tinta" />
+                <p className="mt-3 font-display text-xl text-dk-humo">
                   {status === "processing" ? "Creando tu comercial…" : "Tu comercial aparecerá aquí"}
                 </p>
-                <p className="mx-auto mt-1.5 max-w-sm text-xs leading-5 text-[#e9e2d2]/45">
+                <p className="mx-auto mt-1.5 max-w-sm text-xs leading-5 text-dk-humo">
                   {status === "processing" ? VIDEO_PHASES[phase] : "Describe el video y pulsa «Generar video»."}
                 </p>
               </div>
             )}
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#c7a45a]/15 px-5 py-3.5">
-            <p className="text-[11px] leading-5 text-[#e9e2d2]/45">
-              Estado: <span className="font-semibold text-[#e3c57c]">{status === "idle" ? "En espera" : status === "processing" ? "Procesando" : "Listo (demo)"}</span>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-dk-oro/40 px-5 py-3.5">
+            <p className="text-[11px] leading-5 text-dk-humo">
+              Estado: <span className="font-semibold text-dk-oro-tinta">{status === "idle" ? "En espera" : status === "processing" ? "Procesando" : "Listo (demo)"}</span>
               {" "}· La generación real requiere conectar la API externa de video.
             </p>
             <Button variant="outline" size="sm" disabled title="Disponible al conectar la API externa de video">
@@ -1154,14 +1154,14 @@ function VideoTab({ notify }: { notify: (m: string) => void }) {
         </section>
 
         {history.length > 0 && (
-          <section aria-label="Historial de videos" className="rounded-2xl border border-[#c7a45a]/15 bg-[#11182b]/50 p-5">
-            <h3 className="text-[11px] font-semibold uppercase tracking-[.18em] text-[#e9e2d2]/50">Generados en esta sesión</h3>
+          <section aria-label="Historial de videos" className="rounded-2xl border border-dk-oro/40 bg-white/50 p-5">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[.18em] text-dk-humo">Generados en esta sesión</h3>
             <ul className="mt-3 space-y-2.5">
               {history.map((item, i) => (
-                <li key={`${item.date}-${i}`} className="flex items-start justify-between gap-3 rounded-xl bg-white/[0.03] px-3.5 py-3">
+                <li key={`${item.date}-${i}`} className="flex items-start justify-between gap-3 rounded-xl bg-white px-3.5 py-3">
                   <div className="min-w-0">
-                    <p className="truncate text-sm text-[#f7f2e7]/85" title={item.prompt}>“{item.prompt}”</p>
-                    <p className="mt-1 text-[11px] text-[#e9e2d2]/45">{item.style} · {item.date}</p>
+                    <p className="truncate text-sm text-dk-humo" title={item.prompt}>“{item.prompt}”</p>
+                    <p className="mt-1 text-[11px] text-dk-humo">{item.style} · {item.date}</p>
                   </div>
                   <Button variant="ghost" size="sm" onClick={() => { setPrompt(item.prompt); setStyle(item.style); reset(); }}>
                     Reutilizar
@@ -1223,8 +1223,8 @@ export function InventarioClient() {
       {/* Encabezado */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-sm font-medium text-[#d8bc7f]">Holistic Store · Administración</p>
-          <h1 className="mt-1 font-display text-3xl font-semibold text-[#f7f2e7]">Inventario</h1>
+          <p className="text-[11px] font-semibold uppercase tracking-[.22em] text-dk-oro-tinta">Holistic Store · Administración</p>
+          <h1 className="mt-1 font-display text-3xl font-normal text-dk-cafe">Inventario</h1>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" onClick={loadProducts} disabled={loading} title="Recargar inventario">
@@ -1236,7 +1236,7 @@ export function InventarioClient() {
               notify={notify}
               onSaved={loadProducts}
               trigger={
-                <span className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#d8bc7f] via-[#c7a45a] to-[#e3c57c] px-4 text-sm font-semibold text-[#11182b] shadow-[0_10px_30px_-14px_rgba(199,164,90,.7)] transition hover:brightness-110">
+                <span className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#d6b377] via-dk-oro to-[#d6b377] px-4 text-sm font-semibold text-dk-cafe shadow-[0_10px_30px_-14px_rgba(199,164,90,.7)] transition hover:brightness-110">
                   <Plus size={16} /> Nuevo producto
                 </span>
               }
@@ -1258,11 +1258,11 @@ export function InventarioClient() {
               onClick={() => setTab(id)}
               className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-medium transition ${
                 active
-                  ? "border border-[#c7a45a]/55 bg-[#c7a45a]/18 text-[#f7f2e7] shadow-sm"
-                  : "border border-transparent bg-white/[0.04] text-[#e9e2d2]/60 hover:bg-white/[0.07] hover:text-[#f7f2e7]"
+                  ? "border border-dk-oro/55 bg-dk-oro/18 text-dk-cafe shadow-sm"
+                  : "border border-transparent bg-white text-dk-humo hover:bg-dk-arena/60 hover:text-dk-cafe"
               }`}
             >
-              <Icon size={16} className={active ? "text-[#e3c57c]" : ""} />
+              <Icon size={16} className={active ? "text-dk-oro-tinta" : ""} />
               {label}
             </button>
           );
@@ -1270,10 +1270,10 @@ export function InventarioClient() {
       </div>
 
       {error && tab === "inventario" ? (
-        <div className="grid place-items-center rounded-2xl border border-dashed border-[#c7a45a]/20 bg-white/[0.025] px-6 py-16 text-center">
+        <div className="grid place-items-center rounded-2xl border border-dashed border-dk-oro/40 bg-white px-6 py-16 text-center">
           <div>
-            <p className="font-display text-xl text-[#f7f2e7]">No pudimos cargar el inventario</p>
-            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#e9e2d2]/55">{error}</p>
+            <p className="font-display text-xl text-dk-cafe">No pudimos cargar el inventario</p>
+            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-dk-humo">{error}</p>
             <Button variant="outline" className="mt-5" onClick={loadProducts}>
               <RefreshCw size={15} /> Reintentar
             </Button>
@@ -1290,8 +1290,8 @@ export function InventarioClient() {
 
       {/* Toast */}
       {toast && (
-        <p role="status" className="fixed bottom-6 left-1/2 z-[70] flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-[#c7a45a]/40 bg-[#0b1020]/95 px-5 py-3 text-sm text-[#f7f2e7] shadow-2xl backdrop-blur-xl">
-          <Check size={15} className="text-emerald-300" /> {toast}
+        <p role="status" className="fixed bottom-6 left-1/2 z-[70] flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-dk-linea bg-white px-5 py-3 text-sm text-dk-cafe shadow-2xl backdrop-blur-xl">
+          <Check size={15} className="text-[#22603a]" /> {toast}
         </p>
       )}
     </div>

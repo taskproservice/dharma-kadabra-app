@@ -29,32 +29,32 @@ const TEMPLATE_STYLES: Record<
   }
 > = {
   oro: {
-    card: "border-stone-200 bg-white hover:border-gold/50 hover:shadow-[0_12px_36px_rgba(0,0,0,0.06)]",
-    id: "text-ink-muted/70",
-    name: "text-ink",
-    description: "text-ink-muted",
-    price: "text-ink",
-    currencyChip: "border-stone-200 text-ink-muted",
+    card: "border-dk-linea bg-white hover:border-dk-oro/50 hover:shadow-[0_12px_36px_rgba(70,48,24,0.06)]",
+    id: "text-dk-humo/70",
+    name: "text-dk-cafe",
+    description: "text-dk-humo",
+    price: "text-dk-cafe",
+    currencyChip: "border-dk-linea text-dk-humo",
     /* Pastel beige */
     categoryChip: "bg-[#F3EDDF] text-[#6B5D4A]",
   },
   papiro: {
-    card: "border-stone-200 bg-white hover:border-gold/50 hover:shadow-[0_12px_36px_rgba(0,0,0,0.06)]",
-    id: "text-ink-muted/70",
-    name: "text-ink",
-    description: "text-ink-muted",
-    price: "text-ink",
-    currencyChip: "border-stone-200 text-ink-muted",
+    card: "border-dk-linea bg-white hover:border-dk-oro/50 hover:shadow-[0_12px_36px_rgba(70,48,24,0.06)]",
+    id: "text-dk-humo/70",
+    name: "text-dk-cafe",
+    description: "text-dk-humo",
+    price: "text-dk-cafe",
+    currencyChip: "border-dk-linea text-dk-humo",
     /* Pastel verde salvia */
     categoryChip: "bg-[#E8EDE0] text-[#4F5B43]",
   },
   fuego: {
-    card: "border-stone-200 bg-white hover:border-gold/50 hover:shadow-[0_12px_36px_rgba(0,0,0,0.06)]",
-    id: "text-ink-muted/70",
-    name: "text-ink",
-    description: "text-ink-muted",
-    price: "text-ink",
-    currencyChip: "border-stone-200 text-ink-muted",
+    card: "border-dk-linea bg-white hover:border-dk-oro/50 hover:shadow-[0_12px_36px_rgba(70,48,24,0.06)]",
+    id: "text-dk-humo/70",
+    name: "text-dk-cafe",
+    description: "text-dk-humo",
+    price: "text-dk-cafe",
+    currencyChip: "border-dk-linea text-dk-humo",
     /* Pastel blush */
     categoryChip: "bg-[#F4E8E0] text-[#7A4A33]",
   },
@@ -69,7 +69,7 @@ function CardImage({ product, template }: { product: StoreProduct; template: Sto
       : "linear-gradient(150deg, #FAF8F3, #F0EBE0)";
 
   return (
-    <div className="relative aspect-square w-full overflow-hidden bg-papyrus">
+    <div className="relative aspect-square w-full overflow-hidden bg-white">
       {!failed && product.imageUrl ? (
         <Image
           src={product.imageUrl}
@@ -86,7 +86,7 @@ function CardImage({ product, template }: { product: StoreProduct; template: Sto
           className="grid h-full w-full place-items-center"
           style={{ background: fallbackBg }}
         >
-          <span className="font-display text-6xl text-gold/50">✧</span>
+          <span className="font-display text-6xl text-dk-oro-tinta">✧</span>
         </div>
       )}
       <span
@@ -150,7 +150,7 @@ export function ProductCard({ product, template, isAuthenticated = false, tracka
 
   return (
     <article
-      className={`group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border p-3 shadow-[0_8px_30px_rgba(0,0,0,0.04)] transition-all duration-300 hover:-translate-y-1 ${styles.card}`}
+      className={`group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border p-3 shadow-[0_8px_30px_rgba(70,48,24,0.04)] transition-all duration-300 hover:-translate-y-1 ${styles.card}`}
     >
       <div className="overflow-hidden rounded-xl">
         <CardImage product={product} template={template} />
@@ -184,10 +184,10 @@ export function ProductCard({ product, template, isAuthenticated = false, tracka
             aria-disabled={outOfStock}
             onClick={handleBuy}
             aria-label={outOfStock ? `${product.name} agotado` : `Agregar ${product.name} al carrito`}
-            className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-gold px-2 py-2 text-[10px] font-semibold text-ink transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold ${
+            className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-dk-oro px-2 py-2 text-[10px] font-semibold text-dk-cafe transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dk-oro ${
               outOfStock
-                ? "cursor-not-allowed bg-stone-200 text-ink-muted"
-                : "cursor-pointer hover:bg-gold-light hover:shadow-[0_8px_20px_rgba(197,160,89,0.35)] active:scale-[0.99]"
+                ? "cursor-not-allowed bg-dk-arena text-dk-humo"
+                : "cursor-pointer hover:bg-dk-oro hover:shadow-[0_8px_20px_rgba(197,160,89,0.35)] active:scale-[0.99]"
             }`}
           >
             <ShoppingCart size={14} className="shrink-0" aria-hidden="true" />

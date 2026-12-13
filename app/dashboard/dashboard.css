@@ -1,0 +1,184 @@
+/* ==========================================================================
+ *  DASHBOARD · TEMA CLARO
+ *
+ *  El reskin toma la paleta y las formas de `docs/fase-3/componentes/dk.css`
+ *  (crema `#F8F5F0`, arena `#EFE6D8`, oro `#C59B5F`, oro de tinta `#765421`,
+ *  café `#2C221E`, humo `#5D4F45`) y la aplica SOLO dentro de `.dkd`, el
+ *  contenedor del shell. Así el resto del sitio no cambia ni una letra.
+ *
+ *  Contrastes AA sobre crema `#F8F5F0` y sobre arena `#EFE6D8`:
+ *    café 14.25:1 / 12.53:1 · humo 7.23:1 / 6.36:1
+ *    oro de tinta 6.31:1 / 5.55:1
+ *  El oro puro `#C59B5F` (2.35:1) queda reservado a filetes, iconos
+ *  decorativos y fondos con texto café encima: nunca a texto suelto.
+ * ========================================================================== */
+
+.dkd {
+  --dkd-crema: #f8f5f0;
+  --dkd-arena: #efe6d8;
+  --dkd-oro: #c59b5f;
+  --dkd-oro-tinta: #765421;
+  --dkd-cafe: #2c221e;
+  --dkd-humo: #5d4f45;
+  --dkd-linea: rgba(197, 155, 95, 0.28);
+  --dkd-sombra-tarjeta: 0 26px 50px -40px rgba(70, 48, 24, 0.7);
+  --dkd-sombra-alta: 0 34px 56px -34px rgba(70, 48, 24, 0.55);
+
+  color-scheme: light;
+  background-color: var(--dkd-crema);
+  color: var(--dkd-cafe);
+}
+
+/* Foco visible en todo el panel: oro sobre claro, siempre perceptible. */
+.dkd :focus-visible {
+  outline: 2px solid var(--dkd-oro);
+  outline-offset: 3px;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Superficies                                                               */
+/* -------------------------------------------------------------------------- */
+
+/* `.glass-panel` era el cristal nocturno. En el panel es una tarjeta blanca
+   de esquinas generosas y sombra cálida, como `.dk-caja` del prototipo. */
+.dkd .glass-panel {
+  background: #ffffff;
+  background-image: none;
+  border: 1px solid var(--dkd-linea);
+  border-radius: 26px;
+  box-shadow: var(--dkd-sombra-tarjeta);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.dkd .glass-panel-hover:hover {
+  border-color: rgba(197, 155, 95, 0.55);
+  box-shadow: var(--dkd-sombra-alta);
+}
+
+/* Campos: fondo marfil, borde de oro suave y focus dorado. */
+.dkd .field-light {
+  background: #fffdf9;
+  border: 1px solid rgba(197, 155, 95, 0.32);
+  color: var(--dkd-cafe);
+}
+
+.dkd .field-light::placeholder {
+  color: #9c917e;
+}
+
+.dkd .field-light:focus {
+  background: #ffffff;
+  border-color: var(--dkd-oro);
+  box-shadow: 0 0 0 3px rgba(197, 155, 95, 0.18);
+}
+
+.dkd select.field-light option {
+  background: #ffffff;
+  color: var(--dkd-cafe);
+}
+
+/* Skeleton claro: barrido de arena, sin gris azulado. */
+.dkd .skeleton-shimmer {
+  background-color: #ede5d8;
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.75) 50%, rgba(255, 255, 255, 0) 100%);
+}
+
+/* -------------------------------------------------------------------------- */
+/*  FullCalendar · versión clara                                              */
+/*  `calendar-papiro` es nocturno en globals.css porque la agenda pública lo   */
+/*  comparte; aquí se reinterpreta en claro sin tocar aquel bloque.           */
+/* -------------------------------------------------------------------------- */
+
+.dkd .calendar-papiro .fc {
+  color: var(--dkd-cafe);
+  font-size: 13px;
+  --fc-border-color: rgba(197, 155, 95, 0.24);
+  --fc-page-bg-color: #ffffff;
+  --fc-today-bg-color: rgba(197, 155, 95, 0.1);
+  --fc-neutral-bg-color: #f8f5f0;
+  --fc-list-event-hover-bg-color: rgba(197, 155, 95, 0.12);
+  --fc-event-bg-color: var(--dkd-oro);
+  --fc-event-border-color: var(--dkd-oro);
+  --fc-event-text-color: var(--dkd-cafe);
+}
+
+.dkd .calendar-papiro .fc .fc-toolbar-title {
+  color: var(--dkd-cafe);
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 1.2rem;
+  font-weight: 400;
+  text-transform: capitalize;
+}
+
+.dkd .calendar-papiro .fc .fc-button {
+  border: 1px solid rgba(197, 155, 95, 0.45);
+  border-radius: 9px;
+  background: #ffffff;
+  color: var(--dkd-oro-tinta);
+  box-shadow: none;
+  text-transform: capitalize;
+}
+
+.dkd .calendar-papiro .fc .fc-button:hover,
+.dkd .calendar-papiro .fc .fc-button-primary:not(:disabled).fc-button-active {
+  border-color: var(--dkd-oro);
+  background: var(--dkd-oro);
+  color: var(--dkd-cafe);
+}
+
+.dkd .calendar-papiro .fc .fc-col-header-cell-cushion,
+.dkd .calendar-papiro .fc .fc-daygrid-day-number,
+.dkd .calendar-papiro .fc .fc-timegrid-slot-label-cushion {
+  color: var(--dkd-humo);
+}
+
+.dkd .calendar-papiro .fc .fc-day-today {
+  background: rgba(197, 155, 95, 0.1);
+}
+
+.dkd .calendar-papiro .fc .fc-event {
+  border-color: var(--dkd-oro);
+  background: var(--dkd-oro);
+  color: var(--dkd-cafe);
+  font-weight: 600;
+}
+
+.dkd .calendar-papiro .fc .fc-scrollgrid {
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Detalles                                                                  */
+/* -------------------------------------------------------------------------- */
+
+/* Barra de desplazamiento cálida. */
+.dkd ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.dkd ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dkd ::-webkit-scrollbar-thumb {
+  border: 3px solid var(--dkd-crema);
+  border-radius: 99px;
+  background: rgba(197, 155, 95, 0.4);
+}
+
+.dkd ::-webkit-scrollbar-thumb:hover {
+  background: rgba(197, 155, 95, 0.6);
+}
+
+.dkd ::selection {
+  background: rgba(197, 155, 95, 0.35);
+  color: var(--dkd-cafe);
+}
+
+/* La llama de Cozy mantiene su naranja, solo se le da un halo claro. */
+.dkd .cozy-flame-live {
+  filter: drop-shadow(0 6px 14px rgba(255, 122, 26, 0.35));
+}

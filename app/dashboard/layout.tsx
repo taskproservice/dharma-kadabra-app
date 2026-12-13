@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { DashboardShell } from "../../components/dashboard/dashboard-shell";
+import "./dashboard.css";
 import { DASHBOARD_HOME_BY_ROLE, ROLE_PREVIEW_COOKIE, getStaffPrincipal, parseRole, type Role } from "../../lib/rbac";
 
 /**

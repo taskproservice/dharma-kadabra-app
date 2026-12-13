@@ -2,7 +2,9 @@
  * dk.css · Fase 3 (docs/fase-3/componentes/dk.css), con dos renombres:
  * `.mini` → `.dk-thumb` y `.cant` → `.dk-cant`, sus únicas clases sin prefijo,
  * para que no puedan afectar a otras pantallas al compartir el bundle.
- * Todo lo demás vive bajo `.dk`. Se usa SOLO en `/tienda-nueva` y `/panel`.
+ * Todo lo demás vive bajo `.dk`. Se usa SOLO en `/tienda`; el panel real
+ * (`/dashboard/*`) tiene su propia hoja, `app/dashboard/dashboard.css`, con la
+ * misma paleta.
  */
 .dk{--crema:#F8F5F0;--arena:#EFE6D8;--oro:#C59B5F;--oro-t:#765421;--cafe:#2C221E;--humo:#5d4f45;--linea:rgba(197,155,95,.32);
 --serif:var(--font-serif,'Playfair Display',Georgia,serif);--sans:var(--font-sans,'Inter',system-ui,sans-serif);--pad:clamp(20px,6vw,104px);

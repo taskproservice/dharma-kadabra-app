@@ -361,9 +361,9 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
     <div className="mx-auto max-w-7xl space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-medium text-[#d8bc7f]">Panel Marketing · Community Manager</p>
-          <h1 className="mt-1 font-display text-3xl font-semibold text-[#f7f2e7]">Inventario y visibilidad</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#e9e2d2]/55">
+          <p className="text-[11px] font-semibold uppercase tracking-[.22em] text-dk-oro-tinta">Panel Marketing · Community Manager</p>
+          <h1 className="mt-1 font-display text-3xl font-normal text-dk-cafe">Inventario y visibilidad</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-dk-humo">
             Sube piezas con SKU e imagen, controla qué aparece en la tienda pública y prepara el catálogo para Meta.
           </p>
         </div>
@@ -381,11 +381,11 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
               <CardDescription>Visitas a la tienda</CardDescription>
               <CardTitle className="mt-2 font-display text-3xl">{analytics.totalVisits}</CardTitle>
             </div>
-            <span className="grid size-11 place-items-center rounded-xl border border-[#c7a45a]/30 bg-[#c7a45a]/10 text-[#d8bc7f]">
+            <span className="grid size-11 place-items-center rounded-xl border border-dk-oro/40 bg-dk-oro/10 text-dk-oro-tinta">
               <ShoppingBag size={20} />
             </span>
           </CardHeader>
-          <CardContent><p className="text-xs text-[#e9e2d2]/45">{analytics.visitsLast7Days} en los últimos 7 días.</p></CardContent>
+          <CardContent><p className="text-xs text-dk-humo">{analytics.visitsLast7Days} en los últimos 7 días.</p></CardContent>
         </Card>
         <Card>
           <CardHeader className="flex-row items-center justify-between">
@@ -393,11 +393,11 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
               <CardDescription>Producto más visto</CardDescription>
               <CardTitle className="mt-2 truncate font-display text-2xl">{topProduct?.name ?? "Sin datos"}</CardTitle>
             </div>
-            <span className="grid size-11 place-items-center rounded-xl border border-[#c7a45a]/30 bg-[#c7a45a]/10 text-[#d8bc7f]">
+            <span className="grid size-11 place-items-center rounded-xl border border-dk-oro/40 bg-dk-oro/10 text-dk-oro-tinta">
               <BarChart3 size={20} />
             </span>
           </CardHeader>
-          <CardContent><p className="text-xs text-[#e9e2d2]/45">{topProduct ? `${topProduct.views} vistas acumuladas.` : "Las vistas de ficha aparecerán aquí."}</p></CardContent>
+          <CardContent><p className="text-xs text-dk-humo">{topProduct ? `${topProduct.views} vistas acumuladas.` : "Las vistas de ficha aparecerán aquí."}</p></CardContent>
         </Card>
         <Card>
           <CardHeader className="flex-row items-center justify-between">
@@ -405,11 +405,11 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
               <CardDescription>Piezas agotadas</CardDescription>
               <CardTitle className="mt-2 font-display text-3xl">{outCount}</CardTitle>
             </div>
-            <span className={`grid size-11 place-items-center rounded-xl border ${outCount > 0 ? "border-amber-400/35 bg-amber-400/10 text-amber-300" : "border-emerald-400/30 bg-emerald-400/10 text-emerald-300"}`}>
+            <span className={`grid size-11 place-items-center rounded-xl border ${outCount > 0 ? "border-[#c08a2a]/45 bg-[#f9f1dd] text-[#72520f]" : "border-[#2f7a4f]/35 bg-[#eaf4ec] text-[#22603a]"}`}>
               <Package size={20} />
             </span>
           </CardHeader>
-          <CardContent><p className="text-xs text-[#e9e2d2]/45">Con stock en 0 la tienda muestra «Agotado» sola.</p></CardContent>
+          <CardContent><p className="text-xs text-dk-humo">Con stock en 0 la tienda muestra «Agotado» sola.</p></CardContent>
         </Card>
       </section>
 
@@ -417,17 +417,17 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
       <Card>
         <CardContent className="flex flex-wrap items-center justify-between gap-4 p-6">
           <div className="flex min-w-0 items-start gap-4">
-            <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-[#c7a45a]/30 bg-[#c7a45a]/10 text-[#d8bc7f]">
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-dk-oro/40 bg-dk-oro/10 text-dk-oro-tinta">
               <FileSpreadsheet size={20} />
             </span>
             <div className="min-w-0">
-              <p className="font-display text-lg text-[#f7f2e7]">Exportar catálogo para Meta (CSV)</p>
-              <p className="mt-1 max-w-2xl text-xs leading-5 text-[#e9e2d2]/50">
+              <p className="font-display text-lg text-dk-cafe">Exportar catálogo para Meta (CSV)</p>
+              <p className="mt-1 max-w-2xl text-xs leading-5 text-dk-humo">
                 Genera el archivo con las columnas <span className="font-mono">id, title, description, availability,
                 condition, price, link, image_link, brand</span> para subirlo a Meta Commerce Manager
                 (Facebook/Instagram). El <span className="font-mono">id</span> es el SKU de cada pieza.
               </p>
-              <p className="mt-2 text-[11px] uppercase tracking-[.14em] text-[#d8bc7f]/80">
+              <p className="mt-2 text-[11px] uppercase tracking-[.14em] text-dk-oro-tinta/80">
                 {metaReadyCount} de {products.length} piezas listas · las ocultas o sin imagen se omiten
               </p>
             </div>
@@ -442,11 +442,11 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
       {/* Alta / edición de producto */}
       {isFormOpen && (
         <Card className="overflow-hidden">
-          <CardHeader className="border-b border-[#c7a45a]/15">
+          <CardHeader className="border-b border-dk-oro/40">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <CardTitle className="flex items-center gap-2">
-                  <Tag size={18} className="text-gold" />
+                  <Tag size={18} className="text-dk-oro-tinta" />
                   {isEditing ? "Editar producto" : "Nuevo producto"}
                 </CardTitle>
                 <CardDescription>
@@ -457,7 +457,7 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
                 type="button"
                 onClick={closeForm}
                 aria-label="Cerrar formulario"
-                className="grid size-9 place-items-center rounded-lg border border-[#c7a45a]/25 text-[#e9e2d2]/60 transition hover:bg-white/[0.06] hover:text-[#f7f2e7]"
+                className="grid size-9 place-items-center rounded-lg border border-dk-oro/40 text-dk-humo transition hover:bg-dk-arena/60 hover:text-dk-cafe"
               >
                 <X size={16} />
               </button>
@@ -467,7 +467,7 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
             <form onSubmit={saveProduct} className="grid gap-6 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
               {/* Imagen · Drag & Drop + vista previa */}
               <div className="space-y-3">
-                <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-[#e9e2d2]/55">Imagen del producto</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-dk-humo">Imagen del producto</p>
                 <div
                   onDragOver={(event) => {
                     event.preventDefault();
@@ -477,8 +477,8 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
                   onDrop={handleDrop}
                   className={`relative grid aspect-square w-full place-items-center overflow-hidden rounded-2xl border-2 border-dashed transition ${
                     isDragging
-                      ? "border-[#e3c57c] bg-[#c7a45a]/15"
-                      : "border-[#c7a45a]/30 bg-white/[0.03] hover:border-[#c7a45a]/55"
+                      ? "border-[#765421] bg-dk-oro/15"
+                      : "border-dk-oro/40 bg-white hover:border-dk-oro/55"
                   }`}
                 >
                   {previewSrc ? (
@@ -488,21 +488,21 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
                         type="button"
                         onClick={clearImage}
                         aria-label="Quitar imagen"
-                        className="absolute right-2 top-2 grid size-8 place-items-center rounded-lg border border-black/40 bg-[#0b1020]/85 text-[#e9e2d2]/80 backdrop-blur transition hover:text-white"
+                        className="absolute right-2 top-2 grid size-8 place-items-center rounded-lg border border-black/40 bg-white/90 text-dk-humo backdrop-blur transition hover:text-dk-cafe"
                       >
                         <X size={14} />
                       </button>
-                      <span className="pointer-events-none absolute bottom-2 left-2 rounded-full bg-[#0b1020]/85 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[.14em] text-[#e3c57c] backdrop-blur">
+                      <span className="pointer-events-none absolute bottom-2 left-2 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[.14em] text-dk-oro-tinta backdrop-blur">
                         {preview ? "Vista previa · sin guardar" : "Imagen actual"}
                       </span>
                     </>
                   ) : (
                     <div className="px-6 text-center">
-                      <span className="mx-auto grid size-12 place-items-center rounded-xl border border-[#c7a45a]/30 bg-[#c7a45a]/10 text-[#d8bc7f]">
+                      <span className="mx-auto grid size-12 place-items-center rounded-xl border border-dk-oro/40 bg-dk-oro/10 text-dk-oro-tinta">
                         <ImagePlus size={22} />
                       </span>
-                      <p className="mt-3 text-sm font-semibold text-[#f7f2e7]">Arrastra tu foto aquí</p>
-                      <p className="mt-1 text-xs leading-5 text-[#e9e2d2]/50">JPEG, PNG o WebP · máximo 5 MB</p>
+                      <p className="mt-3 text-sm font-semibold text-dk-cafe">Arrastra tu foto aquí</p>
+                      <p className="mt-1 text-xs leading-5 text-dk-humo">JPEG, PNG o WebP · máximo 5 MB</p>
                       <Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => fileInputRef.current?.click()}>
                         <UploadCloud size={14} /> Elegir archivo
                       </Button>
@@ -526,14 +526,14 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
                 )}
 
                 {file && (
-                  <p className="flex items-center gap-1.5 rounded-lg bg-white/[0.05] px-2.5 py-1.5 text-xs text-[#e9e2d2]/70">
-                    <Check size={12} className="text-emerald-300" />
+                  <p className="flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-xs text-dk-humo">
+                    <Check size={12} className="text-[#22603a]" />
                     <span className="truncate">{file.name}</span>
-                    <span className="shrink-0 text-[#e9e2d2]/40">· {(file.size / 1024).toFixed(0)} KB</span>
+                    <span className="shrink-0 text-dk-humo">· {(file.size / 1024).toFixed(0)} KB</span>
                   </p>
                 )}
 
-                <label className="block space-y-1.5 text-xs font-semibold text-[#e9e2d2]/60">
+                <label className="block space-y-1.5 text-xs font-semibold text-dk-humo">
                   …o URL de la imagen
                   <Input
                     value={form.imageUrl}
@@ -542,7 +542,7 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
                     className="font-mono text-xs"
                   />
                 </label>
-                <p className="text-[11px] leading-4 text-[#e9e2d2]/40">
+                <p className="text-[11px] leading-4 text-dk-humo">
                   Se guarda la URL pública devuelta por Vercel Blob al guardar el producto.
                 </p>
               </div>
@@ -550,7 +550,7 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
               {/* Datos del producto */}
               <div className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <label className="space-y-1.5 text-xs font-semibold text-[#e9e2d2]/60">
+                  <label className="space-y-1.5 text-xs font-semibold text-dk-humo">
                     SKU *
                     <Input
                       value={form.sku}
@@ -562,11 +562,11 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
                       spellCheck={false}
                       className="font-mono uppercase tracking-[.08em]"
                     />
-                    <span className="block text-[11px] font-normal leading-4 text-[#e9e2d2]/45">
+                    <span className="block text-[11px] font-normal leading-4 text-dk-humo">
                       Identificador único para sincronización con Meta
                     </span>
                   </label>
-                  <label className="space-y-1.5 text-xs font-semibold text-[#e9e2d2]/60">
+                  <label className="space-y-1.5 text-xs font-semibold text-dk-humo">
                     Nombre del producto *
                     <Input
                       value={form.name}
@@ -575,13 +575,13 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
                       maxLength={160}
                       required
                     />
-                    <span className="block text-[11px] font-normal leading-4 text-[#e9e2d2]/45">
+                    <span className="block text-[11px] font-normal leading-4 text-dk-humo">
                       Aparece como título en la tienda y en Meta.
                     </span>
                   </label>
                 </div>
 
-                <label className="block space-y-1.5 text-xs font-semibold text-[#e9e2d2]/60">
+                <label className="block space-y-1.5 text-xs font-semibold text-dk-humo">
                   Descripción del producto
                   <textarea
                     value={form.description}
@@ -589,21 +589,21 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
                     rows={4}
                     maxLength={500}
                     placeholder="Cuarzo pulido · claridad y enfoque. Piedra consagrada en luna llena…"
-                    className="field-dark w-full rounded-xl px-3 py-2.5 text-sm leading-6"
+                    className="field-light w-full rounded-xl px-3 py-2.5 text-sm leading-6"
                   />
-                  <span className="flex items-center justify-between text-[11px] font-normal leading-4 text-[#e9e2d2]/45">
+                  <span className="flex items-center justify-between text-[11px] font-normal leading-4 text-dk-humo">
                     <span>Descripción mágica/energética que se muestra en la tienda.</span>
                     <span className="font-mono">{form.description.length}/500</span>
                   </span>
                 </label>
 
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  <label className="space-y-1.5 text-xs font-semibold text-[#e9e2d2]/60">
+                  <label className="space-y-1.5 text-xs font-semibold text-dk-humo">
                     Categoría
                     <select
                       value={form.category}
                       onChange={(event) => patch("category", event.target.value)}
-                      className="field-dark h-10 w-full rounded-xl px-3 text-sm"
+                      className="field-light h-10 w-full rounded-xl px-3 text-sm"
                     >
                       {ADMIN_CATEGORIES.map((category) => (
                         <option key={category} value={category}>{category}</option>
@@ -611,11 +611,11 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
                     </select>
                   </label>
 
-                  <div className="space-y-1.5 text-xs font-semibold text-[#e9e2d2]/60">
+                  <div className="space-y-1.5 text-xs font-semibold text-dk-humo">
                     <label htmlFor="product-price">Precio unitario</label>
                     <div className="flex items-stretch gap-2">
                       <div className="relative flex-1">
-                        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[#d8bc7f]">$</span>
+                        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-dk-oro-tinta">$</span>
                         <Input
                           id="product-price"
                           type="number"
@@ -629,16 +629,16 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
                           required
                         />
                       </div>
-                      <span className="grid shrink-0 place-items-center rounded-xl border border-[#c7a45a]/30 bg-[#c7a45a]/10 px-3 text-[11px] font-bold tracking-[.12em] text-[#e3c57c]">
+                      <span className="grid shrink-0 place-items-center rounded-xl border border-dk-oro/40 bg-dk-oro/10 px-3 text-[11px] font-bold tracking-[.12em] text-dk-oro-tinta">
                         MXN
                       </span>
                     </div>
-                    <span className="block text-[11px] font-normal leading-4 text-[#e9e2d2]/45">
+                    <span className="block text-[11px] font-normal leading-4 text-dk-humo">
                       {Number(form.price) > 0 ? formatPrice(Number(form.price) || 0, "MXN") : "Precio de venta al público."}
                     </span>
                   </div>
 
-                  <label className="space-y-1.5 text-xs font-semibold text-[#e9e2d2]/60">
+                  <label className="space-y-1.5 text-xs font-semibold text-dk-humo">
                     Stock
                     <Input
                       type="number"
@@ -650,17 +650,17 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
                       placeholder="10"
                       className="font-mono"
                     />
-                    <span className="block text-[11px] font-normal leading-4 text-[#e9e2d2]/45">
+                    <span className="block text-[11px] font-normal leading-4 text-dk-humo">
                       En 0 la tienda marca la pieza como «Agotado».
                     </span>
                   </label>
                 </div>
 
                 {/* Visibilidad On/Off */}
-                <div className="flex items-center justify-between gap-4 rounded-xl border border-[#c7a45a]/20 bg-white/[0.03] px-4 py-3">
+                <div className="flex items-center justify-between gap-4 rounded-xl border border-dk-oro/40 bg-white px-4 py-3">
                   <div>
-                    <p className="text-sm font-semibold text-[#f7f2e7]">Visibilidad en la tienda</p>
-                    <p className="mt-0.5 text-xs text-[#e9e2d2]/50">
+                    <p className="text-sm font-semibold text-dk-cafe">Visibilidad en la tienda</p>
+                    <p className="mt-0.5 text-xs text-dk-humo">
                       {form.isVisible ? "La pieza se muestra en la tienda pública." : "Oculta: no aparece en la tienda ni en el catálogo de Meta."}
                     </p>
                   </div>
@@ -671,11 +671,11 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
                     aria-label="Visibilidad del producto"
                     onClick={() => patch("isVisible", !form.isVisible)}
                     className={`relative h-7 w-12 shrink-0 rounded-full border transition ${
-                      form.isVisible ? "border-emerald-400/40 bg-emerald-400/25" : "border-white/15 bg-white/10"
+                      form.isVisible ? "border-[#2f7a4f]/45 bg-emerald-400/25" : "border-dk-linea bg-white"
                     }`}
                   >
                     <span
-                      className={`absolute top-0.5 grid size-6 place-items-center rounded-full bg-papyrus text-obsidian shadow transition-all ${
+                      className={`absolute top-0.5 grid size-6 place-items-center rounded-full bg-white text-dk-cafe shadow transition-all ${
                         form.isVisible ? "left-[22px]" : "left-0.5"
                       }`}
                     >
@@ -685,7 +685,7 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
                 </div>
 
                 {formError && (
-                  <p role="alert" className="rounded-xl border border-red-400/25 bg-red-500/10 px-3 py-2 text-xs leading-5 text-red-300">
+                  <p role="alert" className="rounded-xl border border-[#c8694b]/40 bg-[#f9ece8] px-3 py-2 text-xs leading-5 text-[#8a3522]">
                     {formError}
                   </p>
                 )}
@@ -716,7 +716,7 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
           </div>
           <div className="flex items-center gap-2">
             <div className="relative">
-              <Search size={15} className="absolute left-3 top-3 text-[#e9e2d2]/40" />
+              <Search size={15} className="absolute left-3 top-3 text-dk-humo" />
               <Input
                 className="w-56 pl-9"
                 placeholder="Buscar SKU o pieza…"
@@ -734,15 +734,15 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
           {loading ? (
             <div className="space-y-2 p-4">
               {Array.from({ length: 5 }).map((_, index) => (
-                <div key={index} className="h-14 animate-pulse rounded-xl bg-white/[0.04]" />
+                <div key={index} className="h-14 animate-pulse rounded-xl bg-dk-arena" />
               ))}
             </div>
           ) : filtered.length === 0 ? (
             <div className="grid place-items-center px-6 py-16 text-center">
               <div>
-                <Package size={26} className="mx-auto text-[#d8bc7f]" />
-                <p className="mt-3 font-display text-xl text-[#f7f2e7]">Sin productos por aquí</p>
-                <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#e9e2d2]/55">
+                <Package size={26} className="mx-auto text-dk-oro-tinta" />
+                <p className="mt-3 font-display text-xl text-dk-cafe">Sin productos por aquí</p>
+                <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-dk-humo">
                   {products.length === 0
                     ? "Crea tu primera pieza con «Nuevo producto»: SKU, descripción, imagen y precio."
                     : "Ninguna pieza coincide con tu búsqueda."}
@@ -758,7 +758,7 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
             <div className="overflow-x-auto">
               <table className="w-full min-w-[860px] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#c7a45a]/15 text-[10px] font-semibold uppercase tracking-[.14em] text-[#e9e2d2]/45">
+                  <tr className="border-b border-dk-oro/40 text-[10px] font-semibold uppercase tracking-[.14em] text-dk-humo">
                     <th className="px-4 py-3">SKU</th>
                     <th className="px-4 py-3">Producto</th>
                     <th className="px-4 py-3 text-center">Piezas</th>
@@ -767,35 +767,35 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
                     <th className="px-4 py-3 text-right">Acciones</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#c7a45a]/8">
+                <tbody className="divide-y divide-dk-linea">
                   {filtered.map((product) => (
-                    <tr key={product.id} className="align-middle transition hover:bg-white/[0.02]">
+                    <tr key={product.id} className="align-middle transition hover:bg-dk-arena/60">
                       <td className="px-4 py-3">
-                        <span className="rounded-md border border-[#c7a45a]/25 bg-[#c7a45a]/10 px-2 py-1 font-mono text-[11px] font-semibold tracking-[.06em] text-[#e3c57c]">
+                        <span className="rounded-md border border-dk-oro/40 bg-dk-oro/10 px-2 py-1 font-mono text-[11px] font-semibold tracking-[.06em] text-dk-oro-tinta">
                           {product.sku}
                         </span>
                       </td>
                       <td className="max-w-[300px] px-4 py-3">
                         <div className="flex items-center gap-3">
-                          <div className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg border border-[#c7a45a]/20 bg-[#1c2438]">
+                          <div className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg border border-dk-oro/40 bg-[#EFE6D8]">
                             {product.imageUrl ? (
                               <Image src={product.imageUrl} alt="" fill sizes="40px" className="object-cover" />
                             ) : (
-                              <span className="text-[#d8bc7f]">✧</span>
+                              <span className="text-dk-oro-tinta">✧</span>
                             )}
                           </div>
                           <div className="min-w-0">
-                            <p className="truncate font-semibold text-[#f7f2e7]">{product.name}</p>
-                            <p className="truncate text-xs text-[#e9e2d2]/50">{product.description || product.category}</p>
+                            <p className="truncate font-semibold text-dk-cafe">{product.name}</p>
+                            <p className="truncate text-xs text-dk-humo">{product.description || product.category}</p>
                           </div>
                         </div>
                       </td>
                       <td className="px-4 py-3 text-center">
-                        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${product.stock <= 0 ? "bg-red-500/15 text-red-300" : product.stock <= 5 ? "bg-amber-400/15 text-amber-300" : "bg-emerald-400/10 text-emerald-300"}`}>
+                        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${product.stock <= 0 ? "bg-[#f5e3de] text-[#8a3522]" : product.stock <= 5 ? "bg-[#f7ecd3] text-[#72520f]" : "bg-[#eaf4ec] text-[#22603a]"}`}>
                           {product.stock <= 0 ? "Agotado" : product.stock}
                         </span>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-right font-semibold text-[#e3c57c]">{formatPrice(product.price, product.currency)}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-right font-semibold text-dk-oro-tinta">{formatPrice(product.price, product.currency)}</td>
                       <td className="px-4 py-3 text-center">
                         <button
                           type="button"
@@ -806,8 +806,8 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
                           title={product.isVisible ? "Visible en la tienda · clic para ocultar" : "Oculto de la tienda · clic para mostrar"}
                           className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider transition disabled:opacity-50 ${
                             product.isVisible
-                              ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-300 hover:bg-emerald-400/20"
-                              : "border-white/15 bg-white/[0.05] text-[#e9e2d2]/45 hover:bg-white/[0.08]"
+                              ? "border-[#2f7a4f]/45 bg-[#eaf4ec] text-[#22603a] hover:bg-emerald-400/20"
+                              : "border-dk-linea bg-white text-dk-humo hover:bg-dk-arena/60"
                           }`}
                         >
                           {busyId === product.id ? <Loader2 size={12} className="animate-spin" /> : product.isVisible ? <Eye size={12} /> : <EyeOff size={12} />}
@@ -820,7 +820,7 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
                             type="button"
                             onClick={() => openEdit(product)}
                             title={`Editar ${product.name}`}
-                            className="grid size-8 place-items-center rounded-lg border border-[#c7a45a]/25 text-[#e3c57c]/85 transition hover:bg-[#c7a45a]/15"
+                            className="grid size-8 place-items-center rounded-lg border border-dk-oro/40 text-dk-oro-tinta/85 transition hover:bg-dk-oro/15"
                           >
                             <Pencil size={14} />
                           </button>
@@ -829,7 +829,7 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
                             onClick={() => remove(product)}
                             disabled={busyId === product.id}
                             title={`Eliminar ${product.name}`}
-                            className="grid size-8 place-items-center rounded-lg border border-red-400/25 text-red-300/80 transition hover:bg-red-500/15 disabled:opacity-40"
+                            className="grid size-8 place-items-center rounded-lg border border-[#c8694b]/40 text-[#8a3522] transition hover:bg-[#f5e3de] disabled:opacity-40"
                           >
                             <Trash2 size={14} />
                           </button>
@@ -845,8 +845,8 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
       </Card>
 
       {toast && (
-        <p role="status" className="fixed bottom-6 left-1/2 z-[70] flex max-w-[92vw] -translate-x-1/2 items-center gap-2 rounded-full border border-[#c7a45a]/40 bg-[#0b1020]/95 px-5 py-3 text-sm text-[#f7f2e7] shadow-2xl backdrop-blur-xl">
-          <Check size={15} className="shrink-0 text-emerald-300" /> <span className="truncate">{toast}</span>
+        <p role="status" className="fixed bottom-6 left-1/2 z-[70] flex max-w-[92vw] -translate-x-1/2 items-center gap-2 rounded-full border border-dk-linea bg-white px-5 py-3 text-sm text-dk-cafe shadow-2xl backdrop-blur-xl">
+          <Check size={15} className="shrink-0 text-[#22603a]" /> <span className="truncate">{toast}</span>
         </p>
       )}
     </div>
