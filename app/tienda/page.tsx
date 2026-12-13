@@ -1,10 +1,10 @@
 /**
  * Tienda · Dharma Kadabra 2027
  *
- * Diseño de la Fase 3 (el que se revisó en `/tienda-nueva`) sobre el catálogo
- * REAL: `getStorefrontCatalog()` lee de Prisma las piezas publicadas y visibles
- * y, si la base de datos falla, devuelve el respaldo con un error normalizado
- * para que la tienda nunca se caiga.
+ * Rediseño maestro (`docs/STORE_2027_MASTER.md`) sobre el catálogo REAL:
+ * `getStorefrontCatalog()` lee de Prisma las piezas publicadas y visibles y, si
+ * la base de datos falla, devuelve el respaldo con un error normalizado para
+ * que la tienda nunca se caiga.
  *
  * El carrito es el del sitio (`stores/cart.ts` + `DkCartDrawer`), que cierra el
  * pedido por WhatsApp con el número comercial (`NEXT_PUBLIC_STORE_WHATSAPP`).
@@ -16,12 +16,12 @@ import type { Metadata } from "next";
 import { SiteFooter } from "@/components/dk/site-footer";
 import { SiteHeader } from "@/components/dk/site-header";
 import { DkToastProvider } from "@/components/dk/ui";
-import { HeroTienda } from "@/components/store/hero-tienda";
 import { TiendaReal } from "@/components/store/tienda-real";
+import type { EscenaId } from "@/components/store/escenas";
 import { isMaintenanceMode } from "@/lib/maintenance";
 import { getStorefrontCatalog, recordStoreVisit } from "@/modules/holistic-store/data";
 import "../fase3.css";
-// Rediseño 2027: hero, rail y tarjetas. Paleta cerrada, sin colores nuevos.
+// Rediseño 2027: hero ritual, rejilla editorial y tarjetas. Paleta cerrada.
 import "../tienda-2027.css";
 
 export const dynamic = "force-dynamic";
@@ -39,6 +39,16 @@ export default async function TiendaPage() {
 
   const mantenimiento = await isMaintenanceMode().catch(() => false);
 
+  // Clips opcionales del hero, uno por escena. Sin variables, cada escena usa
+  // su foto real; con ellas, el video sustituye a la foto sin tocar el código.
+  const videos: Partial<Record<EscenaId, string>> = {
+    runas: process.env.NEXT_PUBLIC_STORE_HERO_VIDEO_RUNAS?.trim() || undefined,
+    pulseras: process.env.NEXT_PUBLIC_STORE_HERO_VIDEO_PULSERAS?.trim() || undefined,
+    collares: process.env.NEXT_PUBLIC_STORE_HERO_VIDEO_COLLARES?.trim() || undefined,
+    tarot: process.env.NEXT_PUBLIC_STORE_HERO_VIDEO_TAROT?.trim() || undefined,
+    limpieza: process.env.NEXT_PUBLIC_STORE_HERO_VIDEO_LIMPIEZA?.trim() || undefined,
+  };
+
   return (
     <DkToastProvider>
       <SiteHeader />
@@ -53,12 +63,19 @@ export default async function TiendaPage() {
           </section>
         ) : (
           <>
-            <HeroTienda
-              videoSrc={process.env.NEXT_PUBLIC_STORE_HERO_VIDEO?.trim() || undefined}
-              videoSrcMobile={process.env.NEXT_PUBLIC_STORE_HERO_VIDEO_MOBILE?.trim() || undefined}
-              posterSrc={process.env.NEXT_PUBLIC_STORE_HERO_POSTER?.trim() || undefined}
-            />
-            <Tienda />
+            <Tienda videos={videos} />
+
+            {/* Umbral: el respiro antes de las runas. La sección de Runas vive
+                en `/servicios/runas` y no se toca: aquí solo se invita a ella. */}
+            <section className="umbral" aria-labelledby="umbral-titulo">
+              <span className="umbral__hilo" aria-hidden="true" />
+              <p className="umbral__frase" id="umbral-titulo">
+                Antes de elegir, escucha.
+              </p>
+              <a className="umbral__enlace" href="/servicios/runas">
+                Consultar las runas
+              </a>
+            </section>
             {/* Los tres compromisos que ya tenía la tienda se conservan: son
                 texto de la casa, no adornos del prototipo. */}
             <section className="border-t border-dk-linea bg-dk-crema">
@@ -83,7 +100,7 @@ export default async function TiendaPage() {
   );
 }
 
-async function Tienda() {
+async function Tienda({ videos }: { videos?: Partial<Record<EscenaId, string>> }) {
   const { products, error, isFallback } = await getStorefrontCatalog();
 
   // El aviso es honesto y breve: no disfrazamos un respaldo de catálogo real,
@@ -94,5 +111,5 @@ async function Tienda() {
       ? "Catálogo de muestra mientras conectamos el inventario."
       : undefined;
 
-  return <TiendaReal productos={products} aviso={aviso} />;
+  return <TiendaReal productos={products} aviso={aviso} videos={videos} />;
 }

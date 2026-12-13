@@ -16,7 +16,8 @@ auditorías ya superadas) sigue disponible en el historial de Git.
 
 | Documento | Para qué sirve |
 | --- | --- |
-| [`tienda-2027.md`](./tienda-2027.md) | Rediseño de la tienda: hero, rail, ficha por SKU, pedestal 3D, cómo subir el video y qué queda pendiente |
+| [`tienda-2027.md`](./tienda-2027.md) | Tienda: hero ritual, tarjetas editoriales, ficha por SKU, pedestal 3D, cómo subir los clips y qué queda pendiente |
+| [`STORE_2027_MASTER.md`](./STORE_2027_MASTER.md) | Dirección de arte maestra del rediseño (hero, tarjetas, rejilla); se conserva como referencia |
 | [`STORE_REDESIGN_2027.md`](./STORE_REDESIGN_2027.md) | La especificación original del Ingeniero (se conserva como referencia) |
 | [`fase-4.md`](./fase-4.md) | Qué quedó conectado a la base de datos en el panel, decisiones «Próximamente» y checklist de prueba |
 | [`santuario-ancestral.md`](./santuario-ancestral.md) | Sistema visual de la landing: paleta, contrastes verificados y reglas de legibilidad |
