@@ -1,35 +1,27 @@
 "use client";
 
 /**
- * Catálogo de la tienda · Dharma Kadabra 2027
+ * Tienda · Dharma Kadabra 2027 (rediseño maestro)
  *
- * Estructura del documento del Ingeniero (`docs/STORE_REDESIGN_2027.md`):
+ * Ritmo de la página (`docs/STORE_2027_MASTER.md` §1):
+ *   1. Hero ritual      → cinco escenas a sangre, scroll horizontal pegado
+ *   2. La colección     → encabezado editorial, filtros de texto y rejilla
+ *   3. Estados          → vacío real, vacío de filtro y aviso de catálogo
  *
- *   StoreCatalog
- *   ├── StoreToolbar      filtros, búsqueda con debounce, orden, bolsa
- *   ├── FeaturedRail      selección horizontal con scroll-snap + flechas
- *   └── AllProductsGrid   «Ver todas las piezas»
- *
- * Lo que NO cambia respecto a la tienda anterior: los productos vienen del
- * servidor (`getStorefrontCatalog()`), el carrito es el mismo de todo el sitio
- * (`stores/cart.ts`) y la compra sigue cerrándose por WhatsApp en el
- * `DkCartDrawer`. Aquí no hay precios ni stock inventados: la tarjeta lee
- * `availability` y `price` del catálogo tal como llegan.
- *
- * Decisiones de interacción:
- *  · Agregar NO abre el cajón; confirma en el botón y ofrece «Ver bolsa» en un
- *    aviso `aria-live`. Abrir el panel solo cuando se pide respeta el
- *    descubrimiento y el documento lo exige explícitamente.
- *  · El rail nunca secuestra el scroll de la página: es horizontal, con
- *    `scroll-snap`, flechas accesibles y un botón real para ver toda la grilla.
+ * Lo que NO cambia: los productos llegan del servidor
+ * (`getStorefrontCatalog()`), el carrito es el mismo de todo el sitio
+ * (`stores/cart.ts`) y la compra se cierra por WhatsApp con el `DkCartDrawer`.
+ * Filtros, búsqueda, orden y bolsa se conservan; solo cambia su piel.
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { PiezaCard } from "@/components/store/pieza-card";
+import { HeroRitual } from "@/components/store/hero-ritual";
+import { RejillaEditorial } from "@/components/store/rejilla-editorial";
 import { STORE_CATEGORIES, type StoreProduct } from "@/modules/holistic-store/types";
 import { useCartStore } from "@/stores/cart";
 import { CHAKRAS } from "@/lib/chakras";
 import { DkButton } from "@/components/dk/ui";
+import type { EscenaId } from "@/components/store/escenas";
 
 type ProductoConChakra = StoreProduct & { chakra?: string };
 
@@ -42,13 +34,19 @@ const ORDENES: Array<{ id: Orden; label: string }> = [
   { id: "nombre", label: "Nombre: A–Z" },
 ];
 
+/** Piezas que se muestran al entrar; «Ver todas» revela el resto. */
+const VISIBLES = 12;
+
 export function TiendaReal({
   productos,
   aviso,
+  videos,
 }: {
   productos: ProductoConChakra[];
   /** Mensaje discreto cuando el catálogo viene del respaldo o hay un fallo. */
   aviso?: string;
+  /** Clips opcionales del hero, por escena. */
+  videos?: Partial<Record<EscenaId, string>>;
 }) {
   const [tipo, setTipo] = useState("Todo");
   const [chakra, setChakra] = useState("");
@@ -58,7 +56,6 @@ export function TiendaReal({
   const [verTodas, setVerTodas] = useState(false);
   const [avisoBolsa, setAvisoBolsa] = useState<string | null>(null);
 
-  const railRef = useRef<HTMLUListElement>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const add = useCartStore((state) => state.add);
@@ -109,6 +106,7 @@ export function TiendaReal({
   }, [productos, tipo, chakra, buscaAplicada, orden]);
 
   const hayFiltro = Boolean(buscaAplicada) || tipo !== "Todo" || Boolean(chakra);
+  const visibles = verTodas ? filtradas : filtradas.slice(0, VISIBLES);
 
   const limpiarFiltros = () => {
     setBusca("");
@@ -134,42 +132,49 @@ export function TiendaReal({
     toastTimer.current = setTimeout(() => setAvisoBolsa(null), 5000);
   };
 
-  // Flechas del rail: avanzan exactamente una tarjeta visible.
-  const moverRail = (direccion: -1 | 1) => {
-    const track = railRef.current;
-    if (!track) return;
-    const primera = track.querySelector("li");
-    const paso = (primera?.clientWidth ?? track.clientWidth * 0.8) + 20;
-    track.scrollBy({ left: direccion * paso, behavior: "smooth" });
+  /** Escena del hero con filtro: activa la categoría y baja a la colección. */
+  const alFiltrar = (filtro: "Pulseras" | "Cadenas") => {
+    setTipo(filtro);
+    setVerTodas(false);
+    const destino = document.getElementById("coleccion");
+    if (!destino) return;
+    const suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    destino.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "start" });
   };
 
   return (
     <>
-      <section className="store-section store-section--tight" id="piezas" aria-labelledby="catalogo-titulo">
-        <div className="store-heading">
-          <p className="store-heading__eyebrow">La colección</p>
-          <h2 className="store-heading__title" id="catalogo-titulo">
-            Piezas para rituales cotidianos
-          </h2>
-          <p className="store-heading__copy">
+      <HeroRitual videos={videos} onFiltrar={alFiltrar} />
+
+      <section className="coleccion" id="coleccion" aria-labelledby="coleccion-titulo">
+        <header className="coleccion__cabecera">
+          <div>
+            <p className="coleccion__eyebrow">La colección</p>
+            <h2 className="coleccion__titulo" id="coleccion-titulo">
+              Piezas para rituales cotidianos
+            </h2>
+          </div>
+          <p className="coleccion__intro">
             Cada pieza se elige por su material, su peso y su historia. Filtra por tipo o busca la
             que ya tienes en mente.
           </p>
-          {aviso ? (
-            <p className="store-notice" role="status">
-              <span aria-hidden="true">◈</span>
-              {aviso}
-            </p>
-          ) : null}
-        </div>
+        </header>
 
-        <div className="store-toolbar" role="search" aria-label="Buscar y filtrar piezas">
-          <div className="store-filters" role="group" aria-label="Filtrar por tipo">
+        {aviso ? (
+          <p className="coleccion__aviso" role="status">
+            <span aria-hidden="true" />
+            {aviso}
+          </p>
+        ) : null}
+
+        <div className="coleccion__barra" role="search" aria-label="Buscar y filtrar piezas">
+          <div className="coleccion__filtros" role="group" aria-label="Filtrar por tipo">
             {tipos.map((t) => (
               <button
                 key={t}
                 type="button"
-                className="store-filter"
+                className="coleccion__filtro"
+                data-activo={t === tipo || undefined}
                 aria-pressed={t === tipo}
                 onClick={() => setTipo(t)}
               >
@@ -178,11 +183,7 @@ export function TiendaReal({
             ))}
           </div>
 
-          <div className="store-toolbar__search">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.7" />
-              <path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-            </svg>
+          <div className="coleccion__buscador">
             <input
               type="search"
               placeholder="Buscar una pieza…"
@@ -193,7 +194,7 @@ export function TiendaReal({
           </div>
 
           <select
-            className="store-sort"
+            className="coleccion__orden"
             aria-label="Ordenar piezas"
             value={orden}
             onChange={(e) => setOrden(e.target.value as Orden)}
@@ -205,16 +206,17 @@ export function TiendaReal({
             ))}
           </select>
 
-          <button type="button" className="store-bag" onClick={openCart}>
+          <button type="button" className="coleccion__bolsa" onClick={openCart}>
             Bolsa <span>({total})</span>
           </button>
         </div>
 
         {hayChakras ? (
-          <div className="store-filters store-filters--sub" role="group" aria-label="Filtrar por chakra">
+          <div className="coleccion__chakras" role="group" aria-label="Filtrar por chakra">
             <button
               type="button"
-              className="store-filter"
+              className="coleccion__filtro"
+              data-activo={!chakra || undefined}
               aria-pressed={!chakra}
               onClick={() => setChakra("")}
             >
@@ -224,11 +226,16 @@ export function TiendaReal({
               <button
                 key={c.slug}
                 type="button"
-                className="store-filter"
+                className="coleccion__filtro"
+                data-activo={chakra === c.slug || undefined}
                 aria-pressed={chakra === c.slug}
                 onClick={() => setChakra(c.slug)}
               >
-                <i aria-hidden="true" style={{ background: c.c[1], display: "inline-block", width: 8, height: 8, borderRadius: 999, marginRight: 6 }} />
+                <i
+                  aria-hidden="true"
+                  style={{ background: c.c[1] }}
+                  className="coleccion__punto"
+                />
                 {c.chakra}
               </button>
             ))}
@@ -236,13 +243,13 @@ export function TiendaReal({
         ) : null}
 
         {filtradas.length === 0 ? (
-          <div className="store-empty">
-            <p className="store-empty__title">
+          <div className="coleccion__vacio">
+            <p className="coleccion__vacio-titulo">
               {productos.length === 0
                 ? "Estamos preparando la colección"
                 : "No encontramos piezas con esos términos"}
             </p>
-            <p className="store-empty__copy">
+            <p className="coleccion__vacio-texto">
               {productos.length === 0
                 ? "Las piezas nuevas se acomodan a mano. Vuelve pronto o escríbenos por WhatsApp si buscas algo en concreto."
                 : "Prueba con otro tipo de pieza, revisa la ortografía o vuelve a la colección completa."}
@@ -253,62 +260,28 @@ export function TiendaReal({
               </DkButton>
             ) : null}
           </div>
-        ) : verTodas ? (
-          <>
-            <div className="product-grid">
-              {filtradas.map((p) => (
-                <PiezaCard key={p.id} producto={p} onAdd={agregar} />
-              ))}
-            </div>
-            <div className="mt-8 flex justify-center">
-              <DkButton variant="ghost" className="group" onClick={() => setVerTodas(false)}>
-                Volver a la selección
-              </DkButton>
-            </div>
-          </>
         ) : (
-          <div className="product-rail" id="destacados">
-            <ul className="product-rail__track" ref={railRef} aria-label="Selección de piezas">
-              {filtradas.map((p, i) => (
-                <li key={p.id}>
-                  <PiezaCard producto={p} onAdd={agregar} prioridad={i < 3} />
-                </li>
-              ))}
-            </ul>
+          <>
+            <RejillaEditorial productos={visibles} onAdd={agregar} />
 
-            <button
-              type="button"
-              className="product-rail__nav"
-              data-dir="prev"
-              aria-label="Ver piezas anteriores"
-              onClick={() => moverRail(-1)}
-            >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M14.5 5.5 8 12l6.5 6.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              className="product-rail__nav"
-              data-dir="next"
-              aria-label="Ver más piezas"
-              onClick={() => moverRail(1)}
-            >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M9.5 5.5 16 12l-6.5 6.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-              <p className="text-[11px] uppercase tracking-[.22em] text-dk-humo">
-                {filtradas.length} {filtradas.length === 1 ? "pieza" : "piezas"}
+            <div className="coleccion__pie">
+              <p>
+                {visibles.length} de {filtradas.length}{" "}
+                {filtradas.length === 1 ? "pieza" : "piezas"}
                 {hayFiltro ? " con tu filtro" : " en la colección"}
               </p>
-              <DkButton variant="ghost" className="group" onClick={() => setVerTodas(true)}>
-                Ver todas las piezas
-              </DkButton>
+              {!verTodas && filtradas.length > VISIBLES ? (
+                <button type="button" className="coleccion__ver-todas" onClick={() => setVerTodas(true)}>
+                  Ver todas las piezas
+                </button>
+              ) : null}
+              {verTodas && filtradas.length > VISIBLES ? (
+                <button type="button" className="coleccion__ver-todas" onClick={() => setVerTodas(false)}>
+                  Ver solo la selección
+                </button>
+              ) : null}
             </div>
-          </div>
+          </>
         )}
       </section>
 
