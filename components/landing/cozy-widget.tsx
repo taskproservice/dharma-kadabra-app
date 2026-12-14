@@ -19,7 +19,7 @@ const PRODUCT_SUGGESTIONS = ["¿Haces envíos?", "¿Cómo cuido esta pieza?", "�
  * - "Hablar con un asesor humano" (o la detección de frustración) muestra el
  *   botón de WhatsApp con Paola y el mensaje pre-escrito de transferencia.
  */
-export function CozyWidget() {
+export function CozyWidget({ fabClassName = "" }: { fabClassName?: string } = {}) {
   const open = useCozyStore((state) => state.isOpen);
   const messages = useCozyStore((state) => state.messages);
   const isTyping = useCozyStore((state) => state.isTyping);
@@ -272,7 +272,7 @@ export function CozyWidget() {
         onClick={toggle}
         aria-label={open ? "Cerrar chat con Cozy" : "Abrir chat con Cozy, tu guía interior"}
         aria-expanded={open}
-        className={`fixed bottom-6 right-6 z-50 flex items-center justify-center bg-transparent p-0 transition-transform duration-300 hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C5A059] ${open ? "max-sm:hidden" : ""}`}
+        className={`fixed bottom-6 right-6 z-50 flex items-center justify-center bg-transparent p-0 transition-transform duration-300 hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C5A059] ${fabClassName} ${open ? "max-sm:hidden" : ""}`}
       >
         {open ? (
           <X className="h-8 w-8 text-[#2C241B] drop-shadow-[0_2px_8px_rgba(244,239,230,0.9)]" />

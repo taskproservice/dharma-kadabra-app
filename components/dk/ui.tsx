@@ -35,13 +35,16 @@ export function Kicker({
   children,
   align = "left",
   className,
+  dataDk,
 }: {
   children: ReactNode;
   align?: "left" | "center";
   className?: string;
+  dataDk?: string;
 }) {
   return (
     <p
+      data-dk={dataDk}
       className={cx(
         "mb-[18px] flex items-center gap-[14px] text-[11px] font-semibold uppercase tracking-[.28em] text-dk-oro-tinta",
         align === "center" && "justify-center",
@@ -59,16 +62,19 @@ export function SectionTitle({
   children,
   accent,
   className,
+  dataDk,
   as: Tag = "h2",
 }: {
   children: ReactNode;
   /** Palabra que va en itálica dorada (`em` del prototipo). */
   accent?: string;
   className?: string;
+  dataDk?: string;
   as?: "h1" | "h2" | "h3";
 }) {
   return (
     <Tag
+      data-dk={dataDk}
       className={cx(
         "font-serif font-normal leading-[1.08] tracking-tight text-dk-cafe [text-wrap:balance]",
         Tag === "h1"
@@ -135,6 +141,7 @@ type ButtonLinkProps = {
   variant?: ButtonVariant;
   children: ReactNode;
   className?: string;
+  dataDk?: string;
   /** Fuerza `<a>` (enlaces externos o anclas) en vez de `next/link`. */
   external?: boolean;
   prefetch?: boolean;
@@ -153,6 +160,7 @@ export function DkButtonLink({
   variant = "ghost",
   children,
   className,
+  dataDk,
   external = false,
   prefetch,
 }: ButtonLinkProps) {
@@ -160,7 +168,7 @@ export function DkButtonLink({
 
   if (external) {
     return (
-      <a href={href} className={classes} target="_blank" rel="noopener noreferrer">
+      <a href={href} data-dk={dataDk} className={classes} target="_blank" rel="noopener noreferrer">
         <Shine />
         <span className="relative">{children}</span>
       </a>
@@ -168,7 +176,7 @@ export function DkButtonLink({
   }
 
   return (
-    <Link href={href} className={classes} prefetch={prefetch}>
+    <Link href={href} data-dk={dataDk} className={classes} prefetch={prefetch}>
       <Shine />
       <span className="relative">{children}</span>
     </Link>
@@ -189,6 +197,8 @@ export function DkSection({
   tone = "crema",
   className,
   bleed = false,
+  dataChakra,
+  dataChakraNombre,
 }: {
   id?: string;
   children: ReactNode;
@@ -196,10 +206,14 @@ export function DkSection({
   className?: string;
   /** Sin padding lateral (para secciones de dos columnas a sangre). */
   bleed?: boolean;
+  dataChakra?: number;
+  dataChakraNombre?: string;
 }) {
   return (
     <section
       id={id}
+      data-chakra={dataChakra}
+      data-chakra-nombre={dataChakraNombre}
       className={cx(
         "relative scroll-mt-24",
         tone === "arena" ? "bg-dk-arena" : "bg-dk-crema",
@@ -233,14 +247,15 @@ export function SectionHead({
 }) {
   return (
     <div
+      data-dk="aparece"
       className={cx(
         "mb-[52px] flex flex-wrap items-end justify-between gap-[30px]",
         className,
       )}
     >
       <div>
-        <Kicker>{kicker}</Kicker>
-        <SectionTitle accent={accent}>{title}</SectionTitle>
+        <Kicker dataDk="aparece">{kicker}</Kicker>
+        <SectionTitle dataDk="titulo" accent={accent}>{title}</SectionTitle>
       </div>
       {lead ? <p className="max-w-[40ch] text-sm leading-relaxed text-dk-humo">{lead}</p> : null}
     </div>

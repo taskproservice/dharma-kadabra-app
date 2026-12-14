@@ -16,6 +16,7 @@
  */
 
 import { Fragment } from "react";
+import "@/components/dk/dk-home.css";
 import Image from "next/image";
 import Link from "next/link";
 import { DkIcon, SiteHeader } from "@/components/dk/site-header";
@@ -37,8 +38,11 @@ import {
   SectionTitle,
 } from "@/components/dk/ui";
 import { LunarStrip } from "@/components/dk/lunar-strip";
-import { HomeEffects } from "@/components/home/home-effects";
+import { Cursor } from "@/components/dk/Cursor";
+import { Experiencia } from "@/components/dk/Experiencia";
+import { HiloChakras } from "@/components/dk/HiloChakras";
 import { HomeHero } from "@/components/home/hero";
+import { CozyWidget } from "@/components/landing/cozy-widget";
 import { ChakrasSection } from "@/components/home/chakras-section";
 import { CicloLunar } from "@/components/home/ciclo-lunar";
 import { collaborators as fallbackTeam } from "@/lib/data/collaborators";
@@ -103,22 +107,14 @@ const BENEFITS = [
 export default function HomePage() {
   return (
     <DkToastProvider>
-      {/*
-        `.dk-home` acota TODO el CSS heredado del prototipo: ni `/tienda` ni el
-        dashboard reciben estos selectores. No lleva `overflow` ni `transform`
-        a propósito, porque `#stage` es `sticky` y `#hilo`/`#fx`/`#halo` son
-        `fixed`: cualquiera de esas propiedades rompería ambos.
-      */}
+      {/* El contenedor no crea un scrollport ni un bloque de transformación:
+          Génesis conserva sticky y los indicadores/cursor permanecen fixed. */}
       <div className="dk-home">
-        <div id="hilo" aria-hidden="true" />
-        <canvas id="fx" aria-hidden="true" />
-        <div id="halo" aria-hidden="true" />
-
+        <Experiencia />
         <SiteHeader />
-        <main className="bg-dk-crema text-dk-cafe">
+        <main className="overflow-x-clip bg-dk-crema text-dk-cafe">
           <HomeHero />
           <LunarStrip />
-          {/* Bloque 3 (Fase 2): piedras de los siete chakras. */}
           <ChakrasSection />
           <Manifesto />
           <Founder />
@@ -128,12 +124,12 @@ export default function HomePage() {
           <Pillars />
           <Benefits />
           <Closing />
+          <HiloChakras />
         </main>
         <SiteFooter />
-
-        {/* Efectos del prototipo: three se carga aquí y solo aquí. */}
-        <HomeEffects />
+        <Cursor />
       </div>
+      <CozyWidget fabClassName="max-[1180px]:bottom-[calc(88px+env(safe-area-inset-bottom))]" />
     </DkToastProvider>
   );
 }
@@ -144,26 +140,27 @@ export default function HomePage() {
 
 function Manifesto() {
   return (
-    <DkSection bleed>
+    <DkSection id="manifiesto" bleed dataChakra={1} dataChakraNombre="Manifiesto">
       <div className="mx-auto grid w-full max-w-[1440px] lg:grid-cols-2">
         <div className="px-[clamp(20px,6vw,104px)] py-[clamp(72px,8vw,130px)]">
-          <Kicker>Nuestro manifiesto</Kicker>
-          {/*
-            `#frase` es el nodo que `main.js` envuelve en <span class="w"> para
-            iluminar palabra por palabra al hacer scroll. Se deja el texto y los
-            <em> tal cual (sin spans de React) para que el efecto lo controle el
-            script, como en el prototipo.
-          */}
-          <p id="frase">
-            {MANIFESTO.map((line, index) =>
-              line.em ? (
-                <em key={index}>{line.text}</em>
-              ) : (
-                <Fragment key={index}>{line.text}</Fragment>
-              ),
-            )}
+          <Kicker dataDk="aparece">Nuestro manifiesto</Kicker>
+          <p id="frase" data-dk="titulo" aria-label={MANIFESTO.map((line) => line.text).join(" ")}>
+            {MANIFESTO.map((line, lineIndex) => {
+              const words = line.text.split(" ").map((word, wordIndex) => (
+                <Fragment key={wordIndex}>
+                  {wordIndex > 0 ? " " : null}
+                  <span className={`dk-manifiesto-palabra${line.em ? " em" : ""}`}>{word}</span>
+                </Fragment>
+              ));
+              return (
+                <Fragment key={lineIndex}>
+                  {lineIndex > 0 ? " " : null}
+                  {line.em ? <em>{words}</em> : words}
+                </Fragment>
+              );
+            })}
           </p>
-          <div className="mt-9 border-t border-dk-linea pt-6">
+          <div data-dk="aparece" className="mt-9 border-t border-dk-linea pt-6">
             <p className="font-serif text-lg italic text-dk-oro-tinta">
               «La sabiduría no se enseña: se recuerda.»
             </p>
@@ -173,7 +170,7 @@ function Manifesto() {
           </div>
         </div>
 
-        <div className="relative min-h-[380px] overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_22%)] max-lg:[mask-image:linear-gradient(transparent,#000_18%)]">
+        <div data-dk="foto" className="relative min-h-[380px] overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_22%)] max-lg:[mask-image:linear-gradient(transparent,#000_18%)]">
           <Image
             src={DK_IMAGES.taller}
             alt="Manos del taller eligiendo cuentas y piedras sobre una mesa de trabajo"
@@ -193,10 +190,10 @@ function Manifesto() {
 
 function Founder() {
   return (
-    <DkSection id="paola">
+    <DkSection id="paola" dataChakra={2} dataChakraNombre="Fundadora">
       <DkContainer className="grid items-center gap-[clamp(36px,7vw,110px)] lg:grid-cols-[minmax(0,.8fr)_1fr]">
-        <div className="tilt relative mx-auto w-full max-w-[440px]">
-          <div className="overflow-hidden rounded-[999px_999px_28px_28px] bg-dk-arena">
+        <div data-dk="tarjeta" className="tilt relative mx-auto w-full max-w-[440px]">
+          <div data-dk="foto" className="overflow-hidden rounded-[999px_999px_28px_28px] bg-dk-arena">
             <Image
               src={DK_IMAGES.paola}
               alt="Paola Hernández, fundadora de Dharma Kadabra"
@@ -206,7 +203,7 @@ function Founder() {
               priority={false}
             />
           </div>
-          <div className="absolute -bottom-6 right-0 rounded-[22px] bg-dk-crema px-[22px] py-4 shadow-[0_20px_40px_-20px_rgba(70,48,24,.45)]">
+          <div data-dk="aparece tarjeta" className="absolute -bottom-6 right-0 rounded-[22px] bg-dk-crema px-[22px] py-4 shadow-[0_20px_40px_-20px_rgba(70,48,24,.45)]">
             <small className="block text-[9px] font-semibold uppercase tracking-[.2em] text-dk-humo">
               Fundadora
             </small>
@@ -216,27 +213,27 @@ function Founder() {
         </div>
 
         <div>
-          <Kicker>Quién te acompaña</Kicker>
-          <SectionTitle>
+          <Kicker dataDk="aparece">Quién te acompaña</Kicker>
+          <SectionTitle dataDk="titulo">
             Detrás de Dharma Kadabra hay una<em className="italic text-dk-oro-tinta"> vocación.</em>
           </SectionTitle>
-          <p className="mt-2 font-serif text-[22px] italic leading-relaxed text-dk-oro-tinta">
+          <p data-dk="aparece" className="mt-2 font-serif text-[22px] italic leading-relaxed text-dk-oro-tinta">
             «Un puente entre la sabiduría antigua y tu vida de hoy.»
           </p>
-          <p className="mt-5 max-w-[62ch] text-[15px] leading-[1.75] text-dk-humo">
+          <p data-dk="aparece" className="mt-5 max-w-[62ch] text-[15px] leading-[1.75] text-dk-humo">
             Paola fundó este espacio después de años de acompañar procesos de sanación. Su trabajo
             combina lecturas, rituales y prácticas cotidianas para que cada persona encuentre su
             propia brújula, sin dogmas y sin prisas.
           </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <DkButtonLink href="/agenda" variant="gold">
+          <div data-dk="aparece" className="mt-7 flex flex-wrap gap-3">
+            <DkButtonLink href="/agenda" variant="gold" dataDk="iman">
               Reservar con Paola
             </DkButtonLink>
-            <DkButtonLink href="/registros-akashicos" variant="ghost">
+            <DkButtonLink href="/registros-akashicos" variant="ghost" dataDk="iman">
               Conocer los rituales
             </DkButtonLink>
           </div>
-          <p className="mt-6 font-serif text-lg italic text-dk-oro-tinta">
+          <p data-dk="aparece" className="mt-6 font-serif text-lg italic text-dk-oro-tinta">
             Con cariño, Paola.
           </p>
         </div>
@@ -251,18 +248,18 @@ function Founder() {
 
 function Rituals() {
   return (
-    <DkSection id="agenda" tone="arena" className="overflow-hidden">
+    <DkSection id="agenda" tone="arena" className="overflow-hidden" dataChakra={3} dataChakraNombre="Rituales">
       <DkContainer className="relative">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <Kicker>Calendario lunar · Encuentros conscientes</Kicker>
-            <SectionTitle accent="Rituales.">Próximos</SectionTitle>
-            <p className="mt-3 max-w-[46ch] text-sm leading-relaxed text-dk-humo">
+            <Kicker dataDk="aparece">Calendario lunar · Encuentros conscientes</Kicker>
+            <SectionTitle dataDk="titulo" accent="Rituales.">Próximos</SectionTitle>
+            <p data-dk="aparece" className="mt-3 max-w-[46ch] text-sm leading-relaxed text-dk-humo">
               Muy pronto compartiremos nuevos encuentros y rituales. Mientras tanto, puedes apartar
               tu sesión individual cuando quieras.
             </p>
           </div>
-          <DkButtonLink href="/agenda" variant="glass">
+          <DkButtonLink href="/agenda" variant="glass" dataDk="iman">
             Ver calendario →
           </DkButtonLink>
         </div>
@@ -283,6 +280,8 @@ function Services() {
   return (
     <DkSection
       id="servicios"
+      dataChakra={4}
+      dataChakraNombre="Lecturas"
       className="bg-[linear-gradient(170deg,#f6eee0,#dfcfb8)]"
     >
       <DkContainer>
@@ -297,6 +296,7 @@ function Services() {
           {services.map((service, index) => (
             <article
               key={service.id}
+              data-dk="aparece tarjeta"
               className="tilt flex flex-col items-center rounded-[200px_200px_30px_30px] bg-[linear-gradient(180deg,rgba(255,253,248,.9),rgba(255,250,240,.45))] px-[clamp(24px,3vw,44px)] pb-[clamp(24px,3vw,44px)] pt-[clamp(40px,6vw,72px)] text-center"
             >
               <DkSeal symbol={service.symbol} />
@@ -314,13 +314,14 @@ function Services() {
                   <b className="font-serif text-2xl font-normal text-dk-cafe">
                     ${new Intl.NumberFormat("es-MX").format(service.price)} MXN
                   </b>
-                  <DkButtonLink href={`/agenda?servicio=${service.id}`} variant="glass">
+                  <DkButtonLink href={`/agenda?servicio=${service.id}`} variant="glass" dataDk="iman">
                     Reserva tu sesión →
                   </DkButtonLink>
                 </div>
                 {/* Fase 2: cada tarjeta de lectura enlaza a su landing. */}
                 <Link
                   href={lecturaHref(service.id)}
+                  data-dk="iman"
                   className="mt-4 inline-flex min-h-[40px] items-center rounded-full border border-dk-oro/45 px-5 text-[10px] font-semibold uppercase tracking-[.2em] text-dk-oro-tinta transition hover:bg-dk-oro/12"
                 >
                   Conocer la lectura →
@@ -346,7 +347,7 @@ function Team() {
   const team = fallbackTeam.slice(0, 3);
 
   return (
-    <DkSection id="colaboradores">
+    <DkSection id="colaboradores" dataChakra={5} dataChakraNombre="Comunidad">
       <DkContainer>
         <SectionHead
           kicker="Nuestra comunidad"
@@ -359,17 +360,18 @@ function Team() {
           {team.map((person) => (
             <article
               key={person.id}
+              data-dk="aparece tarjeta"
               className="tilt rounded-[30px] px-3 py-5 text-center transition hover:bg-white/50"
             >
               {/* Fase 2: cada retrato lleva a su perfil público. */}
-              <Link href={`/equipo/${person.id}`} className="group block">
-                <div className="mx-auto mb-5 aspect-square w-[min(210px,100%)] overflow-hidden rounded-full shadow-[0_26px_40px_-22px_rgba(70,48,24,.55)]">
+              <Link href={`/equipo/${person.id}`} className="group block" data-dk="iman">
+                <div data-dk="foto retrato" className="mx-auto mb-5 aspect-square w-[min(210px,100%)] rounded-full shadow-[0_26px_40px_-22px_rgba(70,48,24,.55)]">
                   <Image
                     src={avatarFor(person.name)}
                     alt={`Retrato de ${person.name}`}
                     width={420}
                     height={420}
-                    className="h-full w-full object-cover transition duration-700 hover:scale-105"
+                    className="h-full w-full rounded-full object-cover transition duration-700 hover:scale-105"
                   />
                 </div>
                 <h3 className="font-serif text-[26px] leading-tight text-dk-oro-tinta">{person.name}</h3>
@@ -387,6 +389,7 @@ function Team() {
         <div className="mt-10 flex justify-center">
           <Link
             href="/equipo"
+            data-dk="iman"
             className="inline-flex min-h-[46px] items-center rounded-full border border-dk-oro/50 px-6 text-[11px] font-semibold uppercase tracking-[.2em] text-dk-oro-tinta transition hover:bg-dk-oro/12"
           >
             Todo el equipo →
@@ -421,7 +424,7 @@ function Pillars() {
   return (
     <DkSection id="pilares" tone="arena" bleed>
       <div className="mx-auto grid w-full max-w-[1440px] lg:grid-cols-2">
-        <div className="relative flex min-h-[520px] items-center px-[clamp(20px,6vw,104px)] py-20">
+        <div data-dk="foto" className="relative flex min-h-[520px] items-center px-[clamp(20px,6vw,104px)] py-20">
           <Image
             src={DK_IMAGES[ATMOSPHERE.bosque]}
             alt=""
@@ -434,11 +437,11 @@ function Pillars() {
             className="absolute inset-0 bg-[linear-gradient(90deg,rgba(248,245,240,.94),rgba(248,245,240,.55))]"
           />
           <div className="relative max-w-[46ch]">
-            <Kicker>Tu bienestar, nuestro propósito</Kicker>
-            <SectionTitle>
+            <Kicker dataDk="aparece">Tu bienestar, nuestro propósito</Kicker>
+            <SectionTitle dataDk="titulo">
               Un refugio para tu<em className="italic text-dk-oro-tinta"> bienestar.</em>
             </SectionTitle>
-            <p className="mt-4 text-[15px] leading-relaxed text-dk-humo">
+            <p data-dk="aparece" className="mt-4 text-[15px] leading-relaxed text-dk-humo">
               Tradición, herramientas y personas que te acompañan en cada paso.
             </p>
           </div>
@@ -448,6 +451,7 @@ function Pillars() {
           {PILLARS.map((pillar) => (
             <div
               key={pillar.title}
+              data-dk="aparece tarjeta"
               className="tilt flex gap-[18px] rounded-[24px] bg-[rgba(255,253,249,.82)] p-6"
             >
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-dk-oro/16 p-[11px] text-dk-oro-tinta transition-transform duration-500 hover:rotate-180">
@@ -476,11 +480,11 @@ function Benefits() {
     <DkSection id="beneficios">
       <DkContainer className="grid gap-[clamp(30px,6vw,90px)] lg:grid-cols-[1fr_1.15fr]">
         <div>
-          <Kicker>Tu espacio, a tu manera</Kicker>
-          <SectionTitle>
+          <Kicker dataDk="aparece">Tu espacio, a tu manera</Kicker>
+          <SectionTitle dataDk="titulo">
             Beneficios para acompañar<em className="italic text-dk-oro-tinta"> tu viaje.</em>
           </SectionTitle>
-          <p className="mt-5 max-w-[44ch] text-sm leading-relaxed text-dk-humo">
+          <p data-dk="aparece" className="mt-5 max-w-[44ch] text-sm leading-relaxed text-dk-humo">
             Todo lo que necesitas para hacer de tu bienestar una práctica posible y amorosa, desde
             donde estés.
           </p>
@@ -490,6 +494,7 @@ function Benefits() {
           {BENEFITS.map((benefit, index) => (
             <li
               key={benefit.title}
+              data-dk="aparece fila"
               className="grid grid-cols-[34px_1fr] items-center gap-x-3 border-t border-dk-linea px-2.5 py-6 transition hover:bg-[linear-gradient(90deg,rgba(197,155,95,.2),transparent)] hover:pl-6 sm:grid-cols-[44px_1fr_1.1fr]"
             >
               <i className="font-serif not-italic text-dk-oro-tinta">
@@ -513,8 +518,8 @@ function Benefits() {
 
 function Closing() {
   return (
-    <DkSection bleed>
-      <div className="relative grid min-h-[560px] place-items-center overflow-hidden px-[clamp(20px,6vw,104px)] py-[clamp(72px,10vw,140px)] text-center">
+    <DkSection bleed dataChakra={6} dataChakraNombre="Reconectar">
+      <div data-dk="foto" className="relative grid min-h-[560px] place-items-center overflow-hidden px-[clamp(20px,6vw,104px)] py-[clamp(72px,10vw,140px)] text-center">
         <Image
           src={DK_IMAGES[ATMOSPHERE.calma]}
           alt=""
@@ -527,16 +532,16 @@ function Closing() {
           className="absolute inset-0 bg-[radial-gradient(60%_70%_at_50%_50%,rgba(248,245,240,.9),rgba(248,245,240,.35))]"
         />
         <div className="relative max-w-2xl">
-          <Kicker align="center">Tu primer paso empieza aquí</Kicker>
-          <SectionTitle>
+          <Kicker dataDk="aparece" align="center">Tu primer paso empieza aquí</Kicker>
+          <SectionTitle dataDk="titulo">
             Regálate un momento para<em className="italic text-dk-oro-tinta"> reconectar.</em>
           </SectionTitle>
-          <p className="mx-auto mt-4 max-w-[44ch] text-sm leading-relaxed text-dk-humo">
+          <p data-dk="aparece" className="mx-auto mt-4 max-w-[44ch] text-sm leading-relaxed text-dk-humo">
             Descubre las herramientas y personas que pueden acompañar tu camino. Sin prisa, a tu
             ritmo.
           </p>
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <DkButtonLink href="/agenda" variant="gold">
+          <div data-dk="aparece" className="mt-7 flex flex-wrap justify-center gap-3">
+            <DkButtonLink href="/agenda" variant="gold" dataDk="iman">
               Reservar mi primera sesión ↗
             </DkButtonLink>
             <ComingSoonButton label="La prueba gratis" variant="glass">

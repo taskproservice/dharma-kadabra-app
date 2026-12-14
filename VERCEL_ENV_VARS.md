@@ -32,6 +32,8 @@ Guía para el Ingeniero: qué configurar en **Vercel → Project → Settings �
 | `OPENAI_MODEL` | Modelo de Cozy (opcional). | Por defecto `gpt-4o-mini`. |
 | `NEXT_PUBLIC_INSTAGRAM_URL` | Enlace de Instagram en el footer (sin él se muestra "Próximamente"). | La URL oficial del perfil. |
 | `NEXT_PUBLIC_FACEBOOK_URL` | Enlace de Facebook en el footer. | La URL oficial de la página. |
+| `NEXT_PUBLIC_HOME_HERO_VIDEO` | MP4 ambiental opcional como fondo bajo el canvas Génesis. Se solicita tras un periodo de inactividad y el canvas sigue siendo el fallback. | Ruta pública, por ejemplo `/media/home-genesis.mp4`. |
+| `NEXT_PUBLIC_HOME_HERO_POSTER` | Imagen fija del MP4 mientras carga y para usuarios con movimiento reducido. | Ruta pública, por ejemplo `/images/home-genesis-poster.webp`. |
 
 ## Solo desarrollo local (no configurar en Vercel)
 

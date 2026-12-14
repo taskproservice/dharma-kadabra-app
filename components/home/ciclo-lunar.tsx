@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { diaCorto, proximasFases, type FaseLunar } from "@/lib/lunares";
 
 /**
@@ -31,6 +31,8 @@ export function CicloLunar() {
             <button
               key={n}
               type="button"
+              data-dk="aparece tarjeta"
+              style={{ "--orden": n } as CSSProperties}
               disabled={!luna}
               aria-pressed={n === sel}
               onClick={() => setSel(n)}
@@ -48,7 +50,7 @@ export function CicloLunar() {
           ))}
         </div>
 
-        <p aria-live="polite" className="mt-5 text-sm leading-relaxed text-dk-humo">
+        <p data-dk="aparece" aria-live="polite" className="mt-5 text-sm leading-relaxed text-dk-humo">
           {actual ? (
             <>
               La próxima <b className="font-semibold text-dk-cafe">{actual.llena ? "luna llena" : "luna nueva"}</b>{" "}
@@ -71,7 +73,7 @@ export function CicloLunar() {
           stroke="currentColor"
           strokeWidth="0.5"
         >
-          <g className="origin-center animate-[dk-giro_80s_linear_infinite] motion-reduce:animate-none">
+          <g data-dk="orbita" className="origin-center animate-[dk-giro_80s_linear_infinite] motion-reduce:animate-none">
             {[..."ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ"].map((runa, n) => (
               <text
                 key={n}
