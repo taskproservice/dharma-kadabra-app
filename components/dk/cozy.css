@@ -119,4 +119,7 @@ body:has(.dk-hero[data-fase="intro"]) .dk-cozy {
 @media (prefers-reduced-motion: reduce) {
   .dk-llama,
   .dk-cozy-cuentas { animation: none; }
+  .dk-cozy,
+  .dk-cozy-orbe,
+  .dk-cozy-texto { transition: none; }
 }

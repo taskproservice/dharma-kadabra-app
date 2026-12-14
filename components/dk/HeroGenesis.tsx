@@ -47,6 +47,7 @@ export function HeroGenesis({
     };
 
     let t = quieto ? 14 : yaVisto() ? 12.2 : 0;
+    let introPersistido = false;
     let anterior = 0;
     let raf = 0;
     let enViewport = false;
@@ -79,7 +80,8 @@ export function HeroGenesis({
       s.style.setProperty('--fin', String(suave((t - 12) / 1.2)));
       s.style.setProperty('--p', String(progreso));
       s.dataset.fase = t < 12 ? 'intro' : 'lista';
-      if (t > 13.2) {
+      if (t > 13.2 && !introPersistido) {
+        introPersistido = true;
         try {
           sessionStorage.setItem('dk-genesis', '1');
         } catch {
