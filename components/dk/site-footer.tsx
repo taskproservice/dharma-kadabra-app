@@ -53,7 +53,7 @@ export function SiteFooter() {
       <div className="mx-auto grid w-full max-w-[1240px] grid-cols-1 gap-9 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
         {/* Marca */}
         <div>
-          <div className="flex items-center gap-[10px]">
+          <div data-dk="marca" className="flex items-center gap-[10px]">
             <Image
               src="/images/dk/logo.webp"
               alt=""
