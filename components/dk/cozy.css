@@ -1,0 +1,122 @@
+/* ---------- Botón de Cozy para la Home ---------- */
+.dk-cozy {
+  position: fixed;
+  z-index: 45;
+  right: 16px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 100px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  transition: opacity 0.6s;
+}
+.dk-cozy:focus-visible {
+  outline: 2px solid #C59B5F;
+  outline-offset: 5px;
+}
+.dk-cozy-orbe {
+  position: relative;
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  border: 1px solid #C59B5F;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #5a463b, #2C221E 68%);
+  box-shadow: 0 12px 28px -10px rgb(44 34 30 / 55%), 0 0 0 4px rgb(248 245 240 / 85%);
+  transition: scale 0.4s cubic-bezier(.22, 1, .36, 1), box-shadow 0.4s;
+}
+.dk-cozy:hover .dk-cozy-orbe,
+.dk-cozy:focus-visible .dk-cozy-orbe {
+  scale: 1.08;
+  box-shadow: 0 12px 32px -8px rgb(232 119 46 / 65%), 0 0 0 4px rgb(248 245 240 / 85%);
+}
+.dk-cozy:active .dk-cozy-orbe { scale: 0.94; }
+.dk-cozy-cuentas {
+  position: absolute;
+  inset: 0;
+  animation: dk-orbita 16s linear infinite;
+}
+.dk-cozy-cuentas i {
+  position: absolute;
+  top: calc(50% - 2.5px);
+  left: calc(50% - 2.5px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.dk-cozy:hover .dk-cozy-cuentas i,
+.dk-cozy:focus-visible .dk-cozy-cuentas i { opacity: 1; }
+.dk-llama {
+  transform-origin: 50% 90%;
+  animation: dk-llama 1.9s ease-in-out infinite;
+}
+.dk-llama-2 {
+  animation-duration: 1.3s;
+  animation-direction: reverse;
+}
+.dk-cozy-texto { display: none; }
+
+@media (hover: hover) and (min-width: 900px) {
+  .dk-cozy { right: 32px; bottom: 32px; }
+  .dk-cozy-texto {
+    display: block;
+    padding: 9px 16px;
+    border: 1px solid rgb(197 155 95 / 45%);
+    border-radius: 99px;
+    background: #F8F5F0;
+    color: #2C221E;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0;
+    translate: 10px 0;
+    pointer-events: none;
+    transition: opacity 0.35s, translate 0.35s;
+  }
+  .dk-cozy:hover .dk-cozy-texto,
+  .dk-cozy:focus-visible .dk-cozy-texto {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes dk-orbita { to { rotate: 1turn; } }
+@keyframes dk-llama {
+  0%, 100% { transform: scale(1, 1) skewX(0); }
+  35% { transform: scale(.95, 1.07) skewX(2deg); }
+  70% { transform: scale(1.03, .95) skewX(-2deg); }
+}
+
+/* Durante la intro, deja visible el sistema solar sin tapar el botón de salto. */
+body:has(.dk-hero[data-fase="intro"]) .dk-cozy {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* En teléfonos bajos, el orbe sube a la esquina superior izquierda. */
+@media (max-width: 899px) and (max-height: 640px) {
+  body:has(.dk-hero) .dk-cozy {
+    top: 96px;
+    right: auto;
+    bottom: auto;
+    left: 16px;
+  }
+  body:has(.dk-hero) .dk-cozy-orbe { width: 44px; height: 44px; }
+  body:has(.dk-hero) .dk-cozy svg { width: 26px; height: 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dk-llama,
+  .dk-cozy-cuentas { animation: none; }
+}

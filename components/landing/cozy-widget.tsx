@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Flame, MessageCircle, SendHorizontal, X } from "lucide-react";
+import { BotonCozy } from "../dk/BotonCozy";
 import { useCozyStore } from "../../stores/cozy";
 import { STORE_WHATSAPP } from "../../modules/holistic-store/constants";
 import { buildHandoffWhatsAppUrl, formatPrice } from "../../modules/holistic-store/utils";
@@ -19,7 +20,10 @@ const PRODUCT_SUGGESTIONS = ["¿Haces envíos?", "¿Cómo cuido esta pieza?", "�
  * - "Hablar con un asesor humano" (o la detección de frustración) muestra el
  *   botón de WhatsApp con Paola y el mensaje pre-escrito de transferencia.
  */
-export function CozyWidget({ fabClassName = "" }: { fabClassName?: string } = {}) {
+export function CozyWidget({
+  fabClassName = "",
+  homeHero = false,
+}: { fabClassName?: string; homeHero?: boolean } = {}) {
   const open = useCozyStore((state) => state.isOpen);
   const messages = useCozyStore((state) => state.messages);
   const isTyping = useCozyStore((state) => state.isTyping);
@@ -265,25 +269,35 @@ export function CozyWidget({ fabClassName = "" }: { fabClassName?: string } = {}
         </section>
       )}
 
-      {/* Botón de Acción Flotante: Solo la silueta de la flama, sin círculo ni fondo */}
-      <button
-        ref={fabRef}
-        type="button"
-        onClick={toggle}
-        aria-label={open ? "Cerrar chat con Cozy" : "Abrir chat con Cozy, tu guía interior"}
-        aria-expanded={open}
-        className={`fixed bottom-6 right-6 z-50 flex items-center justify-center bg-transparent p-0 transition-transform duration-300 hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C5A059] ${fabClassName} ${open ? "max-sm:hidden" : ""}`}
-      >
-        {open ? (
-          <X className="h-8 w-8 text-[#2C241B] drop-shadow-[0_2px_8px_rgba(244,239,230,0.9)]" />
-        ) : (
-          <Flame
-            className="h-16 w-16 text-[#ff7a1a] cozy-flame-live"
-            strokeWidth={1.6}
-            aria-hidden="true"
-          />
-        )}
-      </button>
+      {/* La Home usa el nuevo orbe; las demás experiencias conservan su FAB existente. */}
+      {homeHero ? (
+        <BotonCozy
+          onClick={toggle}
+          aria-label={open ? "Cerrar chat con Cozy" : "Abrir chat con Cozy, tu guía interior"}
+          aria-expanded={open}
+          title={open ? "Cerrar chat con Cozy" : "Abrir chat con Cozy, tu guía interior"}
+          className={open ? "max-sm:hidden" : undefined}
+        />
+      ) : (
+        <button
+          ref={fabRef}
+          type="button"
+          onClick={toggle}
+          aria-label={open ? "Cerrar chat con Cozy" : "Abrir chat con Cozy, tu guía interior"}
+          aria-expanded={open}
+          className={`fixed bottom-6 right-6 z-50 flex items-center justify-center bg-transparent p-0 transition-transform duration-300 hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C5A059] ${fabClassName} ${open ? "max-sm:hidden" : ""}`}
+        >
+          {open ? (
+            <X className="h-8 w-8 text-[#2C241B] drop-shadow-[0_2px_8px_rgba(244,239,230,0.9)]" />
+          ) : (
+            <Flame
+              className="h-16 w-16 text-[#ff7a1a] cozy-flame-live"
+              strokeWidth={1.6}
+              aria-hidden="true"
+            />
+          )}
+        </button>
+      )}
     </>
   );
 }
