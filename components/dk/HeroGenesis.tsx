@@ -1,40 +1,44 @@
 'use client';
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { CHAKRAS, crearGenesis } from './motor';
 
-const HERO_VIDEO = process.env.NEXT_PUBLIC_HOME_HERO_VIDEO?.trim();
-const HERO_POSTER = process.env.NEXT_PUBLIC_HOME_HERO_POSTER?.trim();
+const VELOCIDAD_INTRO = 1.6;
+const FRECUENCIAS_CHAKRAS = [396, 417, 432, 528, 639];
 
-type IdleWindow = Window & {
-  requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
-  cancelIdleCallback?: (id: number) => void;
-};
-
-type HeroGenesisProps = {
+type Props = {
+  hrefColeccion?: string;
+  hrefNosotros?: string;
+  sonido?: { activo: boolean; alternar: () => void };
   children?: ReactNode;
-  activeScene: number;
-  onIntroComplete?: () => void;
 };
 
-/** Canvas de Génesis: crea el sistema de chakras y su órbita sin bloquear el HTML del hero. */
-export function HeroGenesis({ children, activeScene, onIntroComplete }: HeroGenesisProps) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const labelRef = useRef<HTMLDivElement>(null);
-  const skipRef = useRef<() => void>(() => {});
-  const onCompleteRef = useRef(onIntroComplete);
-  onCompleteRef.current = onIntroComplete;
+const suave = (valor: number) => {
+  const limitado = Math.min(1, Math.max(0, valor));
+  return limitado * limitado * (3 - 2 * limitado);
+};
+
+export function HeroGenesis({
+  hrefColeccion = '/tienda',
+  hrefNosotros = '/equipo',
+  sonido,
+  children,
+}: Props) {
+  const seccion = useRef<HTMLElement>(null);
+  const lienzo = useRef<HTMLCanvasElement>(null);
+  const texto = useRef<HTMLDivElement>(null);
+  const rotulo = useRef<HTMLDivElement>(null);
+  const saltar = useRef<() => void>(() => {});
 
   useEffect(() => {
-    const section = sectionRef.current;
-    const canvas = canvasRef.current;
-    const label = labelRef.current;
-    if (!section || !canvas || !label) return;
+    const s = seccion.current;
+    const c = lienzo.current;
+    const tx = texto.current;
+    const et = rotulo.current;
+    if (!s || !c || !tx || !et) return;
 
-    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const alreadySeen = () => {
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const yaVisto = () => {
       try {
         return sessionStorage.getItem('dk-genesis') === '1';
       } catch {
@@ -42,252 +46,271 @@ export function HeroGenesis({ children, activeScene, onIntroComplete }: HeroGene
       }
     };
 
-    let time = reduceMotion ? 14 : alreadySeen() ? 10.5 : 0;
-    let previousFrame = 0;
-    let frame = 0;
-    let inViewport = false;
+    let t = quieto ? 14 : yaVisto() ? 12.2 : 0;
+    let introPersistido = false;
+    let anterior = 0;
+    let raf = 0;
+    let enViewport = false;
     let visible = false;
-    let alive = true;
-    let completed = false;
-    let mouseX = 0;
-    let mouseY = 0;
-    let hovered = -1;
-    let draw: ReturnType<typeof crearGenesis> | null = null;
-    let touchable: { i: number; x: number; y: number; r: number }[] = [];
-    let idleId: number | undefined;
-    let idleTimer: number | undefined;
-    let videoIdleReady = false;
+    let vivo = true;
+    let mx = 0;
+    let my = 0;
+    let sobre = -1;
+    let dibuja: ReturnType<typeof crearGenesis> | null = null;
+    let tocables: { i: number; x: number; y: number; r: number }[] = [];
+    let zonaLibre = { x: 0, y: 0, w: 1, h: 1 };
 
-    const completeIntro = () => {
-      if (completed) return;
-      completed = true;
-      try {
-        sessionStorage.setItem('dk-genesis', '1');
-      } catch {
-        // Storage may be disabled; the animation remains fully usable.
-      }
-      onCompleteRef.current?.();
-    };
-
-    const paint = (delta: number) => {
-      if (!draw) return;
-      const progress = reduceMotion
+    const pintar = (delta: number) => {
+      if (!dibuja) return;
+      const progreso = quieto
         ? 0
         : Math.min(
             1,
-            Math.max(0, -section.getBoundingClientRect().top / Math.max(1, section.offsetHeight - innerHeight)),
+            Math.max(0, -s.getBoundingClientRect().top / Math.max(1, s.offsetHeight - innerHeight)),
           );
-      time += delta * (scrollY > 40 && time < 13 ? 5 : 1);
-      touchable = draw(time, mouseX, mouseY, progress, hovered);
-      section.style.setProperty('--fin', String(Math.min(1, Math.max(0, (time - 10.6) / 1.4))));
-      section.style.setProperty('--p', String(progress));
-      section.dataset.fase = time < 10.6 ? 'intro' : 'lista';
-
-      const target = touchable.find((item) => item.i === hovered);
-      label.style.opacity = target ? '1' : '0';
-      if (target) {
-        const scale = canvas.clientWidth / canvas.width;
-        label.textContent = CHAKRAS[target.i][0];
-        label.style.translate = `calc(${target.x * scale}px - 50%) ${(target.y - target.r) * scale - 38}px`;
-      }
-
-      if (time >= 13) completeIntro();
-    };
-
-    const skipIntro = () => {
-      time = 14;
-      if (draw) paint(0);
-      else {
-        section.style.setProperty('--fin', '1');
-        section.dataset.fase = 'lista';
-        completeIntro();
-      }
-    };
-    skipRef.current = skipIntro;
-
-    const cycle = (now: number) => {
-      frame = 0;
-      if (!alive || !visible || reduceMotion) return;
-      const delta = previousFrame ? Math.min(0.05, (now - previousFrame) / 1000) : 0;
-      previousFrame = now;
-      paint(delta);
-      frame = requestAnimationFrame(cycle);
-    };
-
-    const schedule = () => {
-      if (alive && visible && !reduceMotion && !frame) {
-        previousFrame = 0;
-        frame = requestAnimationFrame(cycle);
-      }
-    };
-
-    const resize = () => {
-      const pixelRatio = Math.min(devicePixelRatio || 1, 1.5);
-      canvas.width = Math.round(canvas.clientWidth * pixelRatio);
-      canvas.height = Math.round(canvas.clientHeight * pixelRatio);
-      paint(0);
-    };
-
-    const findChakra = (event: PointerEvent) => {
-      const bounds = canvas.getBoundingClientRect();
-      const scale = canvas.width / bounds.width;
-      const x = (event.clientX - bounds.left) * scale;
-      const y = (event.clientY - bounds.top) * scale;
-      return touchable.find((item) => Math.hypot(item.x - x, item.y - y) < Math.max(item.r * 1.3, 22 * scale))?.i ?? -1;
-    };
-
-    const move = (event: PointerEvent) => {
-      if (reduceMotion) return;
-      mouseX = event.clientX / innerWidth - 0.5;
-      mouseY = event.clientY / innerHeight - 0.5;
-      const nextHovered = findChakra(event);
-      if (nextHovered !== hovered && nextHovered >= 0) {
-        const frequency = [396, 417, 432, 528, 639][nextHovered % 5];
-        window.dispatchEvent(new CustomEvent('dk:bowl', { detail: { frequency } }));
-      }
-      hovered = nextHovered;
-      canvas.style.cursor = hovered >= 0 ? 'pointer' : '';
-    };
-
-    const select = (event: PointerEvent) => {
-      const index = findChakra(event);
-      if (index < 0) return;
-      window.dispatchEvent(new CustomEvent('dk:bowl', { detail: { frequency: 396, volume: 0.1 } }));
-      window.dispatchEvent(new CustomEvent('dk:chakra', { detail: { i: index } }));
-      document.getElementById('chakras')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
-    };
-
-    const leaveCanvas = () => {
-      hovered = -1;
-      canvas.style.cursor = '';
-      label.style.opacity = '0';
-    };
-    const startVideo = () => {
-      const video = videoRef.current;
-      if (!alive || reduceMotion || !videoIdleReady || !visible || document.hidden || !video || !HERO_VIDEO) return;
-      if (!video.src) video.src = HERO_VIDEO;
-      void video.play().catch(() => {
-        // The canvas and poster remain as the complete fallback.
+      t += delta * VELOCIDAD_INTRO * (scrollY > 40 && t < 13.2 ? 5 : 1);
+      tocables = dibuja(t, mx, my, progreso, sobre, {
+        ...zonaLibre,
+        m: suave((t - 10.8) / 2),
       });
-    };
-    const enableVideoAfterIdle = () => {
-      videoIdleReady = true;
-      startVideo();
-    };
-    const onVisibilityChange = () => {
-      visible = inViewport && !document.hidden;
-      if (visible) {
-        schedule();
-        startVideo();
-      } else {
-        if (frame) cancelAnimationFrame(frame);
-        frame = 0;
-        videoRef.current?.pause();
+      s.style.setProperty(
+        '--nombre',
+        String(quieto ? 0 : suave((t - 9.8) / 0.8) * (1 - suave((t - 11.4) / 0.7))),
+      );
+      s.style.setProperty('--fin', String(suave((t - 12) / 1.2)));
+      s.style.setProperty('--p', String(progreso));
+      s.dataset.fase = t < 12 ? 'intro' : 'lista';
+      if (t > 13.2 && !introPersistido) {
+        introPersistido = true;
+        try {
+          sessionStorage.setItem('dk-genesis', '1');
+        } catch {
+          // El almacenamiento puede estar deshabilitado; la animación sigue funcionando.
+        }
+      }
+
+      const esfera = tocables.find((objeto) => objeto.i === sobre);
+      et.style.opacity = esfera ? '1' : '0';
+      if (esfera && c.width > 0) {
+        const escala = c.clientWidth / c.width;
+        et.textContent = CHAKRAS[esfera.i][0];
+        et.style.translate = `calc(${esfera.x * escala}px - 50%) ${(esfera.y - esfera.r) * escala - 38}px`;
       }
     };
 
-    const observer = new IntersectionObserver(([entry]) => {
-      inViewport = entry.isIntersecting;
-      visible = inViewport && !document.hidden;
-      if (visible) {
-        schedule();
-        startVideo();
-      } else {
-        if (frame) cancelAnimationFrame(frame);
-        frame = 0;
-        videoRef.current?.pause();
+    const saltarIntro = () => {
+      t = Math.max(t, 13.2);
+      pintar(0);
+    };
+    saltar.current = saltarIntro;
+
+    const medir = () => {
+      const densidad = Math.min(devicePixelRatio || 1, 2);
+      const ancho = c.clientWidth;
+      const alto = c.clientHeight;
+      if (!ancho || !alto) return;
+
+      c.width = Math.round(ancho * densidad);
+      c.height = Math.round(alto * densidad);
+
+      const cabecera = parseFloat(getComputedStyle(s).getPropertyValue('--dk-cab')) || 100;
+      const escritorio = matchMedia('(min-width: 900px) and (min-aspect-ratio: 11/10)').matches;
+      const inicioZona = escritorio ? tx.offsetLeft + tx.offsetWidth : 0;
+      const altoZona = escritorio ? alto - cabecera : Math.max(150, tx.offsetTop - cabecera);
+      zonaLibre = {
+        x: inicioZona * densidad,
+        y: cabecera * densidad,
+        w: Math.max(1, (ancho - inicioZona) * densidad),
+        h: Math.max(1, altoZona * densidad),
+      };
+      pintar(0);
+    };
+
+    const buscarEsfera = (evento: PointerEvent) => {
+      const rect = c.getBoundingClientRect();
+      if (!rect.width || !c.width) return -1;
+      const escala = c.width / rect.width;
+      const x = (evento.clientX - rect.left) * escala;
+      const y = (evento.clientY - rect.top) * escala;
+      return (
+        tocables.find((objeto) => Math.hypot(objeto.x - x, objeto.y - y) < Math.max(objeto.r * 1.3, 22 * escala))?.i ??
+        -1
+      );
+    };
+
+    const mover = (evento: PointerEvent) => {
+      if (quieto || evento.pointerType !== 'mouse') return;
+      mx = evento.clientX / innerWidth - 0.5;
+      my = evento.clientY / innerHeight - 0.5;
+      const siguiente = buscarEsfera(evento);
+      if (siguiente >= 0 && siguiente !== sobre) {
+        window.dispatchEvent(
+          new CustomEvent('dk:bowl', { detail: { frequency: FRECUENCIAS_CHAKRAS[siguiente % FRECUENCIAS_CHAKRAS.length] } }),
+        );
       }
+      sobre = siguiente;
+      c.style.cursor = sobre >= 0 ? 'pointer' : '';
+    };
+
+    const salir = () => {
+      sobre = -1;
+      c.style.cursor = '';
+      et.style.opacity = '0';
+    };
+
+    const tocar = (evento: PointerEvent) => {
+      if (t < 12) {
+        saltarIntro();
+        return;
+      }
+      const indice = buscarEsfera(evento);
+      if (indice < 0) return;
+      window.dispatchEvent(new CustomEvent('dk:bowl', { detail: { frequency: 396, volume: 0.1 } }));
+      window.dispatchEvent(new CustomEvent('dk:chakra', { detail: { i: indice } }));
+      document.getElementById('chakras')?.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' });
+    };
+
+    const ciclo = (ahora: number) => {
+      raf = 0;
+      if (!vivo || !visible || quieto || document.hidden) return;
+      const delta = anterior ? Math.min(0.05, (ahora - anterior) / 1000) : 0;
+      anterior = ahora;
+      pintar(delta);
+      raf = requestAnimationFrame(ciclo);
+    };
+
+    const programar = () => {
+      if (vivo && visible && !quieto && !document.hidden && !raf) {
+        anterior = 0;
+        raf = requestAnimationFrame(ciclo);
+      }
+    };
+
+    const pausar = () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      anterior = 0;
+    };
+
+    const sincronizarVisibilidad = () => {
+      visible = enViewport && !document.hidden;
+      if (visible) programar();
+      else pausar();
+    };
+
+    const ojo = new IntersectionObserver(([entrada]) => {
+      enViewport = entrada.isIntersecting;
+      sincronizarVisibilidad();
     });
+    const cambiosTamano = new ResizeObserver(medir);
+    const cambioPestana = () => sincronizarVisibilidad();
+    const fuente =
+      getComputedStyle(document.documentElement).getPropertyValue('--font-runas').trim() || '"Noto Sans Runic"';
 
-    const font = getComputedStyle(document.documentElement).getPropertyValue('--font-runas').trim() || '"Noto Runic"';
-    Promise.resolve(document.fonts.load(`20px ${font}`, 'ᚠ'))
+    Promise.resolve(document.fonts.load(`20px ${fuente}`, 'ᚠ'))
       .catch(() => [])
       .then(() => {
-        if (!alive) return;
-        if (!canvas.getContext('2d')) {
-          section.dataset.fase = 'lista';
-          section.style.setProperty('--fin', '1');
-          completeIntro();
+        if (!vivo) return;
+        if (!c.getContext('2d')) {
+          s.dataset.fase = 'lista';
+          s.style.setProperty('--fin', '1');
           return;
         }
-        draw = crearGenesis(canvas, font, Boolean(HERO_VIDEO));
-        resize();
-        observer.observe(section);
-        addEventListener('resize', resize);
-        canvas.addEventListener('pointermove', move);
-        canvas.addEventListener('pointerleave', leaveCanvas);
-        canvas.addEventListener('pointerup', select);
-        document.addEventListener('visibilitychange', onVisibilityChange);
 
-        const video = videoRef.current;
-
-        if (reduceMotion) {
-          paint(0);
-          completeIntro();
-        } else {
-          schedule();
-          if (video && HERO_VIDEO) {
-            const idleWindow = window as IdleWindow;
-            if (idleWindow.requestIdleCallback) {
-              idleId = idleWindow.requestIdleCallback(enableVideoAfterIdle, { timeout: 2400 });
-            } else {
-              idleTimer = window.setTimeout(enableVideoAfterIdle, 1800);
-            }
-          }
-        }
+        dibuja = crearGenesis(c, fuente);
+        medir();
+        ojo.observe(s);
+        cambiosTamano.observe(c);
+        cambiosTamano.observe(tx);
+        document.addEventListener('visibilitychange', cambioPestana);
+        c.addEventListener('pointermove', mover);
+        c.addEventListener('pointerleave', salir);
+        c.addEventListener('pointerup', tocar);
+        if (quieto) pintar(0);
       });
 
     return () => {
-      alive = false;
-      skipRef.current = () => {};
-      if (frame) cancelAnimationFrame(frame);
-      if (idleId !== undefined) (window as IdleWindow).cancelIdleCallback?.(idleId);
-      if (idleTimer !== undefined) clearTimeout(idleTimer);
-      videoRef.current?.pause();
-      observer.disconnect();
-      removeEventListener('resize', resize);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-      canvas.removeEventListener('pointermove', move);
-      canvas.removeEventListener('pointerleave', leaveCanvas);
-      canvas.removeEventListener('pointerup', select);
+      vivo = false;
+      saltar.current = () => {};
+      pausar();
+      ojo.disconnect();
+      cambiosTamano.disconnect();
+      document.removeEventListener('visibilitychange', cambioPestana);
+      c.removeEventListener('pointermove', mover);
+      c.removeEventListener('pointerleave', salir);
+      c.removeEventListener('pointerup', tocar);
     };
   }, []);
 
   return (
-    <section ref={sectionRef} id="inicio" data-fase="intro" className="dk-hero">
+    <section ref={seccion} data-fase="intro" className="dk-hero">
       <div className="dk-hero-camara">
-        {HERO_VIDEO ? (
-          <video
-            ref={videoRef}
-            className="dk-hero-video"
-            poster={HERO_POSTER || undefined}
-            muted
-            playsInline
-            loop
-            preload="none"
-            aria-hidden="true"
-            tabIndex={-1}
-          />
-        ) : null}
         <canvas
-          ref={canvasRef}
-          className="dk-hero-canvas"
+          ref={lienzo}
           role="img"
           aria-label="Las esferas de los siete chakras forman un sistema alrededor de la estrella de Dharma Kadabra"
+          className="absolute inset-0 h-full w-full touch-pan-y"
         />
-        <div
-          className="dk-hero-nombre"
-          style={{ '--escena-marca': activeScene === 1 ? 1 : 0 } as CSSProperties}
-        >
-          <h1 className="font-serif">
-            <span>DHARMA</span>{' '}
+        {children}
+        <div ref={rotulo} aria-hidden className="dk-rotulo" />
+
+        <div aria-hidden className="dk-hero-nombre">
+          <p className="font-serif">
+            <span className="text-[#2C221E]">DHARMA</span>{' '}
             <span className="dk-oro-vivo">KADABRA</span>
-          </h1>
-          <p className="font-sans">Talismanes maestros · Registros akáshicos</p>
+          </p>
+          <p className="font-sans">Talismanes maestros · Registros Akáshicos</p>
         </div>
-        <div className="dk-hero-escenas">{children}</div>
-        <div ref={labelRef} aria-hidden="true" className="dk-rotulo" />
-        <button type="button" onClick={() => skipRef.current()} className="dk-saltar font-sans">
+
+        <div ref={texto} className="dk-texto" onFocus={() => saltar.current()}>
+          <p className="dk-ceja font-sans">Escucha lo que tu alma ya sabe</p>
+          <h1 className="font-serif">
+            Tu camino interior merece ser <em>escuchado.</em>
+          </h1>
+          <p className="dk-parrafo font-sans">
+            Rituales, lecturas y acompañamiento consciente para cada etapa.
+          </p>
+          <div className="dk-botones font-sans">
+            <a href={hrefColeccion} data-dk="iman" className="dk-lleno">
+              Explorar colección →
+            </a>
+            <a href={hrefNosotros} data-dk="iman" className="dk-linea">
+              Quiénes somos
+            </a>
+          </div>
+          <p className="dk-lema font-serif">Conecta · Transforma · Armoniza</p>
+        </div>
+
+        {sonido && (
+          <button
+            type="button"
+            onClick={sonido.alternar}
+            aria-pressed={sonido.activo}
+            aria-label={sonido.activo ? 'Silenciar' : 'Activar sonido'}
+            title={sonido.activo ? 'Silenciar' : 'Activar sonido'}
+            className="dk-sonido"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+            >
+              <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" />
+              {sonido.activo ? (
+                <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+              ) : (
+                <path d="m16 10 4 4m0-4-4 4" />
+              )}
+            </svg>
+          </button>
+        )}
+        <button type="button" onClick={() => saltar.current()} className="dk-saltar font-sans">
           Saltar intro
         </button>
       </div>

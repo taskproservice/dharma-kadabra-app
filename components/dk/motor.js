@@ -30,10 +30,10 @@ function sprite(color,seed){
   g.putImageData(img,0,0);return c;
 }
 
-export function crearGenesis(canvas, fuenteRunas = '"Noto Runic"', videoFondo = false){
+export function crearGenesis(canvas, fuenteRunas = '"Noto Sans Runic"'){
   const g=canvas.getContext('2d');
-  if(!g) throw new Error('El navegador no pudo crear el canvas 2D del hero.');
   const sprites=CHAKRAS.map((c,i)=>sprite(c[1],101+i*37));
+  const minis=sprites.map(sp=>{let c=sp;for(const n of [128,64]){const m=document.createElement('canvas');m.width=m.height=n;const x=m.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,n,n);c=m}return c});
   const r=rng(7);
   const polvo=Array.from({length:520},()=>({a:r()*TAU,d:r(),y:r()-.5,s:r(),v:.3+r()}));
   const lunas=Array.from({length:84},(_,i)=>({k:i%7,a:r()*TAU,dr:(r()-.5)*.34,y:(r()-.5)*.3,s:.025+r()*.05,v:.85+r()*.3}));
@@ -41,14 +41,22 @@ export function crearGenesis(canvas, fuenteRunas = '"Noto Runic"', videoFondo = 
   const BORN=i=>3.4+i*.55;
   const ang=(i,t)=>i*2.4+ (t-BORN(i))*(.34-i*.028);
 
-  function draw(t,mx=0,my=0,p=0,sobre=-1){
+  /** @param {number} t @param {number} [mx] @param {number} [my] @param {number} [p] @param {number} [sobre]
+   *  @param {{x:number,y:number,w:number,h:number,m:number}|null} [zona] */
+  function draw(t,mx=0,my=0,p=0,sobre=-1,zona=null){
     const tocables=[];
     const W=canvas.width,H=canvas.height,port=H>W*1.05;
-    const U=port?W*.47/4.3:Math.min(W*.45/4.3,H*.20);
+    let U=port?W*.47/4.3:Math.min(W*.45/4.3,H*.20);
     const crema=seg(t,9.2,11.6);               // llegada a la marca
     const cielo=seg(t,5.2,9.2);                // azul -> azul cielo
-    const cx=W/2, cy=H*lerp(.5,port?.39:.41,seg(t,8.5,11.5));
-    const pitch=lerp(port?1.12:.78,port?1.0:.37,seg(t,6,11))+my*.06+p*.75;
+    let cx=W/2, cy=H*lerp(.5,port?.39:.41,seg(t,8.5,11.5));
+    let pitch=lerp(port?1.12:.78,port?1.0:.37,seg(t,6,11))+my*.06+p*.75;
+    if(zona&&zona.m>0){ // el sistema se desliza al espacio libre de texto
+      const giro=clamp(Math.asin(Math.min(.95,zona.h/zona.w*.9)),.38,1.02);
+      const uz=Math.min(zona.w*.47/4.3, zona.h*.43/(4.3*Math.sin(giro)+.35));
+      cx=lerp(cx,zona.x+zona.w/2,zona.m); cy=lerp(cy,zona.y+zona.h/2,zona.m);
+      U=lerp(U,uz,zona.m); pitch=lerp(pitch,giro+my*.06+p*.75,zona.m);
+    }
     const yaw=lerp(-.5,0,seg(t,0,11))+mx*.12+p*1.1;
     const zoom=lerp(port?1.08:1.02,1,seg(t,2,8.5))*(1+p*.6);
     const P=(x,y,z)=>{
@@ -59,12 +67,9 @@ export function crearGenesis(canvas, fuenteRunas = '"Noto Runic"', videoFondo = 
     const path=(pts)=>{g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y))};
 
     /* cielo */
-    g.clearRect(0,0,W,H);
     const top=mix('#285890','#78b4e4',cielo), mid=mix('#3f7bbd','#a9d3f0',cielo), bot=mix('#62a0d6','#dcedf7',cielo);
     let bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,top);bg.addColorStop(.55,mid);bg.addColorStop(1,bot);
-    g.fillStyle=bg;
-    if(videoFondo){g.globalAlpha=.68;g.fillRect(0,0,W,H);g.globalAlpha=1}
-    else g.fillRect(0,0,W,H);
+    g.fillStyle=bg;g.fillRect(0,0,W,H);
     if(crema>0){ // la luz nace del centro y cubre todo de crema, sin grises intermedios
       const R=Math.hypot(W,H)*crema*1.35+1;
       const l=g.createRadialGradient(cx,cy,0,cx,cy,R);
@@ -114,12 +119,13 @@ export function crearGenesis(canvas, fuenteRunas = '"Noto Runic"', videoFondo = 
       else{for(let j=0;j<=40;j++){const f=j/40,a=ang(0,t)-(1-f)*3.2;pts.push(P(Math.cos(a)*RAD(0)*f,0,Math.sin(a)*RAD(0)*f))}
         for(let j=1;j<=240;j++){const u=j/240*6;if(u>cab)break;pts.push(nodo(u))}}
       const vida=1-seg(t,9.6,11.8)*.55;
-      g.lineCap='round';
-      for(const [w,al] of [[.16,.10],[.07,.22],[.022,.9]]){
-        for(let j=1;j<pts.length;j++){
-          const k=j/pts.length;
+      g.lineJoin='round';g.lineCap='butt';
+      const tramo=Math.max(2,Math.ceil(pts.length/14));
+      for(const [w,al] of [[.14,.08],[.06,.18],[.02,.85]]){
+        for(let j=0;j<pts.length-1;j+=tramo){
+          const k=Math.min(1,(j+tramo)/pts.length);
           g.strokeStyle=rgba(oro,al*(.25+.75*k)*vida);g.lineWidth=w*U*(.3+.7*k)*pts[j].p;
-          g.beginPath();g.moveTo(pts[j-1].x,pts[j-1].y);g.lineTo(pts[j].x,pts[j].y);g.stroke();
+          path(pts.slice(j,j+tramo+1));g.stroke();
         }
       }
       if(t<BORN(6)+.4){const h=pts[pts.length-1];halo(h.x,h.y,U*.5*(1-seg(t,BORN(6),BORN(6)+.4)),'#fff6dd',.95)}
@@ -130,7 +136,7 @@ export function crearGenesis(canvas, fuenteRunas = '"Noto Runic"', videoFondo = 
     lunas.forEach(m=>{
       const k=seg(t,BORN(m.k)+.15,BORN(m.k)+1.4);if(k<=0)return;
       const a=ang(m.k,t)*m.v+m.a, rad=RAD(m.k)+m.dr, q=P(Math.cos(a)*rad*k+Math.cos(ang(m.k,t))*RAD(m.k)*(1-k),m.y*k,Math.sin(a)*rad*k+Math.sin(ang(m.k,t))*RAD(m.k)*(1-k));
-      cosas.push({z:q.z,f:()=>{const d=m.s*U*q.p*2;g.drawImage(sprites[m.k],q.x-d/2,q.y-d/2,d,d)}});
+      cosas.push({z:q.z,f:()=>{const d=m.s*U*q.p*2;g.drawImage(d<64?minis[m.k]:sprites[m.k],q.x-d/2,q.y-d/2,d,d)}});
     });
     CHAKRAS.forEach((c,i)=>{
       const k=clamp((t-BORN(i))/.8);if(k<=0)return;

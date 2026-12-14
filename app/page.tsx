@@ -17,6 +17,7 @@
 
 import { Fragment } from "react";
 import "@/components/dk/dk-home.css";
+import "@/components/dk/dk-hero.css";
 import Image from "next/image";
 import Link from "next/link";
 import { DkIcon, SiteHeader } from "@/components/dk/site-header";
@@ -129,7 +130,7 @@ export default function HomePage() {
         <SiteFooter />
         <Cursor />
       </div>
-      <CozyWidget fabClassName="max-[1180px]:bottom-[calc(88px+env(safe-area-inset-bottom))]" />
+      <CozyWidget homeHero />
     </DkToastProvider>
   );
 }
