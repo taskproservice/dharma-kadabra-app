@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond } from "next/font/google";
 import localFont from "next/font/local";
 import { CleanupProvider } from "@/components/cleanup-provider";
+import { CozyGlobalWidget } from "@/components/landing/cozy-global-widget";
 import "./globals.css";
 
 // Fuentes autoalojadas vía next/font: se sirven desde el propio dominio,
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="bg-sanctuary-parchment font-sans text-sanctuary-ink antialiased">
         <CleanupProvider />
         {children}
+        <CozyGlobalWidget />
       </body>
     </html>
   );

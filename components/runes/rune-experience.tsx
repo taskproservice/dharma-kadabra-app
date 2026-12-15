@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowDown, ArrowRight, Compass, HeartHandshake, ShieldCheck, Sparkles } from "lucide-react";
 import { BrandLockup } from "../landing/brand-logo";
-import { CozyWidget } from "../landing/cozy-widget";
 import { PremiumFooter } from "../landing/premium-footer";
 import { runes } from "../../data/runes";
 import { services, formatSessionPrice } from "../../lib/data/services";
@@ -463,7 +462,6 @@ export function RuneExperience({ fontClassName }: { fontClassName?: string }) {
       </main>
       <PremiumFooter />
       <RuneDrawer rune={selected} open={drawerOpen} onOpenChange={setDrawerOpen} fontClassName={fontClassName} />
-      <CozyWidget />
     </>
   );
 }
