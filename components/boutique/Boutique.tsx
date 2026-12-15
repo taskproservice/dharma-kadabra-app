@@ -3,38 +3,44 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Perchero } from "./Perchero";
 import { Probador } from "./Probador";
-import type { Pieza } from "./figura";
+import type { Pieza, TipoPieza } from "./tipos";
 import "./boutique.css";
 
 type Props = {
-  /** Piezas reales de Prisma, ya filtradas por búsqueda, chakra y orden. */
+  /** Productos reales de Prisma, ya filtrados por búsqueda y orden. */
   piezas: Pieza[];
-  /** Mantiene el mismo carrito de toda la tienda. */
+  /** Conserva la bolsa y el flujo de compra existentes. */
   onAgregar: (pieza: Pieza) => void;
   selectorBolsa?: string;
-  /** Rejilla de catálogo que se conserva como la vista «Ver todo». */
+  /** Grid uniforme actual, expuesto como vista «Ver todo». */
   cuadricula?: ReactNode;
-  tipo: "pulsera" | "cadena";
-  onTipo: (tipo: "pulsera" | "cadena") => void;
+  modelo?: string;
 };
+
+const PERCHEROS: Array<{ tipo: TipoPieza; titulo: string; id: string }> = [
+  { tipo: "pulsera", titulo: "Pulseras", id: "perchero-pulseras" },
+  { tipo: "cadena", titulo: "Collares y cadenas", id: "perchero-cadenas" },
+];
 
 export function Boutique({
   piezas,
   onAgregar,
   selectorBolsa = "[data-bolsa]",
   cuadricula,
-  tipo,
-  onTipo,
+  modelo = "/modelos/dk-cuerpo.json",
 }: Props) {
-  const [puestas, setPuestas] = useState<Record<"pulsera" | "cadena", Pieza[]>>({
-    pulsera: [],
-    cadena: [],
-  });
+  const [puestas, setPuestas] = useState<Record<TipoPieza, Pieza[]>>({ pulsera: [], cadena: [] });
+  const [tipo, setTipo] = useState<TipoPieza>("pulsera");
   const [abierto, setAbierto] = useState(false);
   const [todo, setTodo] = useState(false);
   const [aviso, setAviso] = useState("");
-  const actuales = puestas[tipo];
-  const lista = useMemo(() => piezas.filter((pieza) => pieza.tipo === tipo), [piezas, tipo]);
+  const listas = useMemo(
+    () => ({
+      pulsera: piezas.filter((pieza) => pieza.tipo === "pulsera"),
+      cadena: piezas.filter((pieza) => pieza.tipo === "cadena"),
+    }),
+    [piezas],
+  );
 
   useEffect(() => {
     const cerrarConEscape = (evento: KeyboardEvent) => {
@@ -44,15 +50,31 @@ export function Boutique({
     return () => window.removeEventListener("keydown", cerrarConEscape);
   }, []);
 
+  useEffect(() => {
+    if (!abierto) return;
+    const media = window.matchMedia("(max-width: 1023px)");
+    const overflow = document.body.style.overflow;
+    const sincronizarBloqueo = () => {
+      document.body.style.overflow = media.matches ? "hidden" : overflow;
+    };
+    sincronizarBloqueo();
+    media.addEventListener("change", sincronizarBloqueo);
+    return () => {
+      media.removeEventListener("change", sincronizarBloqueo);
+      document.body.style.overflow = overflow;
+    };
+  }, [abierto]);
+
   const probar = useCallback(
     (pieza: Pieza) => {
-      const actualesDeTipo = puestas[pieza.tipo];
+      const actuales = puestas[pieza.tipo];
       if (
         pieza.tipo === "pulsera" &&
-        actualesDeTipo.length >= 3 &&
-        !actualesDeTipo.some((actual) => actual.id === pieza.id)
+        actuales.length >= 3 &&
+        !actuales.some((actual) => actual.id === pieza.id)
       ) {
         setAviso("Puedes combinar hasta 3 pulseras. Quita una antes de probar otra.");
+        setTipo(pieza.tipo);
         setAbierto(true);
         return;
       }
@@ -60,12 +82,11 @@ export function Boutique({
       setPuestas((estado) => {
         const conjunto = estado[pieza.tipo];
         if (conjunto.some((actual) => actual.id === pieza.id)) return estado;
-        return {
-          ...estado,
-          [pieza.tipo]: pieza.tipo === "cadena" ? [pieza] : [...conjunto, pieza],
-        };
+        if (pieza.tipo === "pulsera" && conjunto.length >= 3) return estado;
+        return { ...estado, [pieza.tipo]: pieza.tipo === "cadena" ? [pieza] : [...conjunto, pieza] };
       });
       setAviso("");
+      setTipo(pieza.tipo);
       setAbierto(true);
     },
     [puestas],
@@ -76,6 +97,7 @@ export function Boutique({
       ...estado,
       [pieza.tipo]: estado[pieza.tipo].filter((actual) => actual.id !== pieza.id),
     }));
+    setAviso("");
   };
 
   const agregar = (pieza: Pieza, origen?: Element) => {
@@ -83,7 +105,13 @@ export function Boutique({
     setAviso(`«${pieza.nombre}» se añadió a tu bolsa.`);
 
     const bolsa = document.querySelector(selectorBolsa);
-    if (!origen || !bolsa || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (
+      !origen ||
+      !bolsa ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
 
     const origenRect = origen.getBoundingClientRect();
     const bolsaRect = bolsa.getBoundingClientRect();
@@ -95,53 +123,34 @@ export function Boutique({
     imagen.style.top = `${origenRect.top + origenRect.height / 2 - 32}px`;
     document.body.appendChild(imagen);
 
-    const dx = bolsaRect.left + bolsaRect.width / 2 - origenRect.left - origenRect.width / 2;
-    const dy = bolsaRect.top + bolsaRect.height / 2 - origenRect.top - origenRect.height / 2;
     if (typeof imagen.animate !== "function" || typeof bolsa.animate !== "function") {
       imagen.remove();
       return;
     }
 
-    imagen.animate(
+    const dx = bolsaRect.left + bolsaRect.width / 2 - origenRect.left - origenRect.width / 2;
+    const dy = bolsaRect.top + bolsaRect.height / 2 - origenRect.top - origenRect.height / 2;
+    const movimiento = imagen.animate(
       [
         { transform: "translate(0,0) scale(1)" },
         { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 90}px) scale(.8)` },
         { transform: `translate(${dx}px, ${dy}px) scale(.2)`, opacity: 0.4 },
       ],
       { duration: 850, easing: "cubic-bezier(.45,0,.2,1)" },
-    ).onfinish = () => {
+    );
+    movimiento.onfinish = () => {
       imagen.remove();
-      bolsa.animate(
-        [{ scale: "1" }, { scale: "1.18" }, { scale: "1" }],
-        { duration: 380 },
-      );
+      bolsa.animate([{ scale: "1" }, { scale: "1.18" }, { scale: "1" }], { duration: 380 });
     };
+    movimiento.oncancel = () => imagen.remove();
   };
 
   const destino = useCallback(() => document.querySelector(".bq-escena"), []);
 
   return (
     <div className="bq">
-      <div className="bq-cabeza">
-        <div role="group" aria-label="Tipo de pieza" className="bq-tipos">
-          {(["pulsera", "cadena"] as const).map((opcion) => (
-            <button
-              key={opcion}
-              type="button"
-              aria-pressed={tipo === opcion}
-              onClick={() => {
-                onTipo(opcion);
-                setAbierto(false);
-              }}
-              className="font-serif"
-            >
-              {opcion === "pulsera" ? "Pulseras" : "Cadenas"} <sup>
-                {piezas.filter((pieza) => pieza.tipo === opcion).length}
-              </sup>
-            </button>
-          ))}
-        </div>
-        {cuadricula ? (
+      {cuadricula ? (
+        <div className="bq-cabeza">
           <button
             type="button"
             aria-pressed={todo}
@@ -151,33 +160,35 @@ export function Boutique({
             }}
             className="bq-vista"
           >
-            {todo ? "Volver al perchero" : "Ver todo"}
+            {todo ? "Volver a los percheros" : "Ver todo en lista"}
           </button>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
 
       {todo ? (
         cuadricula
       ) : (
         <div className="bq-sala">
           <div className="min-w-0">
-            <p className="bq-pista">
-              <strong>Toca y prueba.</strong> Toma una pieza y llévala al probador, o toca «Probar».
-            </p>
-            {lista.length ? (
-              <Perchero
-                key={tipo}
-                piezas={lista}
-                puestas={actuales}
-                onProbar={probar}
-                onAgregar={agregar}
-                destino={destino}
-              />
-            ) : (
-              <p role="status" className="bq-pista">
-                No hay piezas con tu búsqueda.
-              </p>
-            )}
+            {PERCHEROS.map(({ tipo: tipoPieza, titulo, id }) => {
+              const lista = listas[tipoPieza];
+              return lista.length ? (
+                <Perchero
+                  key={`${id}-${lista.map((pieza) => pieza.id).join("-")}`}
+                  id={id}
+                  titulo={titulo}
+                  piezas={lista}
+                  puestas={puestas[tipoPieza]}
+                  onProbar={probar}
+                  onAgregar={agregar}
+                  destino={destino}
+                />
+              ) : (
+                <p key={id} id={id} className="bq-vacio">
+                  {titulo}: no hay piezas con tu búsqueda.
+                </p>
+              );
+            })}
           </div>
 
           {abierto ? (
@@ -188,14 +199,24 @@ export function Boutique({
               aria-label="Cerrar probador"
             />
           ) : null}
+
           <Probador
             tipo={tipo}
-            puestas={actuales}
+            onTipo={setTipo}
+            puestas={puestas[tipo]}
             abierto={abierto}
+            modelo={modelo}
+            aviso={aviso}
             onCerrar={() => setAbierto(false)}
             onQuitar={quitar}
             onAgregar={agregar}
           />
+
+          {!abierto && (puestas.pulsera.length > 0 || puestas.cadena.length > 0) ? (
+            <button type="button" className="bq-abrir" onClick={() => setAbierto(true)}>
+              Abrir probador
+            </button>
+          ) : null}
         </div>
       )}
 

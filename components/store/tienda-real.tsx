@@ -16,7 +16,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Boutique } from "@/components/boutique/Boutique";
-import { RECETAS, type Pieza as PiezaBoutique } from "@/components/boutique/figura";
+import { RECETAS } from "@/components/boutique/recetas";
+import type { Pieza as PiezaBoutique } from "@/components/boutique/tipos";
 import { HeroRitual } from "@/components/store/hero-ritual";
 import { RejillaCatalogo } from "@/components/store/rejilla-catalogo";
 import type { StoreProduct } from "@/modules/holistic-store/types";
@@ -47,7 +48,6 @@ export function TiendaReal({
   /** Clips opcionales del hero, por escena. */
   videos?: Partial<Record<EscenaId, string>>;
 }) {
-  const [tipo, setTipo] = useState<"pulsera" | "cadena">("pulsera");
   const [chakra, setChakra] = useState("");
   const [busca, setBusca] = useState("");
   const [buscaAplicada, setBuscaAplicada] = useState("");
@@ -124,12 +124,11 @@ export function TiendaReal({
   const hayFiltro = Boolean(buscaAplicada) || Boolean(chakra);
   // La tanda de 12 vive en la rejilla; al cambiar filtro, búsqueda u orden se
   // reinicia sola gracias a esta clave.
-  const claveFiltro = `${tipo}|${chakra}|${buscaAplicada}|${orden}`;
+  const claveFiltro = `${chakra}|${buscaAplicada}|${orden}`;
 
   const limpiarFiltros = () => {
     setBusca("");
     setBuscaAplicada("");
-    setTipo("pulsera");
     setChakra("");
   };
 
@@ -150,10 +149,10 @@ export function TiendaReal({
     toastTimer.current = setTimeout(() => setAvisoBolsa(null), 5000);
   };
 
-  /** Escena del hero con filtro: activa la categoría y baja a la colección. */
+  /** El hero conserva su navegación: cada escena lleva al perchero de su categoría. */
   const alFiltrar = (filtro: "Pulseras" | "Cadenas") => {
-    setTipo(filtro === "Pulseras" ? "pulsera" : "cadena");
-    const destino = document.getElementById("coleccion");
+    const id = filtro === "Pulseras" ? "perchero-pulseras" : "perchero-cadenas";
+    const destino = document.getElementById(id) ?? document.getElementById("coleccion");
     if (!destino) return;
     const suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     destino.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "start" });
@@ -270,8 +269,6 @@ export function TiendaReal({
                 const producto = productos.find((actual) => actual.id === pieza.id);
                 if (producto) agregar(producto);
               }}
-              tipo={tipo}
-              onTipo={setTipo}
               cuadricula={
                 <RejillaCatalogo piezas={filtradas} onAdd={agregar} claveFiltro={claveFiltro} />
               }
