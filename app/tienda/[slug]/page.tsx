@@ -15,6 +15,7 @@
  */
 
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/dk/site-footer";
@@ -44,10 +45,13 @@ function esDestacada(sku: string, primeroDelCatalogo?: string) {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const { product } = await getStorefrontProduct(slug);
+  const { product, error } = await getStorefrontProduct(slug);
 
   if (!product) {
-    return { title: "Pieza no encontrada · Dharma Kadabra", robots: { index: false } };
+    return {
+      title: error ? "La tienda no está disponible · Dharma Kadabra" : "Pieza no encontrada · Dharma Kadabra",
+      robots: { index: false },
+    };
   }
 
   const descripcion = product.description.replace(/\s+/g, " ").trim().slice(0, 155);
@@ -86,10 +90,31 @@ const CUIDADO = [
 export default async function FichaProductoPage({ params }: PageProps) {
   const { slug } = await params;
 
-  const [{ product, isFallback }, catalogo] = await Promise.all([
+  const [{ product, error }, catalogo] = await Promise.all([
     getStorefrontProduct(slug),
     getStorefrontCatalog(),
   ]);
+
+  if (!product && error) {
+    return (
+      <DkToastProvider>
+        <SiteHeader />
+        <main className="store min-h-svh bg-dk-crema text-dk-cafe">
+          <section className="store-ficha">
+            <p className="store-notice" role="status">
+              {error.message}
+            </p>
+            <p className="mt-6">
+              <Link href="/tienda" className="store-migas">
+                Volver a la tienda
+              </Link>
+            </p>
+          </section>
+        </main>
+        <SiteFooter />
+      </DkToastProvider>
+    );
+  }
 
   if (!product) notFound();
 
@@ -144,14 +169,6 @@ export default async function FichaProductoPage({ params }: PageProps) {
             <span aria-current="page">{product.name}</span>
           </nav>
 
-          {isFallback ? (
-            <p className="store-notice" role="status">
-              <span aria-hidden="true">◈</span>
-              Estamos actualizando el catálogo; confirma la disponibilidad con la casa antes de
-              cerrar el pedido.
-            </p>
-          ) : null}
-
           <FichaPieza producto={product} destacada={destacada} />
 
           {/* Scroll-telling: en desktop el índice queda fijo y los módulos pasan. */}
@@ -161,6 +178,15 @@ export default async function FichaProductoPage({ params }: PageProps) {
               <h2 className="store-heading__title" id="historia-titulo">
                 Su historia, sus materiales
               </h2>
+              <div className="relative mt-6 aspect-[4/3] overflow-hidden rounded-[2px] bg-dk-arena">
+                <Image
+                  src="/images/dk/taller.webp"
+                  alt="Manos trabajando piezas de joyería y sus materiales en el taller"
+                  fill
+                  sizes="(min-width: 1024px) 38vw, 100vw"
+                  className="object-cover"
+                />
+              </div>
               <p className="store-heading__copy">
                 Lo que se puede contar con certeza: cómo se hace, de qué está hecha y cómo se
                 cuida.

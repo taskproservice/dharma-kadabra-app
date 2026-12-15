@@ -244,6 +244,7 @@ export function SiteHeader() {
             onClick={openCart}
             className="relative flex h-10 items-center justify-center gap-2 rounded-full border border-dk-linea px-[11px] text-[12px] transition hover:bg-dk-oro/12"
             aria-label={count > 0 ? `Abrir carrito, ${count} piezas` : "Abrir carrito"}
+            data-bolsa
           >
             <DkIcon name="cart" />
             {count > 0 ? (

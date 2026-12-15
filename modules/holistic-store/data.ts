@@ -1,12 +1,12 @@
 /**
  * Holistic Store · Acceso a datos del catálogo público.
  *
- * Toda consulta se envuelve en try/catch: la tienda pública NUNCA debe
- * romperse por un problema de base de datos. Si algo falla devolvemos un
- * catálogo de respaldo para que la tienda siga operativa.
+ * La tienda pública usa exclusivamente el catálogo publicado en Prisma.
+ * Si falla la base de datos, comunica el estado sin inventar productos.
  */
 import { prisma } from "../../lib/prisma";
 import { MAX_PRODUCTS_PER_CATEGORY } from "./constants";
+import { normalizeStoreImageUrl } from "../../lib/whatsapp-order";
 import type {
   CategoryTemplateMap,
   StoreAvailability,
@@ -52,238 +52,9 @@ export type StoreDataError = {
 export type CatalogStorefrontData = {
   products: StoreProduct[];
   error: StoreDataError | null;
-  /** Indica si los productos provienen del fallback estático. */
-  isFallback: boolean;
   /** Plantillas visuales por categoría asignadas por el Admin. */
   templates: CategoryTemplateMap;
 };
-
-/**
- * Catálogo de respaldo: se muestra cuando la base de datos no está disponible,
- * garantizando que la tienda nunca quede en estado de error para el visitante.
- */
-export const FALLBACK_STORE_PRODUCTS: StoreProduct[] = [
-  {
-    id: "pulsera-ojo-de-tigre",
-    name: "Pulsera de Ojo de Tigre",
-    description: "Piedra volcánica dorada con destellos ámbar. Protección, valor y claridad.",
-    price: 450,
-    currency: "MXN",
-    imageUrl: "/images/products/pulsera-1.jpg",
-    category: "Pulseras",
-    sku: "PUL-001",
-    availability: "available",
-  },
-  {
-    id: "pulsera-ojo-de-tigre-turquesa",
-    name: "Pulsera de Ojo de Tigre con Turquesa",
-    description: "El ánimo del tigre unido a la voz serena de la turquesa.",
-    price: 520,
-    currency: "MXN",
-    imageUrl: "/images/products/pulsera-2.jpg",
-    category: "Pulseras",
-    sku: "PUL-002",
-    availability: "available",
-  },
-  {
-    id: "pulsera-ojo-de-tigre-coral",
-    name: "Pulsera de Ojo de Tigre con Coral Rojo",
-    description: "Vitalidad ardiente entre cuentas doradas. El coral despierta la sangre.",
-    price: 540,
-    currency: "MXN",
-    imageUrl: "/images/products/pulsera-3.jpg",
-    category: "Pulseras",
-    sku: "PUL-003",
-    availability: "available",
-  },
-  {
-    id: "pulsera-ojo-de-tigre-lapislazuli",
-    name: "Pulsera de Ojo de Tigre con Lapislázuli",
-    description: "Verdad interior y cielo profundo. Intuición y soberanía.",
-    price: 560,
-    currency: "MXN",
-    imageUrl: "/images/products/pulsera-4.jpg",
-    category: "Pulseras",
-    sku: "PUL-004",
-    availability: "available",
-  },
-  {
-    id: "pulsera-ojo-de-tigre-cuarzo",
-    name: "Pulsera de Ojo de Tigre con Cuarzo Champagne",
-    description: "Luz suave y claridad absoluta. El cuarzo amplifica la intención del tigre.",
-    price: 580,
-    currency: "MXN",
-    imageUrl: "/images/products/pulsera-5.jpg",
-    category: "Pulseras",
-    sku: "PUL-005",
-    availability: "available",
-  },
-  {
-    id: "pulsera-ojo-de-tigre-pluma",
-    name: "Pulsera de Ojo de Tigre con Pluma de Plata",
-    description: "La pluma guía; el tigre protege. Un camino ligero y firme.",
-    price: 620,
-    currency: "MXN",
-    imageUrl: "/images/products/pulsera-6.jpg",
-    category: "Pulseras",
-    sku: "PUL-006",
-    availability: "available",
-  },
-  {
-    id: "pulsera-ojo-de-tigre-san-benito",
-    name: "Pulsera de Ojo de Tigre con Medalla de San Benito",
-    description: "Fe ancestral y piedra de poder. Un escudo dorado contra la sombra.",
-    price: 650,
-    currency: "MXN",
-    imageUrl: "/images/products/pulsera-7.jpg",
-    category: "Pulseras",
-    sku: "PUL-007",
-    availability: "available",
-  },
-  {
-    id: "pulsera-triple-proteccion",
-    name: "Pulsera de Protección Triple",
-    description: "Ojo de tigre, ágata roja y ónix. Tres guardianes en una sola trama.",
-    price: 680,
-    currency: "MXN",
-    imageUrl: "/images/products/pulsera-8.jpg",
-    category: "Pulseras",
-    sku: "PUL-008",
-    availability: "available",
-  },
-  {
-    id: "pulsera-roja-nudo-celta",
-    name: "Pulsera Roja del Nudo Celta",
-    description: "El hilo rojo ata la fortuna. Nudo eterno de la suerte, la salud y el amor.",
-    price: 480,
-    currency: "MXN",
-    imageUrl: "/images/products/pulsera-9.jpg",
-    category: "Pulseras",
-    sku: "PUL-009",
-    availability: "available",
-  },
-  {
-    id: "pulsera-ojo-de-tigre-citrino",
-    name: "Pulsera de Ojo de Tigre con Citrino",
-    description: "Abundancia que amanece entre cuentas doradas. Citrino y tigre atraen prosperidad.",
-    price: 590,
-    currency: "MXN",
-    imageUrl: "/images/products/pulsera-10.jpg",
-    category: "Pulseras",
-    sku: "PUL-010",
-    availability: "available",
-  },
-  {
-    id: "collar-cuarzo-esmerilado-om",
-    name: "Collar de Cuarzo Esmerilado y Om de Plata",
-    description: "Cuentas de cuarzo esmerilado consagradas con el mantra Om en plata antigua.\nSerena la mente, purifica el aura y ancla la vibración de paz en el pecho.",
-    price: 680,
-    currency: "MXN",
-    imageUrl: "/images/products/cadena-1.jpg",
-    category: "Cadenas",
-    sku: "CAD-001",
-    availability: "available",
-  },
-  {
-    id: "mala-tibetano-granate-carmesi",
-    name: "Mala Tibetano de Granate y Borla Carmesí",
-    description: "Cuentas de granate profundo con sellos tibetanos en oro y borla ritual carmesí.\nEnciende la fuerza vital, custodia tus meditaciones y disipa toda densidad.",
-    price: 790,
-    currency: "MXN",
-    imageUrl: "/images/products/cadena-2.jpg",
-    category: "Cadenas",
-    sku: "CAD-002",
-    availability: "available",
-  },
-  {
-    id: "collar-amatista",
-    name: "Collar de Amatista",
-    description: "Punta natural de amatista engarzada en cobre sobre semillas y piedras de tierra.\nTransmuta la energía densa, despierta la intuición y protege tu campo espiritual.",
-    price: 820,
-    currency: "MXN",
-    imageUrl: "/images/products/cadena-3.jpg",
-    category: "Cadenas",
-    sku: "CAD-003",
-    availability: "available",
-  },
-  {
-    id: "collar-mala-loto-sagrado",
-    name: "Collar Mala del Loto Sagrado",
-    description: "Rosario oriental de cuentas oscuras con cuenta gurú de turquesa y coral.\nGuía la respiración consciente y sella un círculo de calma alrededor del alma.",
-    price: 760,
-    currency: "MXN",
-    imageUrl: "/images/products/cadena-4.jpg",
-    category: "Cadenas",
-    sku: "CAD-004",
-    availability: "available",
-  },
-  {
-    id: "cadena-dorada-cuarzo-cristal",
-    name: "Cadena Dorada con Punta de Cuarzo Cristal",
-    description: "Cristal maestro de cuarzo transparente suspendido entre nácar blanco y cuentas doradas.\nAmplifica tus intenciones, ilumina el corazón y eleva tu frecuencia vital.",
-    price: 850,
-    currency: "MXN",
-    imageUrl: "/images/products/cadena-5.jpg",
-    category: "Cadenas",
-    sku: "CAD-005",
-    availability: "available",
-  },
-  {
-    id: "collar-turmalina-negra-perla",
-    name: "Collar de Turmalina Negra y Perla Solar",
-    description: "Turmalina negra en bruto bañada en oro junto a perla, lava volcánica y ojo de tigre.\nEscudo supremo de arraigo y protección contra envidias y cargas ajenas.",
-    price: 880,
-    currency: "MXN",
-    imageUrl: "/images/products/cadena-6.jpg",
-    category: "Cadenas",
-    sku: "CAD-006",
-    availability: "available",
-  },
-  {
-    id: "collar-cuarzo-medallon-om",
-    name: "Collar de Cuarzo Maestro y Medallón Om",
-    description: "Esferas de cristal de roca tejidas en hilo rojo con medallón tibetano de turquesa.\nArmoniza los centros de energía y atrae claridad luminosa a tu propósito.",
-    price: 780,
-    currency: "MXN",
-    imageUrl: "/images/products/cadena-7.jpg",
-    category: "Cadenas",
-    sku: "CAD-007",
-    availability: "available",
-  },
-  {
-    id: "collar-sodalita-real-sandalo",
-    name: "Collar de Sodalita Real y Sándalo",
-    description: "Obelisco natural de sodalita azul entre madera sagrada y piedras de sabiduría.\nAbre la visión interior, templa la palabra y conecta con la verdad profunda.",
-    price: 840,
-    currency: "MXN",
-    imageUrl: "/images/products/cadena-8.jpg",
-    category: "Cadenas",
-    sku: "CAD-008",
-    availability: "available",
-  },
-  {
-    id: "cadena-luz-lunar-cuarzo",
-    name: "Cadena de Luz Lunar con Cuarzo Blanco",
-    description: "Destellos facetados y cuentas blancas que abrazan una punta pura de cuarzo.\nRenueva la serenidad emocional y envuelve tu presencia en luz cristalina.",
-    price: 720,
-    currency: "MXN",
-    imageUrl: "/images/products/cadena-9.jpg",
-    category: "Cadenas",
-    sku: "CAD-009",
-    availability: "available",
-  },
-  {
-    id: "collar-ojo-de-tigre-san-benito",
-    name: "Collar de Ojo de Tigre y San Benito",
-    description: "Cuentas de ojo de tigre y destellos dorados coronados por la medalla de San Benito.\nTalismán consagrado de custodia espiritual, firmeza y bendición en tu camino.",
-    price: 650,
-    currency: "MXN",
-    imageUrl: "/images/products/cadena-10.jpg",
-    category: "Cadenas",
-    sku: "CAD-010",
-    availability: "available",
-  },
-];
 
 function toStoreProduct(row: PublicRow): StoreProduct {
   return {
@@ -293,7 +64,7 @@ function toStoreProduct(row: PublicRow): StoreProduct {
     description: row.description,
     price: row.price,
     currency: (row.currency === "USD" ? "USD" : "MXN") as StoreCurrency,
-    imageUrl: row.imageUrl,
+    imageUrl: normalizeStoreImageUrl(row.imageUrl) ?? "",
     category: row.category as StoreCategory,
     availability: (row.availability === "out_of_stock" ? "out_of_stock" : "available") as StoreAvailability,
   };
@@ -335,10 +106,9 @@ export function normalizeStoreError(error: unknown, context: string): StoreDataE
   // Prisma lanza `PrismaClientInitializationError` SIN `code` tanto si falta
   // DATABASE_URL como si la base no responde. Son dos casos distintos y la UI
   // reacciona distinto, así que se separan aquí:
-  //   · sin la variable  → DB_UNCONFIGURED (modo demostración legítimo)
+  //   · sin la variable  → DB_UNCONFIGURED (configuración incompleta)
   //   · configurada pero caída/credenciales malas → DB_UNREACHABLE (error real)
-  // Mezclarlos hacía que una contraseña equivocada se disfrazara de
-  // "aún no conectado" y la tienda siguiera enseñando piezas de muestra.
+  // Mezclarlos hacía que una conexión rota se mostrara como una tienda vacía.
   // Prueba POSITIVA: ¿hay cadena de conexión configurada? No se adivina por el
   // texto del error (frágil entre versiones de Prisma); se mira la variable.
   const hasDatabaseUrl = Boolean((process.env.DATABASE_URL ?? "").trim());
@@ -384,9 +154,9 @@ export function normalizeStoreError(error: unknown, context: string): StoreDataE
 
 /**
  * Catálogo completo de la tienda pública (todas las categorías): productos
- * publicados y visibles, más la plantilla visual por categoría. En caso de
- * error de DB devuelve el catálogo de respaldo y `error` normalizado, de
- * modo que la página nunca se rompe.
+ * publicados, visibles y con una imagen asignada en Prisma, más la plantilla
+ * visual por categoría. Ante un error devuelve una lista vacía y `error`
+ * normalizado, sin sustituir el inventario publicado por otro catálogo.
  */
 export async function getStorefrontCatalog(
   limit = MAX_PRODUCTS_PER_CATEGORY,
@@ -394,7 +164,7 @@ export async function getStorefrontCatalog(
   try {
     const [rows, styles] = await Promise.all([
       prisma.product.findMany({
-        where: { published: true, isVisible: true },
+        where: { published: true, isVisible: true, imageUrl: { not: "" } },
         select: PUBLIC_SELECT,
         orderBy: [{ createdAt: "desc" }],
         take: limit,
@@ -409,33 +179,29 @@ export async function getStorefrontCatalog(
       }
     }
 
-    if (rows.length === 0) {
-      return { products: FALLBACK_STORE_PRODUCTS, error: null, isFallback: true, templates };
-    }
-
-    return { products: rows.map(toStoreProduct), error: null, isFallback: false, templates };
+    const products = rows.map(toStoreProduct).filter((product) => Boolean(product.imageUrl));
+    return { products, error: null, templates };
   } catch (error) {
     const normalized = normalizeStoreError(
       error,
       "no se pudo leer el catálogo completo de la tienda",
     );
-    return { products: FALLBACK_STORE_PRODUCTS, error: normalized, isFallback: true, templates: {} };
+    return { products: [], error: normalized, templates: {} };
   }
 }
 
 /** Productos publicados de una categoría (usado por la API pública). */
 export async function getPublishedProducts(category: StoreCategory, limit = MAX_PRODUCTS_PER_CATEGORY) {
-  const [rows, total] = await Promise.all([
-    prisma.product.findMany({
-      where: { published: true, isVisible: true, category },
-      select: PUBLIC_SELECT,
-      orderBy: [{ availability: "asc" }, { name: "asc" }],
-      take: limit,
-    }),
-    prisma.product.count({ where: { published: true, isVisible: true, category } }),
-  ]);
+  const rows = await prisma.product.findMany({
+    where: { published: true, isVisible: true, category, imageUrl: { not: "" } },
+    select: PUBLIC_SELECT,
+    orderBy: [{ availability: "asc" }, { name: "asc" }],
+  });
 
-  return { products: rows.map(toStoreProduct), total };
+  // El total refleja también el filtro de URLs malformadas que Prisma no puede
+  // expresar en el `where`; los inventarios de tienda son deliberadamente acotados.
+  const elegibles = rows.map(toStoreProduct).filter((product) => Boolean(product.imageUrl));
+  return { products: elegibles.slice(0, Math.max(0, limit)), total: elegibles.length };
 }
 
 /**
@@ -445,32 +211,31 @@ export async function getPublishedProducts(category: StoreCategory, limit = MAX_
  * usa el **SKU**, que ya es único y estable: `/tienda/pul-001`. La comparación
  * es sin distinguir mayúsculas para que el enlace se pueda escribir a mano.
  *
- * Mismas reglas que el catálogo: solo piezas publicadas y visibles. Si la base
- * falla se busca en el respaldo para que la ficha no desaparezca.
+ * Mismas reglas que el catálogo: solo piezas publicadas y visibles con imagen
+ * asignada. Si la base falla, no se presenta una pieza inventada.
  */
 export async function getStorefrontProduct(handle: string): Promise<{
   product: StoreProduct | null;
   error: StoreDataError | null;
-  isFallback: boolean;
 }> {
   const limpio = (handle ?? "").trim();
-  if (!limpio) return { product: null, error: null, isFallback: false };
+  if (!limpio) return { product: null, error: null };
 
   try {
     const row = await prisma.product.findFirst({
       where: {
         published: true,
         isVisible: true,
+        imageUrl: { not: "" },
         sku: { equals: limpio, mode: "insensitive" },
       },
       select: PUBLIC_SELECT,
     });
-    return { product: row ? toStoreProduct(row) : null, error: null, isFallback: false };
+    const product = row ? toStoreProduct(row) : null;
+    return { product: product?.imageUrl ? product : null, error: null };
   } catch (error) {
     const normalized = normalizeStoreError(error, "no se pudo leer la ficha de la pieza");
-    const respaldo =
-      FALLBACK_STORE_PRODUCTS.find((p) => p.sku.toLowerCase() === limpio.toLowerCase()) ?? null;
-    return { product: respaldo, error: normalized, isFallback: Boolean(respaldo) };
+    return { product: null, error: normalized };
   }
 }
 

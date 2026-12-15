@@ -1243,19 +1243,6 @@
   animation: pedestal-flotar 7s ease-in-out infinite;
 }
 
-.pedestal__glifo {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 34% 28%, #fff 0 4%, #e3cba4 18%, #c59b5f 62%, #8a6534 100%);
-  font-family: var(--font-serif), Georgia, serif;
-  font-size: clamp(54px, 7vw, 92px);
-  color: rgba(255, 253, 249, 0.85);
-  box-shadow: 0 30px 40px -26px rgba(70, 45, 20, 0.6), inset -10px -12px 26px rgba(0, 0, 0, 0.18);
-  animation: pedestal-flotar 7s ease-in-out infinite;
-}
-
 .pedestal__disco {
   position: absolute;
   z-index: 1;
@@ -1430,8 +1417,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pedestal__pieza,
-  .pedestal__pieza img,
-  .pedestal__glifo {
+  .pedestal__pieza img {
     animation: none !important;
     transition: none !important;
   }

@@ -87,13 +87,7 @@ export function FichaPieza({
             />
           ) : (
             <figure className="ficha-vitrina">
-              {producto.imageUrl ? (
-                <img src={producto.imageUrl} alt={producto.name} decoding="async" />
-              ) : (
-                <span className="ficha-vitrina__glifo" aria-hidden="true">
-                  ◈
-                </span>
-              )}
+              <img src={producto.imageUrl} alt={producto.name} decoding="async" />
               <figcaption>{producto.name}</figcaption>
             </figure>
           )}

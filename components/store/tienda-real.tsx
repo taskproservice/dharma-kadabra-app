@@ -15,9 +15,11 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Boutique } from "@/components/boutique/Boutique";
+import { RECETAS, type Pieza as PiezaBoutique } from "@/components/boutique/figura";
 import { HeroRitual } from "@/components/store/hero-ritual";
 import { RejillaCatalogo } from "@/components/store/rejilla-catalogo";
-import { STORE_CATEGORIES, type StoreProduct } from "@/modules/holistic-store/types";
+import type { StoreProduct } from "@/modules/holistic-store/types";
 import { useCartStore } from "@/stores/cart";
 import { CHAKRAS } from "@/lib/chakras";
 import { DkButton } from "@/components/dk/ui";
@@ -40,12 +42,12 @@ export function TiendaReal({
   videos,
 }: {
   productos: ProductoConChakra[];
-  /** Mensaje discreto cuando el catálogo viene del respaldo o hay un fallo. */
+  /** Mensaje discreto cuando el catálogo no está disponible. */
   aviso?: string;
   /** Clips opcionales del hero, por escena. */
   videos?: Partial<Record<EscenaId, string>>;
 }) {
-  const [tipo, setTipo] = useState("Todo");
+  const [tipo, setTipo] = useState<"pulsera" | "cadena">("pulsera");
   const [chakra, setChakra] = useState("");
   const [busca, setBusca] = useState("");
   const [buscaAplicada, setBuscaAplicada] = useState("");
@@ -75,20 +77,10 @@ export function TiendaReal({
 
   const hayChakras = useMemo(() => productos.some((p) => p.chakra), [productos]);
 
-  const tipos = useMemo(() => {
-    const presentes = new Set(productos.map((p) => p.category));
-    return ["Todo", ...STORE_CATEGORIES.filter((c) => presentes.has(c))];
-  }, [productos]);
-
-  // Si la categoría elegida desaparece (otro catálogo), se vuelve a «Todo».
-  useEffect(() => {
-    if (tipo !== "Todo" && !tipos.includes(tipo as (typeof tipos)[number])) setTipo("Todo");
-  }, [tipo, tipos]);
-
+  // Búsqueda, chakra y orden alimentan tanto el perchero como la vista «Ver todo».
   const filtradas = useMemo(() => {
     const lista = productos.filter(
       (p) =>
-        (tipo === "Todo" || p.category === tipo) &&
         (!chakra || p.chakra === chakra) &&
         (!buscaAplicada ||
           p.name.toLowerCase().includes(buscaAplicada) ||
@@ -99,9 +91,37 @@ export function TiendaReal({
     if (orden === "precio-desc") return [...lista].sort((a, b) => b.price - a.price);
     if (orden === "nombre") return [...lista].sort((a, b) => a.name.localeCompare(b.name, "es"));
     return lista;
-  }, [productos, tipo, chakra, buscaAplicada, orden]);
+  }, [productos, chakra, buscaAplicada, orden]);
 
-  const hayFiltro = Boolean(buscaAplicada) || tipo !== "Todo" || Boolean(chakra);
+  const piezasBoutique = useMemo(
+    () =>
+      filtradas.flatMap((producto): PiezaBoutique[] => {
+        const tipoPieza =
+          producto.category === "Pulseras"
+            ? "pulsera"
+            : producto.category === "Cadenas"
+              ? "cadena"
+              : null;
+        if (!tipoPieza) return [];
+
+        return [
+          {
+            id: producto.id,
+            nombre: producto.name,
+            precio: producto.price,
+            moneda: producto.currency,
+            imagen: producto.imageUrl,
+            tipo: tipoPieza,
+            href: `/tienda/${producto.sku.toLowerCase()}`,
+            agotado: producto.availability === "out_of_stock",
+            receta: RECETAS[producto.name],
+          },
+        ];
+      }),
+    [filtradas],
+  );
+
+  const hayFiltro = Boolean(buscaAplicada) || Boolean(chakra);
   // La tanda de 12 vive en la rejilla; al cambiar filtro, búsqueda u orden se
   // reinicia sola gracias a esta clave.
   const claveFiltro = `${tipo}|${chakra}|${buscaAplicada}|${orden}`;
@@ -109,7 +129,7 @@ export function TiendaReal({
   const limpiarFiltros = () => {
     setBusca("");
     setBuscaAplicada("");
-    setTipo("Todo");
+    setTipo("pulsera");
     setChakra("");
   };
 
@@ -132,7 +152,7 @@ export function TiendaReal({
 
   /** Escena del hero con filtro: activa la categoría y baja a la colección. */
   const alFiltrar = (filtro: "Pulseras" | "Cadenas") => {
-    setTipo(filtro);
+    setTipo(filtro === "Pulseras" ? "pulsera" : "cadena");
     const destino = document.getElementById("coleccion");
     if (!destino) return;
     const suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -165,21 +185,6 @@ export function TiendaReal({
         ) : null}
 
         <div className="coleccion__barra" role="search" aria-label="Buscar y filtrar piezas">
-          <div className="coleccion__filtros" role="group" aria-label="Filtrar por tipo">
-            {tipos.map((t) => (
-              <button
-                key={t}
-                type="button"
-                className="coleccion__filtro"
-                data-activo={t === tipo || undefined}
-                aria-pressed={t === tipo}
-                onClick={() => setTipo(t)}
-              >
-                {t}
-              </button>
-            ))}
-          </div>
-
           <div className="coleccion__buscador">
             <input
               type="search"
@@ -203,7 +208,7 @@ export function TiendaReal({
             ))}
           </select>
 
-          <button type="button" className="coleccion__bolsa" onClick={openCart}>
+          <button type="button" className="coleccion__bolsa" onClick={openCart} data-bolsa>
             Bolsa <span>({total})</span>
           </button>
         </div>
@@ -259,7 +264,18 @@ export function TiendaReal({
           </div>
         ) : (
           <>
-            <RejillaCatalogo piezas={filtradas} onAdd={agregar} claveFiltro={claveFiltro} />
+            <Boutique
+              piezas={piezasBoutique}
+              onAgregar={(pieza) => {
+                const producto = productos.find((actual) => actual.id === pieza.id);
+                if (producto) agregar(producto);
+              }}
+              tipo={tipo}
+              onTipo={setTipo}
+              cuadricula={
+                <RejillaCatalogo piezas={filtradas} onAdd={agregar} claveFiltro={claveFiltro} />
+              }
+            />
 
             <div className="coleccion__pie">
               <p>

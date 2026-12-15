@@ -12,7 +12,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Drawer,
   DrawerContent,
@@ -37,19 +37,25 @@ export function DkCartDrawer() {
   const decrement = useCartStore((state) => state.decrement);
   const remove = useCartStore((state) => state.remove);
   const clear = useCartStore((state) => state.clear);
-  const [failed, setFailed] = useState<Record<string, boolean>>({});
+  const [failed, setFailed] = useState<Record<string, string>>({});
+  const [browserOrigin, setBrowserOrigin] = useState("");
+
+  useEffect(() => {
+    setBrowserOrigin(window.location.origin);
+  }, []);
 
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
 
   const totals = useMemo(() => orderTotals(items), [items]);
 
   // Toda la lógica del mensaje vive en `lib/whatsapp-order.ts` y está cubierta
-  // por tests: aquí solo se le pasa el número configurado y las piezas.
+  // por tests. El origen público permite enlazar también las fotos locales.
   const hasWhatsappValue = Boolean((process.env.NEXT_PUBLIC_STORE_WHATSAPP ?? "").trim());
+  const publicBaseUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "").trim() || browserOrigin;
 
   const whatsappUrl = useMemo(
-    () => buildOrderWhatsAppUrl(process.env.NEXT_PUBLIC_STORE_WHATSAPP, items),
-    [items],
+    () => buildOrderWhatsAppUrl(process.env.NEXT_PUBLIC_STORE_WHATSAPP, items, publicBaseUrl),
+    [items, publicBaseUrl],
   );
 
   return (
@@ -102,7 +108,7 @@ export function DkCartDrawer() {
             <ul className="space-y-4">
               {items.map((item) => {
                 const currency = item.currency ?? "MXN";
-                const showImage = Boolean(item.imageUrl) && !failed[item.id];
+                const showImage = Boolean(item.imageUrl?.trim()) && failed[item.id] !== item.imageUrl;
                 return (
                   <li
                     key={item.id}
@@ -115,12 +121,17 @@ export function DkCartDrawer() {
                           alt={item.name}
                           fill
                           sizes="64px"
-                          onError={() => setFailed((prev) => ({ ...prev, [item.id]: true }))}
+                          onError={() =>
+                            setFailed((prev) => ({ ...prev, [item.id]: item.imageUrl ?? "" }))
+                          }
                           className="object-cover"
                         />
                       ) : (
-                        <span className="grid h-full w-full place-items-center font-serif text-2xl text-dk-oro/60">
-                          {item.emoji || "◈"}
+                        <span
+                          className="grid h-full w-full place-items-center px-1 text-center text-[9px] font-medium uppercase tracking-[.12em] text-dk-humo"
+                          aria-label={`Foto no disponible para ${item.name}`}
+                        >
+                          Foto no disponible
                         </span>
                       )}
                     </div>

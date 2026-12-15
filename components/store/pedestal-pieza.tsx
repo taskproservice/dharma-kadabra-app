@@ -28,7 +28,7 @@ export function PedestalPieza({
   nombre,
   descripcion,
 }: {
-  src?: string;
+  src: string;
   nombre: string;
   descripcion?: string;
 }) {
@@ -133,13 +133,7 @@ export function PedestalPieza({
       >
         <span className="pedestal__halo" aria-hidden="true" />
         <span className="pedestal__pieza">
-          {src ? (
-            <img src={src} alt={nombre} draggable={false} loading="eager" decoding="async" />
-          ) : (
-            <span className="pedestal__glifo" aria-hidden="true">
-              ◈
-            </span>
-          )}
+          <img src={src} alt={nombre} draggable={false} loading="eager" decoding="async" />
         </span>
         <span className="pedestal__disco" aria-hidden="true" />
         <span className="pedestal__sombra" aria-hidden="true" />
