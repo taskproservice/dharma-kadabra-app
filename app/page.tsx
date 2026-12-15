@@ -194,14 +194,13 @@ function Founder() {
     <DkSection id="paola" dataChakra={2} dataChakraNombre="Fundadora">
       <DkContainer className="grid items-center gap-[clamp(36px,7vw,110px)] lg:grid-cols-[minmax(0,.8fr)_1fr]">
         <div data-dk="tarjeta" className="tilt relative mx-auto w-full max-w-[440px]">
-          <div data-dk="foto" className="relative aspect-[3/4] overflow-hidden rounded-[999px_999px_28px_28px] bg-dk-arena">
+          <div data-dk="foto" className="overflow-hidden rounded-[999px_999px_28px_28px] bg-dk-arena">
             <Image
-              src="/images/paola-playa.jpg"
-              alt="Mujer de pie en una playa frente al mar"
-              width={699}
-              height={932}
-              sizes="(max-width: 1024px) 86vw, 36vw"
-              className="h-full w-full object-cover object-center"
+              src={DK_IMAGES.paola}
+              alt="Paola Hernández, fundadora de Dharma Kadabra"
+              width={550}
+              height={685}
+              className="h-auto w-full object-cover"
               priority={false}
             />
           </div>

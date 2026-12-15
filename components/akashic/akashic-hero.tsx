@@ -121,12 +121,12 @@ export function AkashicHero() {
 
         <div className="akashic-plate akashic-plate-day">
           <Image
-            src="/media/banner-placa-dorada.webp"
-            alt="Mujer de pie frente al mar, en una playa de arena clara"
+            src="/images/paola-playa.jpg"
+            alt="Mujer de pie frente al mar en una playa de arena clara"
             fill
             priority
             sizes="100vw"
-            quality={82}
+            quality={75}
             className="akashic-plate-image"
           />
         </div>
@@ -137,7 +137,7 @@ export function AkashicHero() {
             fill
             loading="lazy"
             sizes="100vw"
-            quality={78}
+            quality={75}
             className="akashic-plate-image"
           />
         </div>
@@ -150,7 +150,7 @@ export function AkashicHero() {
           loop
           playsInline
           preload="none"
-          poster="/media/banner-placa-dorada.webp"
+          poster="/images/paola-playa.jpg"
           aria-hidden="true"
           onCanPlay={(event) => {
             event.currentTarget.dataset.ready = "true";
