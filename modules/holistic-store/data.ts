@@ -5,7 +5,7 @@
  * Si falla la base de datos, comunica el estado sin inventar productos.
  */
 import { prisma } from "../../lib/prisma";
-import { MAX_PRODUCTS_PER_CATEGORY } from "./constants";
+import { MAX_PRODUCTS_PER_CATEGORY, MAX_PUBLIC_CATALOG_PRODUCTS } from "./constants";
 import { normalizeStoreImageUrl } from "../../lib/whatsapp-order";
 import type {
   CategoryTemplateMap,
@@ -159,7 +159,7 @@ export function normalizeStoreError(error: unknown, context: string): StoreDataE
  * normalizado, sin sustituir el inventario publicado por otro catálogo.
  */
 export async function getStorefrontCatalog(
-  limit = MAX_PRODUCTS_PER_CATEGORY,
+  limit = MAX_PUBLIC_CATALOG_PRODUCTS,
 ): Promise<CatalogStorefrontData> {
   try {
     const [rows, styles] = await Promise.all([
