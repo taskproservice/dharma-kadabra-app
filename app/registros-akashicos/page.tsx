@@ -9,7 +9,6 @@ import { AkashicHero } from "../../components/akashic/akashic-hero";
 import { AkashicIntroduction } from "../../components/akashic/akashic-introduction";
 import { AkashicMethod } from "../../components/akashic/akashic-method";
 import { AkashicProcess } from "../../components/akashic/akashic-process";
-import { CozyWidget } from "../../components/landing/cozy-widget";
 import { SiteFooter } from "@/components/dk/site-footer";
 import "../../docs/memoria-hero/hero.css";
 import "./akashic.css";
@@ -47,7 +46,6 @@ export default function RegistrosAkashicosPage() {
         </div>
       </main>
       <SiteFooter />
-      <CozyWidget />
     </>
   );
 }

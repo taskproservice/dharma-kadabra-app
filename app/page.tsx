@@ -43,7 +43,6 @@ import { Experiencia } from "@/components/dk/Experiencia";
 import { HiloChakras } from "@/components/dk/HiloChakras";
 import { HomeHero } from "@/components/home/hero";
 import { FadeToBlackLink } from "@/components/home/fade-to-black-link";
-import { CozyWidget } from "@/components/landing/cozy-widget";
 import { ChakrasSection } from "@/components/home/chakras-section";
 import { CicloLunar } from "@/components/home/ciclo-lunar";
 import { collaborators as fallbackTeam } from "@/lib/data/collaborators";
@@ -130,7 +129,6 @@ export default function HomePage() {
         <SiteFooter />
         <Cursor />
       </div>
-      <CozyWidget homeHero />
     </DkToastProvider>
   );
 }
