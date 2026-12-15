@@ -143,8 +143,8 @@ export function PremiumFooter() {
                   </span>
                 </a>
               </li>
-              <li>
-                {whatsappReady ? (
+              {whatsappReady && (
+                <li>
                   <a href={`https://wa.me/${whatsappDigits}`} target="_blank" rel="noreferrer" className="flex items-start gap-3 text-dk-humo transition hover:text-dk-oro-tinta">
                     <MessageCircle size={16} className="mt-1 shrink-0 text-dk-oro-tinta" />
                     <span>
@@ -152,20 +152,8 @@ export function PremiumFooter() {
                       {whatsappLabel}
                     </span>
                   </a>
-                ) : (
-                  <span
-                    aria-disabled="true"
-                    title="Línea directa de WhatsApp · Próximamente"
-                    className="flex cursor-not-allowed items-start gap-3 text-dk-humo"
-                  >
-                    <MessageCircle size={16} className="mt-1 shrink-0 text-dk-oro-tinta/70" />
-                    <span>
-                      <span className="block text-[10px] uppercase tracking-[.2em] text-dk-humo">WhatsApp de contacto</span>
-                      Próximamente
-                    </span>
-                  </span>
-                )}
-              </li>
+                </li>
+              )}
               <li className="flex items-start gap-3">
                 <Clock size={16} className="mt-1 shrink-0 text-dk-oro-tinta" />
                 <span>

@@ -36,8 +36,8 @@
   opacity: 0;
 }
 .dk-home [data-dk~="foto"] > :is(img, video, picture) {
-  scale: 1.12;
-  translate: 0 calc((var(--p, 0.5) - 0.5) * -7%);
+  scale: 1.02;
+  translate: 0 calc((var(--p, 0.5) - 0.5) * -2%);
   transition: opacity 1.2s ease, scale 1.2s cubic-bezier(.22, 1, .36, 1), translate 1.2s cubic-bezier(.22, 1, .36, 1);
 }
 .dk-home [data-dk~="tarjeta"] {
@@ -98,6 +98,14 @@
 }
 @keyframes dk-home-orbita {
   to { rotate: 1turn; }
+}
+@keyframes dk-home-fade-to-black {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.dk-home-fade-curtain {
+  animation: dk-home-fade-to-black 400ms ease-out both;
+  pointer-events: none;
 }
 .dk-home [data-dk~="marca"] :is(img, svg) {
   transition: rotate 1s cubic-bezier(.22, 1, .36, 1), filter 400ms;

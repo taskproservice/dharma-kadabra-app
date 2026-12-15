@@ -1,5 +1,5 @@
 /* ---------- Hero limpio ---------- */
-.dk-hero { --dk-cab: 76px; position: relative; height: 170vh; height: 170svh; background: #F8F5F0; }
+.dk-hero { --dk-cab: 76px; position: relative; height: 150vh; height: 150svh; background: #F8F5F0; }
 .dk-hero-camara { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
 
 /* texto: sin tarjeta, sin desenfoque */

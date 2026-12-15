@@ -9,7 +9,7 @@ import { AkashicIntroduction } from "../../components/akashic/akashic-introducti
 import { AkashicMethod } from "../../components/akashic/akashic-method";
 import { AkashicProcess } from "../../components/akashic/akashic-process";
 import { CozyWidget } from "../../components/landing/cozy-widget";
-import { PremiumFooter } from "../../components/landing/premium-footer";
+import { SiteFooter } from "@/components/dk/site-footer";
 import "./akashic.css";
 
 export const metadata: Metadata = {
@@ -24,15 +24,17 @@ export default function RegistrosAkashicosPage() {
       <AkashicHeader />
       <main className="bg-sanctuary-parchment text-sanctuary-ink">
         <AkashicHero />
-        <AkashicIntroduction />
-        <AkashicMethod />
-        <AkashicBenefits />
-        <AkashicProcess />
-        <AkashicExperience />
-        <AkashicFAQ />
-        <AkashicBooking />
+        <div className="akashic-next">
+          <AkashicIntroduction />
+          <AkashicMethod />
+          <AkashicBenefits />
+          <AkashicProcess />
+          <AkashicExperience />
+          <AkashicFAQ />
+          <AkashicBooking />
+        </div>
       </main>
-      <PremiumFooter />
+      <SiteFooter />
       <CozyWidget />
     </>
   );

@@ -201,34 +201,21 @@ export function CozyWidget({
           </div>
 
           {/* Transferencia a humano: botón de WhatsApp con Paola */}
-          {handoffReady && (
+          {handoffReady && whatsappReady && (
             <div className="border-t border-[#C5A059]/20 bg-[#EFE6D8]/75 px-4 py-3">
               <p className="text-center text-xs text-[#514333]">
                 ¿Prefieres hablar con Paola, nuestra asesora?
               </p>
-              {whatsappReady ? (
-                <a
-                  href={handoffUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Abrir WhatsApp con Paola para confirmar tu compra"
-                  className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#C5A059] px-3 py-2.5 text-[11px] font-bold uppercase tracking-[.18em] text-[#2C241B] shadow-[0_4px_14px_rgba(197,160,89,0.3)] transition hover:bg-[#D8BC7F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
-                >
-                  <MessageCircle size={15} className="shrink-0" aria-hidden="true" />
-                  <span>Abrir WhatsApp con Paola</span>
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  disabled
-                  aria-disabled="true"
-                  title="WhatsApp comercial directo · Próximamente"
-                  className="mt-2 inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-[#C5A059]/35 bg-white/60 px-3 py-2.5 text-[11px] font-bold uppercase tracking-[.18em] text-[#514333] opacity-80"
-                >
-                  <MessageCircle size={15} className="shrink-0" aria-hidden="true" />
-                  <span>WhatsApp · Próximamente</span>
-                </button>
-              )}
+              <a
+                href={handoffUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Abrir WhatsApp con Paola para confirmar tu compra"
+                className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#C5A059] px-3 py-2.5 text-[11px] font-bold uppercase tracking-[.18em] text-[#2C241B] shadow-[0_4px_14px_rgba(197,160,89,0.3)] transition hover:bg-[#D8BC7F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
+              >
+                <MessageCircle size={15} className="shrink-0" aria-hidden="true" />
+                <span>Abrir WhatsApp con Paola</span>
+              </a>
             </div>
           )}
 
