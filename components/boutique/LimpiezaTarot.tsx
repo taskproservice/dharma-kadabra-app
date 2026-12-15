@@ -39,22 +39,22 @@ type FiguraAsset = {
 };
 
 /**
- * Rutas previstas para los PNG recortados: si aún no existen, onError mantiene
- * el placeholder neutro. Cuando se entregue video, asignar su ruta WebM aquí;
- * solo se reproduce si también está disponible el PNG de fallback.
+ * Rutas previstas para PNG y WebM. Si todavía no existen, onError mantiene
+ * el placeholder neutro; el WebM solo se reproduce si también está disponible
+ * el PNG de respaldo del mismo personaje.
  */
 const FIGURAS_LIMPIEZA: Record<PersonaLimpieza, FiguraAsset> = {
   mujer: {
     nombre: "Mujer que limpia",
     alt: "Mujer de cabello largo, vestido blanco de mangas de campana, collar con dije y descalza, realizando la limpieza energética.",
     png: "/media/limpieza/mujer.png",
-    webm: null,
+    webm: "/media/limpieza/mujer.webm",
   },
   hombre: {
     nombre: "Hombre que recibe",
     alt: "Hombre sencillo que recibe la limpieza energética personal.",
     png: "/media/limpieza/hombre.png",
-    webm: null,
+    webm: "/media/limpieza/hombre.webm",
   },
 };
 
