@@ -122,11 +122,11 @@ export function AkashicHero() {
         <div className="akashic-plate akashic-plate-day">
           <Image
             src="/images/paola-playa.jpg"
-            alt="Mujer de pie frente al mar en una playa de arena clara"
+            alt="Mujer de pie frente al mar, en una playa de arena clara"
             fill
             priority
             sizes="100vw"
-            quality={75}
+            quality={82}
             className="akashic-plate-image"
           />
         </div>
@@ -137,7 +137,7 @@ export function AkashicHero() {
             fill
             loading="lazy"
             sizes="100vw"
-            quality={75}
+            quality={78}
             className="akashic-plate-image"
           />
         </div>
