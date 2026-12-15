@@ -182,6 +182,15 @@
   background-size: cover;
 }
 
+.bq-limpieza-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
 .bq-limpieza-vela {
   background: radial-gradient(ellipse at center, rgb(29 22 20 / 0.42), rgb(29 22 20 / 0.88));
 }
@@ -489,11 +498,16 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bq-limpieza .bq-comprar,
+  .bq-limpieza .bq-limpieza-video,
   .bq-tarot .bq-dorso,
   .bq-tarot .bq-frente-t,
   .bq-tarot .bq-tirada,
   .bq-tarot .bq-baraja .bq-dorso {
     animation: none;
     transition: none;
+  }
+
+  .bq-limpieza .bq-limpieza-video {
+    display: none;
   }
 }

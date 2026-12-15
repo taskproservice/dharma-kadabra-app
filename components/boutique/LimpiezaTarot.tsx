@@ -32,15 +32,74 @@ const LIMPIEZAS: LimpiezaOpcion[] = [
 /** Selector y contacto de Limpieza Energética; no inicia reservas ni llamadas de backend. */
 export function LimpiezaEnergetica({ correo = "hola@dharmakadabra.mx", whatsapp }: Props) {
   const [seleccion, setSeleccion] = useState(LIMPIEZAS[0]);
+  const [videoFallido, setVideoFallido] = useState(false);
+  const [autoplayActivo, setAutoplayActivo] = useState(false);
+  const seccionRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const mensaje = `Hola, quiero una limpieza energética.\nPara: ${seleccion.id}`;
+
+  useEffect(() => {
+    const seccion = seccionRef.current;
+    const video = videoRef.current;
+    if (!seccion || !video || videoFallido || typeof IntersectionObserver === "undefined") return;
+
+    const movimientoReducido = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = false;
+    let desmontado = false;
+    const sincronizarReproduccion = () => {
+      const reproducir = visible && !movimientoReducido.matches;
+      setAutoplayActivo(reproducir);
+      if (!reproducir) {
+        video.pause();
+        return;
+      }
+
+      void video.play().catch(() => {
+        if (!desmontado) setAutoplayActivo(false);
+      });
+    };
+    const observador = new IntersectionObserver(([entrada]) => {
+      visible = Boolean(entrada?.isIntersecting);
+      sincronizarReproduccion();
+    }, { threshold: 0.25 });
+
+    observador.observe(seccion);
+    movimientoReducido.addEventListener("change", sincronizarReproduccion);
+    return () => {
+      desmontado = true;
+      observador.disconnect();
+      movimientoReducido.removeEventListener("change", sincronizarReproduccion);
+      video.pause();
+    };
+  }, [videoFallido]);
 
   return (
     <section
+      ref={seccionRef}
       className="bq-limpieza"
       id="limpieza-energetica"
       aria-labelledby="limpieza-energetica-titulo"
     >
       <div className="bq-limpieza-foto" aria-hidden="true" />
+      {videoFallido ? null : (
+        <video
+          ref={videoRef}
+          className="bq-limpieza-video"
+          autoPlay={autoplayActivo}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          poster="/videos/limpieza-poster.jpg"
+          aria-hidden="true"
+          onError={() => {
+            setVideoFallido(true);
+            setAutoplayActivo(false);
+          }}
+        >
+          <source src="/media/limpieza-energetica.mp4" type="video/mp4" />
+        </video>
+      )}
       <div className="bq-limpieza-vela" aria-hidden="true" />
       <div className="bq-limpieza-texto">
         <p className="bq-ceja">LIMPIEZA ENERGÉTICA</p>
