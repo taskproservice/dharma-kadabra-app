@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { enlaceContacto } from "./AMedida";
+import { crearEscena, type Espacio } from "./escena3d";
 import "./boutique.css";
 
 type Props = {
@@ -34,8 +35,16 @@ export function LimpiezaEnergetica({ correo = "hola@dharmakadabra.mx", whatsapp 
   const [seleccion, setSeleccion] = useState(LIMPIEZAS[0]);
   const [videoFallido, setVideoFallido] = useState(false);
   const [autoplayActivo, setAutoplayActivo] = useState(false);
+  const [escenaFallida, setEscenaFallida] = useState(false);
+  const [escenaLista, setEscenaLista] = useState(false);
+  const [cambiaEscena, setCambiaEscena] = useState(false);
   const seccionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const lienzoRef = useRef<HTMLCanvasElement>(null);
+  const escenaActualRef = useRef({ espacio: "Casa" as Espacio, yaw: -0.42, velocidad: 0 });
+  const cambioRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dibujarQuietoRef = useRef<() => void>(() => {});
+  escenaActualRef.current.espacio = seleccion.id;
   const mensaje = `Hola, quiero una limpieza energética.\nPara: ${seleccion.id}`;
 
   useEffect(() => {
@@ -73,6 +82,210 @@ export function LimpiezaEnergetica({ correo = "hola@dharmakadabra.mx", whatsapp 
     };
   }, [videoFallido]);
 
+  useEffect(() => {
+    return () => {
+      if (cambioRef.current) clearTimeout(cambioRef.current);
+    };
+  }, []);
+
+  const seleccionar = (opcion: LimpiezaOpcion) => {
+    if (cambioRef.current) {
+      clearTimeout(cambioRef.current);
+      cambioRef.current = null;
+    }
+    if (opcion.id === seleccion.id) {
+      setCambiaEscena(false);
+      return;
+    }
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setSeleccion(opcion);
+      setCambiaEscena(false);
+      cambioRef.current = null;
+      return;
+    }
+
+    setCambiaEscena(true);
+    cambioRef.current = setTimeout(() => {
+      setSeleccion(opcion);
+      setCambiaEscena(false);
+      cambioRef.current = null;
+    }, 220);
+  };
+
+  useEffect(() => {
+    const canvas = lienzoRef.current;
+    if (!canvas || escenaFallida) return;
+
+    const movimientoReducido = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let escena: ReturnType<typeof crearEscena> = null;
+    let solicitud = 0;
+    let visible = false;
+    let desmontado = false;
+    let arrastre: number | null = null;
+
+    const detenerAnimacion = () => {
+      if (solicitud) cancelAnimationFrame(solicitud);
+      solicitud = 0;
+    };
+    const fallarEscena = () => {
+      detenerAnimacion();
+      try {
+        escena?.libera();
+      } catch {
+        // Un contexto WebGL perdido puede no admitir limpieza adicional.
+      }
+      escena = null;
+      if (!desmontado) {
+        setEscenaLista(false);
+        setEscenaFallida(true);
+      }
+    };
+    const dibujarQuieto = () => {
+      if (!visible || !escena || desmontado || !movimientoReducido.matches) return;
+      const actual = escenaActualRef.current;
+      try {
+        escena.dibuja(actual.espacio, 0, Math.max(-0.9, Math.min(0.2, actual.yaw)), true);
+      } catch {
+        fallarEscena();
+      }
+    };
+    const animar = (tiempo: number) => {
+      solicitud = 0;
+      if (!visible || !escena || desmontado || movimientoReducido.matches) return;
+      const actual = escenaActualRef.current;
+      if (arrastre === null) {
+        actual.yaw += actual.velocidad;
+        actual.velocidad *= 0.92;
+      }
+      const yaw = Math.max(-0.9, Math.min(0.2, actual.yaw))
+        + (arrastre === null ? Math.sin(tiempo / 3200) * 0.06 : 0);
+      try {
+        escena.dibuja(actual.espacio, tiempo / 1000, yaw, false);
+        solicitud = requestAnimationFrame(animar);
+      } catch {
+        fallarEscena();
+      }
+    };
+    const iniciarAnimacion = () => {
+      detenerAnimacion();
+      if (visible && escena && !desmontado && !movimientoReducido.matches) {
+        solicitud = requestAnimationFrame(animar);
+      }
+    };
+    const iniciarEscena = () => {
+      if (!visible || escena || desmontado) return;
+      try {
+        escena = crearEscena(canvas);
+        if (!escena) {
+          fallarEscena();
+          return;
+        }
+        setEscenaLista(true);
+        if (movimientoReducido.matches) dibujarQuieto();
+        else iniciarAnimacion();
+      } catch {
+        fallarEscena();
+      }
+    };
+    const observarVisibilidad = (entradas: IntersectionObserverEntry[]) => {
+      visible = Boolean(entradas[0]?.isIntersecting);
+      if (!visible) {
+        arrastre = null;
+        detenerAnimacion();
+        return;
+      }
+      if (!escena) iniciarEscena();
+      else if (movimientoReducido.matches) dibujarQuieto();
+      else iniciarAnimacion();
+    };
+    const cambiarMovimiento = () => {
+      arrastre = null;
+      escenaActualRef.current.velocidad = 0;
+      if (movimientoReducido.matches) {
+        detenerAnimacion();
+        dibujarQuieto();
+      } else {
+        iniciarAnimacion();
+      }
+    };
+    const iniciarArrastre = (evento: PointerEvent) => {
+      if (movimientoReducido.matches || !escena) return;
+      arrastre = evento.clientX;
+      escenaActualRef.current.velocidad = 0;
+      try {
+        canvas.setPointerCapture(evento.pointerId);
+      } catch {
+        // El arrastre sigue siendo opcional si el navegador no captura el puntero.
+      }
+    };
+    const moverEscena = (evento: PointerEvent) => {
+      if (arrastre === null || movimientoReducido.matches) return;
+      const desplazamiento = (evento.clientX - arrastre) * 0.006;
+      arrastre = evento.clientX;
+      escenaActualRef.current.yaw += desplazamiento;
+      escenaActualRef.current.velocidad = desplazamiento;
+    };
+    const terminarArrastre = () => {
+      arrastre = null;
+    };
+    const perderContexto = (evento: Event) => {
+      evento.preventDefault();
+      fallarEscena();
+    };
+
+    dibujarQuietoRef.current = dibujarQuieto;
+    canvas.addEventListener("pointerdown", iniciarArrastre);
+    canvas.addEventListener("pointermove", moverEscena);
+    canvas.addEventListener("pointerup", terminarArrastre);
+    canvas.addEventListener("pointercancel", terminarArrastre);
+    canvas.addEventListener("webglcontextlost", perderContexto);
+    movimientoReducido.addEventListener("change", cambiarMovimiento);
+
+    const observador = typeof IntersectionObserver === "undefined"
+      ? null
+      : new IntersectionObserver(observarVisibilidad, { rootMargin: "200px" });
+    if (observador) {
+      observador.observe(canvas);
+    } else {
+      visible = true;
+      iniciarEscena();
+    }
+
+    const redibujarAlCambiarTamano = () => dibujarQuieto();
+    const observadorTamano = typeof ResizeObserver === "undefined"
+      ? null
+      : new ResizeObserver(redibujarAlCambiarTamano);
+    observadorTamano?.observe(canvas);
+    window.addEventListener("resize", redibujarAlCambiarTamano);
+
+    return () => {
+      desmontado = true;
+      detenerAnimacion();
+      observador?.disconnect();
+      observadorTamano?.disconnect();
+      window.removeEventListener("resize", redibujarAlCambiarTamano);
+      movimientoReducido.removeEventListener("change", cambiarMovimiento);
+      canvas.removeEventListener("pointerdown", iniciarArrastre);
+      canvas.removeEventListener("pointermove", moverEscena);
+      canvas.removeEventListener("pointerup", terminarArrastre);
+      canvas.removeEventListener("pointercancel", terminarArrastre);
+      canvas.removeEventListener("webglcontextlost", perderContexto);
+      dibujarQuietoRef.current = () => {};
+      try {
+        escena?.libera();
+      } catch {
+        // No bloquear el desmontaje si el contexto ya se perdió.
+      }
+    };
+  }, [escenaFallida]);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      dibujarQuietoRef.current();
+    }
+  }, [seleccion.id]);
+
   return (
     <section
       ref={seccionRef}
@@ -101,32 +314,48 @@ export function LimpiezaEnergetica({ correo = "hola@dharmakadabra.mx", whatsapp 
         </video>
       )}
       <div className="bq-limpieza-vela" aria-hidden="true" />
-      <div className="bq-limpieza-texto">
-        <p className="bq-ceja">LIMPIEZA ENERGÉTICA</p>
-        <h2 id="limpieza-energetica-titulo" className="font-serif">
-          Suelta lo que <em>ya no es tuyo.</em>
-        </h2>
-        <div className="bq-necesito" role="group" aria-label="¿Qué quieres limpiar?">
-          {LIMPIEZAS.map((opcion) => (
-            <button
-              key={opcion.id}
-              type="button"
-              aria-pressed={seleccion.id === opcion.id}
-              onClick={() => setSeleccion(opcion)}
-            >
-              {opcion.id}
-            </button>
-          ))}
+      <div className={`bq-limpieza-fila${escenaFallida ? " bq-limpieza-fila--fallback" : ""}`}>
+        <div className={`bq-limpieza-texto${cambiaEscena ? " bq-l-sale" : " bq-l-entra"}`}>
+          <p className="bq-ceja">LIMPIEZA ENERGÉTICA</p>
+          <h2 id="limpieza-energetica-titulo" className="font-serif">
+            Suelta lo que <em>ya no es tuyo.</em>
+          </h2>
+          <div className="bq-necesito" role="group" aria-label="¿Qué quieres limpiar?">
+            {LIMPIEZAS.map((opcion) => (
+              <button
+                key={opcion.id}
+                type="button"
+                aria-pressed={seleccion.id === opcion.id}
+                onClick={() => seleccionar(opcion)}
+              >
+                {opcion.id}
+              </button>
+            ))}
+          </div>
+          <p className="bq-limpieza-p" aria-live="polite">
+            {seleccion.texto}
+          </p>
+          <a
+            className="bq-comprar"
+            href={enlaceContacto("Limpieza energética", mensaje, correo, whatsapp)}
+          >
+            Contáctame
+          </a>
         </div>
-        <p className="bq-limpieza-p" aria-live="polite">
-          {seleccion.texto}
-        </p>
-        <a
-          className="bq-comprar"
-          href={enlaceContacto("Limpieza energética", mensaje, correo, whatsapp)}
-        >
-          Contáctame
-        </a>
+        {!escenaFallida && (
+          <div className={`bq-l-escena${cambiaEscena ? " bq-l-sale" : " bq-l-entra"}`}>
+            <canvas
+              ref={lienzoRef}
+              role="img"
+              aria-label={`Escena 3D de ${seleccion.id.toLowerCase()}: una mujer descalza con vestido blanco limpia con copal${seleccion.id === "Personal" ? "; un hombre recibe la limpieza" : ""}.`}
+            />
+            {escenaLista && (
+              <span className="bq-360" aria-hidden="true">
+                ↻ Arrastra para girar la escena
+              </span>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );
