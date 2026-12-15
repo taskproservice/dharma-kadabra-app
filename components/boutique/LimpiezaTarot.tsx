@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { enlaceContacto } from "./AMedida";
-import { crearEscena, type Espacio } from "./escena3d";
 import "./boutique.css";
 
 type Props = {
@@ -30,21 +29,130 @@ const LIMPIEZAS: LimpiezaOpcion[] = [
   },
 ];
 
+type PersonaLimpieza = "mujer" | "hombre";
+
+type FiguraAsset = {
+  nombre: string;
+  alt: string;
+  png: string | null;
+  webm: string | null;
+};
+
+/**
+ * Rutas previstas para los PNG recortados: si aún no existen, onError mantiene
+ * el placeholder neutro. Cuando se entregue video, asignar su ruta WebM aquí;
+ * solo se reproduce si también está disponible el PNG de fallback.
+ */
+const FIGURAS_LIMPIEZA: Record<PersonaLimpieza, FiguraAsset> = {
+  mujer: {
+    nombre: "Mujer que limpia",
+    alt: "Mujer de cabello largo, vestido blanco de mangas de campana, collar con dije y descalza, realizando la limpieza energética.",
+    png: "/media/limpieza/mujer.png",
+    webm: null,
+  },
+  hombre: {
+    nombre: "Hombre que recibe",
+    alt: "Hombre sencillo que recibe la limpieza energética personal.",
+    png: "/media/limpieza/hombre.png",
+    webm: null,
+  },
+};
+
+function detectarWebMConAlfa(): boolean {
+  if (typeof navigator === "undefined" || typeof document === "undefined") return false;
+
+  const userAgent = navigator.userAgent;
+  const navegadorChromium = /Chrome|Chromium|Edg|OPR|SamsungBrowser/i.test(userAgent);
+  const dispositivoAppleMovil = /iPad|iPhone|iPod/i.test(userAgent)
+    || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (!navegadorChromium || dispositivoAppleMovil) return false;
+
+  return document.createElement("video").canPlayType('video/webm; codecs="vp9"') !== "";
+}
+
+/** Figura real opcional: PNG transparente y, si existe, WebM VP9 alfa con PNG de respaldo. */
+function FiguraLimpieza({
+  persona,
+  webmConAlfa,
+  movimientoReducido,
+}: {
+  persona: PersonaLimpieza;
+  webmConAlfa: boolean;
+  movimientoReducido: boolean;
+}) {
+  const asset = FIGURAS_LIMPIEZA[persona];
+  const [imagenFallida, setImagenFallida] = useState(false);
+  const [imagenLista, setImagenLista] = useState(false);
+  const [videoFallido, setVideoFallido] = useState(false);
+  const [videoListo, setVideoListo] = useState(false);
+  const hayImagen = Boolean(asset.png) && !imagenFallida;
+  const puedeReproducir = Boolean(asset.webm && asset.png && webmConAlfa)
+    && !movimientoReducido
+    && !videoFallido;
+  const mostrarVideo = puedeReproducir && videoListo;
+  const mostrarImagen = hayImagen && imagenLista && !mostrarVideo;
+  const mostrarPlaceholder = !mostrarImagen && !mostrarVideo;
+
+  return (
+    <div className={`bq-l-figura bq-l-figura--${persona}`}>
+      {hayImagen && (
+        <div className={`bq-l-figura-media${puedeReproducir ? "" : " bq-l-figura-media--foto"}`}>
+          <img
+            className={`bq-l-figura-img${mostrarVideo ? " bq-l-figura-img--oculta" : ""}`}
+            src={asset.png ?? undefined}
+            alt={asset.alt}
+            loading="eager"
+            decoding="async"
+            onLoad={() => setImagenLista(true)}
+            onError={() => setImagenFallida(true)}
+          />
+          {puedeReproducir && (
+            <video
+              className={`bq-l-figura-video${mostrarVideo ? " bq-l-figura-video--lista" : ""}`}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-hidden="true"
+              tabIndex={-1}
+              onCanPlay={() => setVideoListo(true)}
+              onError={() => {
+                setVideoFallido(true);
+                setVideoListo(false);
+              }}
+            >
+              <source src={asset.webm ?? undefined} type='video/webm; codecs="vp9"' />
+            </video>
+          )}
+        </div>
+      )}
+      {mostrarPlaceholder && (
+        <div className="bq-l-figura-placeholder" aria-label={`${asset.nombre}. Material real pendiente.`}>
+          <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+            <rect x="6" y="8" width="36" height="32" rx="5" />
+            <circle cx="17" cy="19" r="3" />
+            <path d="m10 35 10-10 6 6 5-5 7 9" />
+          </svg>
+          <span>{asset.nombre}</span>
+          <small>Material real pendiente</small>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Selector y contacto de Limpieza Energética; no inicia reservas ni llamadas de backend. */
 export function LimpiezaEnergetica({ correo = "hola@dharmakadabra.mx", whatsapp }: Props) {
   const [seleccion, setSeleccion] = useState(LIMPIEZAS[0]);
   const [videoFallido, setVideoFallido] = useState(false);
   const [autoplayActivo, setAutoplayActivo] = useState(false);
-  const [escenaFallida, setEscenaFallida] = useState(false);
-  const [escenaLista, setEscenaLista] = useState(false);
+  const [prefiereMovimientoReducido, setPrefiereMovimientoReducido] = useState(false);
+  const [webmConAlfa, setWebmConAlfa] = useState(false);
   const [cambiaEscena, setCambiaEscena] = useState(false);
   const seccionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const lienzoRef = useRef<HTMLCanvasElement>(null);
-  const escenaActualRef = useRef({ espacio: "Casa" as Espacio, yaw: -0.42, velocidad: 0 });
   const cambioRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const dibujarQuietoRef = useRef<() => void>(() => {});
-  escenaActualRef.current.espacio = seleccion.id;
   const mensaje = `Hola, quiero una limpieza energética.\nPara: ${seleccion.id}`;
 
   useEffect(() => {
@@ -83,10 +191,56 @@ export function LimpiezaEnergetica({ correo = "hola@dharmakadabra.mx", whatsapp 
   }, [videoFallido]);
 
   useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sincronizarPreferencia = () => setPrefiereMovimientoReducido(media.matches);
+    sincronizarPreferencia();
+    setWebmConAlfa(detectarWebMConAlfa());
+
+    if (typeof media.addEventListener === "function") {
+      media.addEventListener("change", sincronizarPreferencia);
+      return () => media.removeEventListener("change", sincronizarPreferencia);
+    }
+
+    media.addListener(sincronizarPreferencia);
+    return () => media.removeListener(sincronizarPreferencia);
+  }, []);
+
+  useEffect(() => {
     return () => {
       if (cambioRef.current) clearTimeout(cambioRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    const seccion = seccionRef.current;
+    if (!seccion) return;
+    if (prefiereMovimientoReducido) {
+      seccion.style.setProperty("--bq-limpieza-parallax", "0px");
+      return;
+    }
+
+    let solicitud = 0;
+    const actualizarParallax = () => {
+      solicitud = 0;
+      const rect = seccion.getBoundingClientRect();
+      const desplazamiento = ((window.innerHeight / 2) - (rect.top + rect.height / 2)) * 0.012;
+      const limitado = Math.max(-8, Math.min(8, desplazamiento));
+      seccion.style.setProperty("--bq-limpieza-parallax", `${limitado.toFixed(1)}px`);
+    };
+    const programarActualizacion = () => {
+      if (!solicitud) solicitud = window.requestAnimationFrame(actualizarParallax);
+    };
+
+    programarActualizacion();
+    window.addEventListener("scroll", programarActualizacion, { passive: true });
+    window.addEventListener("resize", programarActualizacion);
+    return () => {
+      if (solicitud) window.cancelAnimationFrame(solicitud);
+      window.removeEventListener("scroll", programarActualizacion);
+      window.removeEventListener("resize", programarActualizacion);
+      seccion.style.removeProperty("--bq-limpieza-parallax");
+    };
+  }, [prefiereMovimientoReducido]);
 
   const seleccionar = (opcion: LimpiezaOpcion) => {
     if (cambioRef.current) {
@@ -112,179 +266,6 @@ export function LimpiezaEnergetica({ correo = "hola@dharmakadabra.mx", whatsapp 
       cambioRef.current = null;
     }, 220);
   };
-
-  useEffect(() => {
-    const canvas = lienzoRef.current;
-    if (!canvas || escenaFallida) return;
-
-    const movimientoReducido = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let escena: ReturnType<typeof crearEscena> = null;
-    let solicitud = 0;
-    let visible = false;
-    let desmontado = false;
-    let arrastre: number | null = null;
-
-    const detenerAnimacion = () => {
-      if (solicitud) cancelAnimationFrame(solicitud);
-      solicitud = 0;
-    };
-    const fallarEscena = () => {
-      detenerAnimacion();
-      try {
-        escena?.libera();
-      } catch {
-        // Un contexto WebGL perdido puede no admitir limpieza adicional.
-      }
-      escena = null;
-      if (!desmontado) {
-        setEscenaLista(false);
-        setEscenaFallida(true);
-      }
-    };
-    const dibujarQuieto = () => {
-      if (!visible || !escena || desmontado || !movimientoReducido.matches) return;
-      const actual = escenaActualRef.current;
-      try {
-        escena.dibuja(actual.espacio, 0, Math.max(-0.9, Math.min(0.2, actual.yaw)), true);
-      } catch {
-        fallarEscena();
-      }
-    };
-    const animar = (tiempo: number) => {
-      solicitud = 0;
-      if (!visible || !escena || desmontado || movimientoReducido.matches) return;
-      const actual = escenaActualRef.current;
-      if (arrastre === null) {
-        actual.yaw += actual.velocidad;
-        actual.velocidad *= 0.92;
-      }
-      const yaw = Math.max(-0.9, Math.min(0.2, actual.yaw))
-        + (arrastre === null ? Math.sin(tiempo / 3200) * 0.06 : 0);
-      try {
-        escena.dibuja(actual.espacio, tiempo / 1000, yaw, false);
-        solicitud = requestAnimationFrame(animar);
-      } catch {
-        fallarEscena();
-      }
-    };
-    const iniciarAnimacion = () => {
-      detenerAnimacion();
-      if (visible && escena && !desmontado && !movimientoReducido.matches) {
-        solicitud = requestAnimationFrame(animar);
-      }
-    };
-    const iniciarEscena = () => {
-      if (!visible || escena || desmontado) return;
-      try {
-        escena = crearEscena(canvas);
-        if (!escena) {
-          fallarEscena();
-          return;
-        }
-        setEscenaLista(true);
-        if (movimientoReducido.matches) dibujarQuieto();
-        else iniciarAnimacion();
-      } catch {
-        fallarEscena();
-      }
-    };
-    const observarVisibilidad = (entradas: IntersectionObserverEntry[]) => {
-      visible = Boolean(entradas[0]?.isIntersecting);
-      if (!visible) {
-        arrastre = null;
-        detenerAnimacion();
-        return;
-      }
-      if (!escena) iniciarEscena();
-      else if (movimientoReducido.matches) dibujarQuieto();
-      else iniciarAnimacion();
-    };
-    const cambiarMovimiento = () => {
-      arrastre = null;
-      escenaActualRef.current.velocidad = 0;
-      if (movimientoReducido.matches) {
-        detenerAnimacion();
-        dibujarQuieto();
-      } else {
-        iniciarAnimacion();
-      }
-    };
-    const iniciarArrastre = (evento: PointerEvent) => {
-      if (movimientoReducido.matches || !escena) return;
-      arrastre = evento.clientX;
-      escenaActualRef.current.velocidad = 0;
-      try {
-        canvas.setPointerCapture(evento.pointerId);
-      } catch {
-        // El arrastre sigue siendo opcional si el navegador no captura el puntero.
-      }
-    };
-    const moverEscena = (evento: PointerEvent) => {
-      if (arrastre === null || movimientoReducido.matches) return;
-      const desplazamiento = (evento.clientX - arrastre) * 0.006;
-      arrastre = evento.clientX;
-      escenaActualRef.current.yaw += desplazamiento;
-      escenaActualRef.current.velocidad = desplazamiento;
-    };
-    const terminarArrastre = () => {
-      arrastre = null;
-    };
-    const perderContexto = (evento: Event) => {
-      evento.preventDefault();
-      fallarEscena();
-    };
-
-    dibujarQuietoRef.current = dibujarQuieto;
-    canvas.addEventListener("pointerdown", iniciarArrastre);
-    canvas.addEventListener("pointermove", moverEscena);
-    canvas.addEventListener("pointerup", terminarArrastre);
-    canvas.addEventListener("pointercancel", terminarArrastre);
-    canvas.addEventListener("webglcontextlost", perderContexto);
-    movimientoReducido.addEventListener("change", cambiarMovimiento);
-
-    const observador = typeof IntersectionObserver === "undefined"
-      ? null
-      : new IntersectionObserver(observarVisibilidad, { rootMargin: "200px" });
-    if (observador) {
-      observador.observe(canvas);
-    } else {
-      visible = true;
-      iniciarEscena();
-    }
-
-    const redibujarAlCambiarTamano = () => dibujarQuieto();
-    const observadorTamano = typeof ResizeObserver === "undefined"
-      ? null
-      : new ResizeObserver(redibujarAlCambiarTamano);
-    observadorTamano?.observe(canvas);
-    window.addEventListener("resize", redibujarAlCambiarTamano);
-
-    return () => {
-      desmontado = true;
-      detenerAnimacion();
-      observador?.disconnect();
-      observadorTamano?.disconnect();
-      window.removeEventListener("resize", redibujarAlCambiarTamano);
-      movimientoReducido.removeEventListener("change", cambiarMovimiento);
-      canvas.removeEventListener("pointerdown", iniciarArrastre);
-      canvas.removeEventListener("pointermove", moverEscena);
-      canvas.removeEventListener("pointerup", terminarArrastre);
-      canvas.removeEventListener("pointercancel", terminarArrastre);
-      canvas.removeEventListener("webglcontextlost", perderContexto);
-      dibujarQuietoRef.current = () => {};
-      try {
-        escena?.libera();
-      } catch {
-        // No bloquear el desmontaje si el contexto ya se perdió.
-      }
-    };
-  }, [escenaFallida]);
-
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      dibujarQuietoRef.current();
-    }
-  }, [seleccion.id]);
 
   return (
     <section
@@ -314,7 +295,7 @@ export function LimpiezaEnergetica({ correo = "hola@dharmakadabra.mx", whatsapp 
         </video>
       )}
       <div className="bq-limpieza-vela" aria-hidden="true" />
-      <div className={`bq-limpieza-fila${escenaFallida ? " bq-limpieza-fila--fallback" : ""}`}>
+      <div className="bq-limpieza-fila">
         <div className={`bq-limpieza-texto${cambiaEscena ? " bq-l-sale" : " bq-l-entra"}`}>
           <p className="bq-ceja">LIMPIEZA ENERGÉTICA</p>
           <h2 id="limpieza-energetica-titulo" className="font-serif">
@@ -342,20 +323,26 @@ export function LimpiezaEnergetica({ correo = "hola@dharmakadabra.mx", whatsapp 
             Contáctame
           </a>
         </div>
-        {!escenaFallida && (
-          <div className={`bq-l-escena${cambiaEscena ? " bq-l-sale" : " bq-l-entra"}`}>
-            <canvas
-              ref={lienzoRef}
-              role="img"
-              aria-label={`Escena 3D de ${seleccion.id.toLowerCase()}: una mujer descalza con vestido blanco limpia con copal${seleccion.id === "Personal" ? "; un hombre recibe la limpieza" : ""}.`}
+        <div
+          className={`bq-l-figuras bq-l-figuras--${seleccion.id.toLowerCase()}${cambiaEscena ? " bq-l-sale" : " bq-l-entra"}`}
+          role="group"
+          aria-label={seleccion.id === "Personal"
+            ? "Mujer que realiza la limpieza y hombre que la recibe"
+            : "Mujer que realiza la limpieza energética"}
+        >
+          <FiguraLimpieza
+            persona="mujer"
+            webmConAlfa={webmConAlfa}
+            movimientoReducido={prefiereMovimientoReducido}
+          />
+          {seleccion.id === "Personal" && (
+            <FiguraLimpieza
+              persona="hombre"
+              webmConAlfa={webmConAlfa}
+              movimientoReducido={prefiereMovimientoReducido}
             />
-            {escenaLista && (
-              <span className="bq-360" aria-hidden="true">
-                ↻ Arrastra para girar la escena
-              </span>
-            )}
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </section>
   );

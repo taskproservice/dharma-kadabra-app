@@ -170,10 +170,6 @@ void main(){
  gl_FragColor=vec4(col,1.);
 }`;
 
-const FS_HUMO = RUIDO + `uniform vec3 color; uniform float alpha;
-void main(){ float f=pow(max(dot(normalize(vN),normalize(-vP)),0.),1.7); f*=.8+.4*ruido(vO*2.2);
- gl_FragColor=vec4(color*alpha*f, alpha*f); }`;
-
 export type Material = { color: V3; veta?: V3; metal?: number; bandas?: number; claro?: number; semilla?: number };
 export const rgb = (hex: string): V3 => [1, 3, 5].map((k) => parseInt(hex.slice(k, k+2), 16) / 255) as V3;
 export type Malla = { b: WebGLBuffer[]; cuenta: number };
@@ -208,7 +204,6 @@ export function motor(canvas: HTMLCanvasElement) {
   };
   let piel: ReturnType<typeof prog>;
   let gema: ReturnType<typeof prog>;
-  let humoP: ReturnType<typeof prog> | null = null;
   try {
     piel = prog(FS_PIEL);
     gema = prog(FS_GEMA);
@@ -258,18 +253,6 @@ export function motor(canvas: HTMLCanvasElement) {
       gl.uniform1f(gema.u('metal'), t.metal ?? 0); gl.uniform1f(gema.u('bandas'), t.bandas ?? 0);
       gl.uniform1f(gema.u('claro'), t.claro ?? 0); gl.uniform1f(gema.u('semilla'), t.semilla ?? 0);
       pinta(m);
-    },
-    humo(m: Malla, M: M4, o: { color: V3; alpha: number }) {
-      const programa = humoP ?? (humoP = prog(FS_HUMO));
-      usa(programa, M);
-      gl.uniform3fv(programa.u('color'), o.color);
-      gl.uniform1f(programa.u('alpha'), o.alpha);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      gl.depthMask(false);
-      pinta(m);
-      gl.depthMask(true);
-      gl.disable(gl.BLEND);
     },
     fin() {
       shaders.forEach((shader) => gl.deleteShader(shader));
