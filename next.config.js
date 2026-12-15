@@ -24,7 +24,10 @@ const nextConfig = {
     // Cachea las variantes optimizadas 30 días en el CDN/servidor.
     minimumCacheTTL: 60 * 60 * 24 * 30,
     // Holistic Store · el Admin puede pegar URLs de imagen externas.
-    remotePatterns: [{ protocol: "https", hostname: "**" }],
+    remotePatterns: [
+      { protocol: "https", hostname: "**" },
+      { protocol: "http", hostname: "**" },
+    ],
   },
 };
 

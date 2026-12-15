@@ -30,7 +30,9 @@ export type CartState = {
 const addItemToList = (items: CartItem[], product: Product): CartItem[] =>
   items.some((item) => item.id === product.id)
     ? items.map((item) =>
-        item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item,
+        item.id === product.id
+          ? { ...item, ...product, quantity: item.quantity + 1 }
+          : item,
       )
     : [...items, { ...product, quantity: 1 }];
 

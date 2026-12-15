@@ -5,7 +5,9 @@ import {
   buildOrderWhatsAppUrl,
   formatMoney,
   formatWhatsAppDisplay,
+  isValidStoreImageUrl,
   isWhatsAppReady,
+  normalizeStoreImageUrl,
   normalizeWhatsAppDigits,
   orderTotals,
 } from "../lib/whatsapp-order.ts";
@@ -82,6 +84,32 @@ test("el mensaje incluye cantidad, nombre, folio y total", () => {
   assert.match(message, /2[,.]900/);
 });
 
+test("incluye un enlace absoluto a la foto real cuando conoce el origen público", () => {
+  const line = { ...pulsera, imageUrl: "/images/products/pulsera-1.jpg" };
+  const message = buildOrderMessage([line], "https://tienda.example/");
+  assert.match(message, /Foto: https:\/\/tienda\.example\/images\/products\/pulsera-1\.jpg/);
+});
+
+test("conserva el enlace de una foto remota aunque no reciba origen público", () => {
+  const line = { ...pulsera, imageUrl: "https://cdn.example/pulsera.jpg" };
+  assert.match(buildOrderMessage([line]), /Foto: https:\/\/cdn\.example\/pulsera\.jpg/);
+});
+
+test("normaliza rutas locales y URLs remotas HTTP(S) para fotos de tienda", () => {
+  assert.equal(normalizeStoreImageUrl("  /images/products/pulsera.jpg  "), "/images/products/pulsera.jpg");
+  assert.equal(normalizeStoreImageUrl("https://cdn.example/pieza.jpg"), "https://cdn.example/pieza.jpg");
+  assert.equal(normalizeStoreImageUrl("http://cdn.example/pieza.png"), "http://cdn.example/pieza.png");
+});
+
+test("descarta rutas sin imagen o con un esquema no admitido", () => {
+  for (const value of ["", "   ", null, undefined, "/", "//cdn.example/pieza.jpg", "../pieza.jpg", "javascript:alert(1)", "data:image/png;base64,AA==", "ftp://cdn.example/pieza.jpg"]) {
+    assert.equal(isValidStoreImageUrl(value), false, `debió rechazar ${String(value)}`);
+  }
+  assert.equal(isValidStoreImageUrl("/uploads/productos/foto.webp"), true);
+  assert.equal(isValidStoreImageUrl("https://usuario:clave@cdn.example/pieza.jpg"), false);
+  assert.equal(isValidStoreImageUrl("/images/foto.jpg\\nmalicioso"), false);
+});
+
 test("un carrito vacío no genera mensaje", () => {
   assert.equal(buildOrderMessage([]), "");
 });
@@ -95,6 +123,12 @@ test("genera una URL de wa.me válida y codificada", () => {
   const encoded = url.split("?text=")[1];
   assert.ok(!encoded.includes("\n"));
   assert.match(decodeURIComponent(encoded), /Pulsera Ojo de Tigre/);
+});
+
+test("codifica también la foto real en el enlace de checkout", () => {
+  const line = { ...pulsera, imageUrl: "/images/products/pulsera-1.jpg" };
+  const url = buildOrderWhatsAppUrl("5216649876543", [line], "https://tienda.example");
+  assert.match(decodeURIComponent(url.split("?text=")[1]), /Foto: https:\/\/tienda\.example\/images\/products\/pulsera-1\.jpg/);
 });
 
 test("sin número configurado no hay URL", () => {

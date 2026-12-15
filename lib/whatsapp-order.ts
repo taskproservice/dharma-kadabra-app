@@ -49,12 +49,51 @@ export function formatMoney(amount: number, currency: string): string {
   }
 }
 
+const LOCAL_IMAGE_ORIGIN = "https://storefront-image.invalid";
+
+/** Normaliza las rutas de foto admitidas por la tienda pública. */
+export function normalizeStoreImageUrl(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const imageUrl = value.trim();
+  if (!imageUrl || /[\u0000-\u001f\\]/.test(imageUrl)) return null;
+
+  if (imageUrl.startsWith("/") && !imageUrl.startsWith("//")) {
+    if (imageUrl === "/") return null;
+    try {
+      const parsed = new URL(imageUrl, LOCAL_IMAGE_ORIGIN);
+      return parsed.origin === LOCAL_IMAGE_ORIGIN ? imageUrl : null;
+    } catch {
+      return null;
+    }
+  }
+
+  try {
+    const parsed = new URL(imageUrl);
+    if (
+      (parsed.protocol !== "https:" && parsed.protocol !== "http:") ||
+      !parsed.hostname ||
+      parsed.username ||
+      parsed.password
+    ) {
+      return null;
+    }
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
+export function isValidStoreImageUrl(value: unknown): value is string {
+  return normalizeStoreImageUrl(value) !== null;
+}
+
 export type OrderLine = {
   id: string;
   name: string;
   price: number;
   quantity: number;
   currency?: string;
+  imageUrl?: string;
 };
 
 /** Totales por moneda (el carrito admite MXN y USD a la vez). */
@@ -67,20 +106,32 @@ export function orderTotals(lines: readonly OrderLine[]): Array<[string, number]
   return [...map.entries()];
 }
 
+function absoluteImageUrl(imageUrl: string | undefined, baseUrl?: string): string {
+  if (!imageUrl?.trim()) return "";
+
+  try {
+    const url = new URL(imageUrl.trim(), baseUrl);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
 /**
- * Mensaje que recibe la tienda. Incluye folio interno de cada pieza para que
- * la persona sepa exactamente qué empacar.
+ * Mensaje que recibe la tienda. Incluye folio interno y, si hay base pública,
+ * un enlace directo a la foto real de cada pieza.
  */
-export function buildOrderMessage(lines: readonly OrderLine[]): string {
+export function buildOrderMessage(lines: readonly OrderLine[], baseUrl?: string): string {
   if (lines.length === 0) return "";
 
-  const items = lines.map(
-    (line) =>
-      `• ${line.quantity}× ${line.name} (#${line.id}) — ${formatMoney(
-        line.price * line.quantity,
-        line.currency ?? "MXN",
-      )}`,
-  );
+  const items = lines.map((line) => {
+    const detalle = `• ${line.quantity}× ${line.name} (#${line.id}) — ${formatMoney(
+      line.price * line.quantity,
+      line.currency ?? "MXN",
+    )}`;
+    const foto = absoluteImageUrl(line.imageUrl, baseUrl);
+    return foto ? `${detalle}\n  Foto: ${foto}` : detalle;
+  });
 
   const total = orderTotals(lines)
     .map(([currency, amount]) => formatMoney(amount, currency))
@@ -98,9 +149,10 @@ export function buildOrderMessage(lines: readonly OrderLine[]): string {
 export function buildOrderWhatsAppUrl(
   rawPhone: string | undefined | null,
   lines: readonly OrderLine[],
+  baseUrl?: string,
 ): string {
   if (!isWhatsAppReady(rawPhone)) return "";
-  const message = buildOrderMessage(lines);
+  const message = buildOrderMessage(lines, baseUrl);
   if (!message) return "";
   return `https://wa.me/${normalizeWhatsAppDigits(rawPhone)}?text=${encodeURIComponent(message)}`;
 }
