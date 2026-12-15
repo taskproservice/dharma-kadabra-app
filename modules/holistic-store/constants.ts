@@ -7,8 +7,11 @@
 
 import type { StoreCategory, StoreTemplateId } from "./types";
 
-/** Máximo de piezas por categoría en el grid público (5 columnas × 7 filas). */
+/** Máximo por categoría para los endpoints de catálogo público. */
 export const MAX_PRODUCTS_PER_CATEGORY = 35;
+
+/** Máximo total del catálogo SSR; «Ver todo» lo revela en tandas de 12. */
+export const MAX_PUBLIC_CATALOG_PRODUCTS = 200;
 
 /** Categoría inicial de la tienda pública. */
 export const DEFAULT_CATEGORY: StoreCategory = "Pulseras";
