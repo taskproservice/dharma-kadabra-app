@@ -16,6 +16,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { AMedida } from "@/components/boutique/AMedida";
 import { Amuletos } from "@/components/boutique/Amuletos";
+import { LecturaTarot, LimpiezaEnergetica } from "@/components/boutique/LimpiezaTarot";
 import { SiteFooter } from "@/components/dk/site-footer";
 import { SiteHeader } from "@/components/dk/site-header";
 import { DkToastProvider } from "@/components/dk/ui";
@@ -84,6 +85,8 @@ export default async function TiendaPage() {
               whatsapp={process.env.NEXT_PUBLIC_STORE_WHATSAPP?.trim()}
             />
             <Amuletos whatsapp={process.env.NEXT_PUBLIC_STORE_WHATSAPP?.trim()} />
+            <LimpiezaEnergetica whatsapp={process.env.NEXT_PUBLIC_STORE_WHATSAPP?.trim()} />
+            <LecturaTarot />
             {/* Los tres compromisos que ya tenía la tienda se conservan: son
                 texto de la casa, no adornos del prototipo. */}
             <section className="border-t border-dk-linea bg-dk-crema">
