@@ -129,14 +129,21 @@
 .bq-sub { font-size: 14px; opacity: .85; }
 .bq-necesito { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
 .bq-necesito button[aria-pressed="true"] { background: var(--oro); border-color: var(--oro); color: var(--tinta); }
+.bq-amuletos .bq-necesito button { border-color: rgb(196 154 90 / .5); background: transparent; color: #F8F4EE; }
+.bq-amuletos .bq-necesito button[aria-pressed="true"] { border-color: #C49A5A; background: #C49A5A; color: #2B211C; }
 .bq-orbita { position: relative; min-height: clamp(300px, 52vw, 500px); }
 .bq-orbita canvas { display: block; width: 100%; height: clamp(300px, 52vw, 500px); touch-action: pan-y; cursor: pointer; }
-.bq-piedras-fallback { position: absolute; top: 50%; left: 50%; display: grid; width: min(88%, 360px); grid-template-columns: repeat(3, minmax(54px, 1fr)); gap: 14px; translate: -50% -50%; }
+.bq-orbita .bq-flecha { position: absolute; z-index: 2; top: 50%; display: grid; width: 44px; height: 44px; place-items: center; transform: translateY(-50%); border: 1px solid rgb(196 154 90 / .62); border-radius: 50%; background: rgb(29 22 20 / .64); color: #F8F4EE; font-size: 30px; line-height: 1; transition: background .2s, border-color .2s, color .2s; }
+.bq-orbita .bq-flecha--izquierda { left: clamp(4px, 1vw, 14px); }
+.bq-orbita .bq-flecha--derecha { right: clamp(4px, 1vw, 14px); }
+.bq-orbita .bq-flecha:hover { border-color: #C49A5A; background: #C49A5A; color: #2B211C; }
+.bq-piedras-fallback { position: absolute; top: 50%; left: 50%; display: grid; width: min(92%, 420px); grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; translate: -50% -50%; }
 .bq-piedras-fallback button { aspect-ratio: 1; width: 100%; border: 1px solid var(--oro); border-radius: 50%; color: #fff; font: 600 15px/1 sans-serif; text-shadow: 0 1px 3px #000; box-shadow: 0 8px 24px rgb(0 0 0 / .3), inset 0 1px 5px rgb(255 255 255 / .55); transition: scale .2s, opacity .2s; }
 .bq-piedras-fallback button:not(:disabled):hover { scale: 1.06; }
 .bq-fallback-nota { position: absolute; right: 12px; bottom: 8px; left: 12px; font-size: 11px; color: rgb(248 245 240 / .75); }
 .bq-probadita { max-width: 520px; margin: 0 auto; animation: bq-aparece .9s 1s both; }
 .bq-probadita > p:first-child { font-size: clamp(20px, 2.4vw, 27px); line-height: 1.4; font-style: italic; color: #f1ddb5; }
+.bq-amuletos .bq-runa-elegida { display: block; margin-bottom: 10px; color: #C49A5A; font: 600 11px/1.4 sans-serif; font-style: normal; letter-spacing: .18em; text-transform: uppercase; }
 .bq-probadita > p:nth-child(2) { margin: 12px 0 8px; font-size: 13px; opacity: .8; }
 .bq-probadita .bq-enlace { background: none; color: inherit; }
 @keyframes bq-aparece { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
@@ -145,6 +152,7 @@
   .bq-percha { rotate: none; }
   .bq-guia span, .bq-probadita { animation: none; }
   .bq-probador, .bq-joya, .bq-foto img { transition: none; }
+  .bq-amuletos .bq-necesito button, .bq-amuletos .bq-orbita .bq-flecha { transition: none; }
 }
 
 /* ---------- limpieza energética ---------- */
