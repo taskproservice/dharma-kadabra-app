@@ -45,7 +45,8 @@ export function AkashicHeader() {
             className="shrink-0 cursor-pointer rounded-full border border-[#C5A059] bg-[#C5A059]/15 px-4 py-2.5 text-[9px] font-semibold uppercase tracking-[.2em] text-[#2C241B] transition hover:bg-[#C5A059] sm:px-6"
             label="Reservar sesión de Lectura de Registros Akáshicos"
           >
-            Reservar sesión
+            <span className="sm:hidden">Reservar</span>
+            <span className="hidden sm:inline">Reservar sesión</span>
           </AkashicBookingCTA>
         ) : (
           <Link

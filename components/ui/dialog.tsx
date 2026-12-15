@@ -20,7 +20,7 @@ export function Dialog({ trigger, title, children, appearance = "claro", trigger
   const [open, setOpen] = useState(false);
   void appearance;
 
-  return <>;
+  return <>
     <span onClick={() => setOpen(true)} className={`inline-flex cursor-pointer ${triggerClassName}`}>{trigger}</span>
     {open && <div className="fixed inset-0 z-[60] grid place-items-center bg-dk-cafe/35 p-4 backdrop-blur-sm" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
       <section

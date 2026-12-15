@@ -34,11 +34,11 @@ export function AkashicExperience() {
               sizes="(min-width: 1024px) 45vw, 90vw"
               className="aspect-[16/11] border border-sanctuary-gold/30 shadow-[0_30px_60px_-34px_rgba(80,57,31,.55)]"
             />
-            <figcaption className="mt-3 text-[10px] uppercase tracking-[.24em] text-sanctuary-gold-ink">
+            <figcaption className="mt-3 leading-relaxed text-[10px] uppercase tracking-[.24em] text-sanctuary-gold-ink">
               {experience.imageCaption}
             </figcaption>
           </figure>
-          <figure className="mt-4 lg:absolute lg:-bottom-10 lg:-left-10 lg:mt-0 lg:w-56">
+          <figure className="mt-4 lg:absolute lg:bottom-12 lg:-left-10 lg:mt-0 lg:w-56">
             <AkashicImage
               src={akashicImages.experienceDetail}
               alt="Mujer en perfil junto a una ventana, iluminada por la luz cálida del atardecer"

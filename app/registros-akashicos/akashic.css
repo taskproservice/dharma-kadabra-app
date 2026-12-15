@@ -1,5 +1,4 @@
-/* Recursos exclusivos de la página de Lectura de Registros Akáshicos.
-   Sistema «Nordic Mystic Luxury», heredado de la página de Runas. */
+/* Recursos exclusivos de la página de Lectura de Registros Akáshicos. */
 
 .akashic-display {
   font-family: var(--font-cormorant-garamond), Georgia, "Times New Roman", serif;
@@ -7,4 +6,522 @@
 
 .akashic-hairline {
   background-image: linear-gradient(90deg, transparent, rgba(197, 160, 89, 0.65), transparent);
+}
+
+/* La memoria del alma · escena cinematográfica controlada por scroll. */
+.akashic-track {
+  --scene-progress: 0;
+  --sky-top: rgb(92 134 190);
+  --sky-bottom: rgb(255 184 112);
+  --sun-top: 30svh;
+  --sun-opacity: 1;
+  --moon-top: 40svh;
+  --moon-opacity: 0;
+  --night-plate: 0;
+  --copy-color: #f8f5f0;
+  position: relative;
+  width: 100%;
+  height: 320vh;
+  height: 320svh;
+  background: #06081c;
+}
+
+.akashic-stage {
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: #06081c;
+  color: #f8f5f0;
+}
+
+.akashic-sky,
+.akashic-sun,
+.akashic-moon,
+.akashic-horizon-shade,
+.akashic-copy-scrim,
+.akashic-vignette,
+.akashic-film-grain {
+  position: absolute;
+  pointer-events: none;
+}
+
+.akashic-sky {
+  z-index: 0;
+  inset: 0;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
+}
+
+.akashic-sun {
+  z-index: 1;
+  top: var(--sun-top);
+  left: 56%;
+  width: min(16svh, 18vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  opacity: var(--sun-opacity);
+  background: radial-gradient(circle at 36% 34%, #fff8dc 0%, #ffd994 45%, #f6a85e 74%, rgba(246, 168, 94, 0) 100%);
+  box-shadow: 0 0 4svh 1.2svh rgba(255, 187, 109, 0.35), 0 0 12svh 5svh rgba(255, 160, 100, 0.18);
+  translate: -50% -50%;
+}
+
+.akashic-moon {
+  z-index: 2;
+  top: var(--moon-top);
+  left: 64%;
+  width: min(40svh, 46vw);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid rgba(255, 248, 222, 0.62);
+  border-radius: 50%;
+  opacity: var(--moon-opacity);
+  background: radial-gradient(circle at 32% 28%, #fffdf2 0%, #f1e3bd 34%, #c8b18a 73%, #8a785f 100%);
+  box-shadow: 0 0 3svh 1svh rgba(255, 236, 194, 0.42), 0 0 12svh 5svh rgba(219, 204, 183, 0.24), inset -1.7svh -1svh 3svh rgba(43, 33, 28, 0.3);
+  translate: -50% 0;
+}
+
+.akashic-moon-face {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse at 30% 34%, rgba(133, 116, 92, 0.17) 0 5%, transparent 6%),
+    radial-gradient(ellipse at 62% 26%, rgba(133, 116, 92, 0.12) 0 8%, transparent 9%),
+    radial-gradient(ellipse at 70% 58%, rgba(133, 116, 92, 0.13) 0 7%, transparent 8%),
+    radial-gradient(ellipse at 42% 72%, rgba(133, 116, 92, 0.12) 0 11%, transparent 12%),
+    radial-gradient(circle at 33% 30%, rgba(255, 255, 255, 0.45), transparent 56%);
+}
+
+.akashic-plate {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 66svh;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.akashic-plate-image {
+  object-fit: cover;
+  object-position: 64% 0%;
+}
+
+.akashic-plate-day::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(9, 13, 29, 0.02), rgba(9, 13, 29, 0.08) 58%, rgba(9, 13, 29, 0.24));
+  content: "";
+}
+
+.akashic-plate-night {
+  z-index: 5;
+  opacity: var(--night-plate);
+}
+
+.akashic-motion-plate {
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 66svh;
+  object-fit: cover;
+  object-position: 64% 0%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.akashic-motion-plate[data-ready="true"] {
+  opacity: 1;
+}
+
+.akashic-motion-plate[data-failed="true"] {
+  display: none;
+}
+
+.akashic-horizon-shade {
+  z-index: 6;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 8, 28, 0.04) 0%, transparent 44%, rgba(6, 8, 28, 0.22) 100%);
+}
+
+.akashic-copy-scrim {
+  z-index: 7;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(6, 8, 28, 0.82) 0%, rgba(6, 8, 28, 0.72) 34%, rgba(6, 8, 28, 0.58) 62%, rgba(6, 8, 28, 0.2) 86%, rgba(6, 8, 28, 0.02) 100%);
+}
+
+.akashic-copy {
+  position: absolute;
+  z-index: 9;
+  top: 50%;
+  left: clamp(28px, 7.2vw, 116px);
+  width: min(44vw, 650px);
+  max-width: calc(100% - 48px);
+  color: var(--copy-color);
+  transform: translateY(-45%);
+  text-shadow: 0 1px 18px rgba(6, 8, 28, 0.24);
+}
+
+.akashic-copy > p:first-child {
+  color: var(--copy-color);
+}
+
+.akashic-copy > p:first-child::before {
+  background: #d9bc7f;
+}
+
+.akashic-copy h1 {
+  max-width: 10ch;
+  margin-top: 18px;
+  font-size: clamp(4rem, 7.2vw, 7.15rem);
+  font-weight: 300;
+  line-height: 0.88;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+
+.akashic-copy h1 em {
+  color: var(--copy-color);
+  font-style: italic;
+}
+
+.akashic-copy-rule {
+  width: 124px;
+  height: 1px;
+  margin-top: 24px;
+  background: linear-gradient(90deg, #c49a5a, rgba(196, 154, 90, 0));
+}
+
+.akashic-copy-paragraph {
+  max-width: 39ch;
+  margin-top: 18px;
+  color: rgba(248, 245, 240, 0.94);
+  font-size: 15px;
+  line-height: 1.75;
+  text-shadow: 0 1px 8px rgba(6, 8, 28, 0.8);
+}
+
+.akashic-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.akashic-action-primary,
+.akashic-action-secondary,
+.akashic-action-tertiary {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 999px;
+  padding: 0 18px;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, translate 180ms ease;
+}
+
+.akashic-action-primary {
+  border: 1px solid #c49a5a;
+  background: #c49a5a;
+  color: #2b211c;
+  box-shadow: 0 14px 36px -16px rgba(196, 154, 90, 0.8);
+}
+
+.akashic-action-primary:hover {
+  background: #d9bc7f;
+}
+
+.akashic-action-secondary {
+  border: 1px solid rgba(248, 245, 240, 0.72);
+  background: rgba(6, 8, 28, 0.2);
+  color: #f8f5f0;
+}
+
+.akashic-action-secondary:hover {
+  border-color: #d9bc7f;
+  background: rgba(6, 8, 28, 0.62);
+}
+
+.akashic-action-tertiary {
+  border: 1px solid transparent;
+  color: var(--copy-color);
+}
+
+.akashic-action-tertiary:hover {
+  background: rgba(6, 8, 28, 0.44);
+}
+
+.akashic-action-primary:focus-visible,
+.akashic-action-secondary:focus-visible,
+.akashic-action-tertiary:focus-visible {
+  outline: 2px solid #f8f5f0;
+  outline-offset: 4px;
+}
+
+.akashic-copy-meta {
+  margin-top: 19px;
+  color: rgba(248, 245, 240, 0.86);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  line-height: 1.7;
+  text-transform: uppercase;
+}
+
+.akashic-runes {
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  pointer-events: none;
+}
+
+.akashic-rune-side {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  flex-direction: column-reverse;
+  gap: clamp(14px, 2.2svh, 28px);
+}
+
+.akashic-rune-side-left {
+  left: clamp(14px, 3.2vw, 48px);
+}
+
+.akashic-rune-side-right {
+  right: clamp(14px, 3.2vw, 48px);
+}
+
+.akashic-rune-stone {
+  display: grid;
+  width: clamp(40px, 4.4vw, 62px);
+  aspect-ratio: 1.12;
+  place-items: center;
+  border: 1px solid rgba(242, 224, 186, 0.35);
+  border-radius: 48% 52% 43% 57% / 42% 46% 54% 58%;
+  background: radial-gradient(circle at 34% 24%, #746350, #332b29 62%, #17171c 100%);
+  box-shadow: 0 12px 24px rgba(3, 5, 17, 0.38), inset 0 1px 4px rgba(255, 244, 214, 0.2);
+  color: #e7c987;
+  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-size: clamp(21px, 2.4vw, 31px);
+  line-height: 1;
+  animation: akashic-stone-float 5s ease-in-out infinite;
+}
+
+.akashic-rune-side .akashic-rune-stone:nth-child(2) {
+  animation-delay: -1.7s;
+}
+
+.akashic-rune-side .akashic-rune-stone:nth-child(3) {
+  animation-delay: -3.2s;
+}
+
+.akashic-vignette {
+  z-index: 10;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 42%, transparent 36%, rgba(4, 6, 18, 0.16) 100%);
+}
+
+.akashic-film-grain {
+  z-index: 11;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.13;
+  mix-blend-mode: soft-light;
+}
+
+.akashic-film-grain rect {
+  width: 100%;
+  height: 100%;
+}
+
+.akashic-anchor {
+  scroll-margin-top: var(--site-header-h, 75px);
+}
+
+.akashic-next {
+  position: relative;
+  z-index: 12;
+  margin-top: -28px;
+  overflow: hidden;
+  border-radius: 28px 28px 0 0;
+  background: #f4efe6;
+  box-shadow: 0 -24px 70px rgba(6, 8, 28, 0.2);
+}
+
+@keyframes akashic-stone-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -0.8svh;
+  }
+}
+
+@media (max-width: 767px) {
+  .akashic-copy-scrim {
+    background: linear-gradient(90deg, rgba(6, 8, 28, 0.86) 0%, rgba(6, 8, 28, 0.78) 42%, rgba(6, 8, 28, 0.62) 72%, rgba(6, 8, 28, 0.2) 100%);
+  }
+
+  .akashic-copy {
+    top: clamp(110px, 15svh, 150px);
+    left: 20px;
+    width: min(56vw, 250px);
+    max-width: calc(100% - 116px);
+    transform: none;
+  }
+
+  .akashic-copy h1 {
+    max-width: 6.8ch;
+    margin-top: 12px;
+    font-size: clamp(2.9rem, 12vw, 4.25rem);
+    line-height: 0.9;
+  }
+
+  .akashic-copy-rule {
+    width: 88px;
+    margin-top: 15px;
+  }
+
+  .akashic-copy-paragraph {
+    max-width: 28ch;
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  .akashic-hero-actions {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 13px;
+  }
+
+  .akashic-action-primary,
+  .akashic-action-secondary,
+  .akashic-action-tertiary {
+    width: 100%;
+    min-height: 40px;
+    justify-content: space-between;
+    padding: 0 11px;
+    font-size: 8px;
+    letter-spacing: 0.1em;
+  }
+
+  .akashic-copy-meta {
+    max-width: 28ch;
+    margin-top: 10px;
+    font-size: 8px;
+    letter-spacing: 0.13em;
+  }
+
+  .akashic-moon {
+    width: min(40svh, 46vw);
+  }
+
+  .akashic-rune-side {
+    right: auto;
+    bottom: max(20px, 4svh);
+    left: 12px;
+    gap: 0;
+  }
+
+  .akashic-rune-side-right {
+    right: 12px;
+    left: auto;
+  }
+
+  .akashic-rune-side .akashic-rune-stone:nth-child(n + 2) {
+    display: none;
+  }
+
+  .akashic-rune-stone {
+    width: 38px;
+    font-size: 21px;
+  }
+
+  .akashic-next {
+    margin-top: -20px;
+    border-radius: 20px 20px 0 0;
+  }
+}
+
+@media (max-width: 360px) {
+  .akashic-copy {
+    left: 16px;
+    width: min(56vw, 220px);
+    max-width: calc(100% - 104px);
+  }
+
+  .akashic-copy h1 {
+    font-size: 2.75rem;
+  }
+
+  .akashic-copy-paragraph {
+    font-size: 11px;
+  }
+}
+
+@media (max-height: 680px) and (max-width: 767px) {
+  .akashic-copy {
+    top: 96px;
+  }
+
+  .akashic-copy h1 {
+    font-size: clamp(2.55rem, 10vw, 3.25rem);
+  }
+
+  .akashic-copy-paragraph {
+    margin-top: 8px;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .akashic-copy-rule,
+  .akashic-copy-meta {
+    display: none;
+  }
+
+  .akashic-hero-actions {
+    margin-top: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .akashic-rune-stone {
+    animation: none !important;
+  }
+
+  .akashic-motion-plate {
+    display: none !important;
+    transition: none !important;
+  }
+
+  .akashic-action-primary,
+  .akashic-action-secondary,
+  .akashic-action-tertiary {
+    transition: none !important;
+  }
 }

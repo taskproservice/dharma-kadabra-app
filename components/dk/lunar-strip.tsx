@@ -60,7 +60,7 @@ export function LunarStrip() {
   }, []);
 
   return (
-    <div className="relative z-10 -mt-10 bg-dk-arena px-[clamp(20px,6vw,104px)] pb-14 pt-0">
+    <div className="relative z-10 -mt-16 bg-dk-arena px-[clamp(20px,6vw,104px)] pb-14 pt-0">
       <DkContainer>
         <div data-dk="aparece tarjeta" className="tilt grid items-center gap-[clamp(20px,4vw,60px)] rounded-[32px] bg-[rgba(255,253,249,.8)] px-[clamp(22px,3.5vw,48px)] py-[30px] md:grid-cols-[auto_1.4fr_auto]">
           <div className="flex items-center gap-[18px]">

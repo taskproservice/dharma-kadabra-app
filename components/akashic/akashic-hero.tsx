@@ -1,72 +1,77 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowDown, ArrowRight } from "lucide-react";
-import { akashicContent, akashicImages } from "../../data/akashic-content";
-import { AkashicBookingCTA } from "./akashic-booking-cta";
-import { Eyebrow } from "./akashic-shared";
+import { useEffect, type CSSProperties } from "react";
+import { initMemoriaHero } from "../../docs/memoria-hero/hero.js";
 
-/** Sección 01 · Hero — «La memoria del alma» en versión clara Premium Orgánico. */
+/** Hero final «La memoria del alma», animado por scroll desde el paquete aprobado. */
 export function AkashicHero() {
-  const hero = akashicContent.hero;
+  useEffect(() => initMemoriaHero(), []);
+
   return (
-    <section id="inicio" className="relative flex min-h-[92svh] items-center overflow-hidden bg-gradient-to-b from-[#F4EFE6] to-[#FCFAF5] pt-24 text-[#2C241B]">
-      <Image
-        src={akashicImages.hero}
-        alt="Mujer en meditación al amanecer, en silueta frente a la luz dorada"
-        fill
-        priority
-        sizes="100vw"
-        quality={90}
-        className="object-cover opacity-25"
-      />
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(252,250,245,.92)_0%,rgba(244,239,230,.82)_45%,rgba(244,239,230,.96)_100%)]" />
-      <div className="pointer-events-none absolute left-1/2 top-1/2 size-[46rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(197,160,89,.16),transparent_68%)] blur-3xl" />
-
-      {/* Gradiente inferior: conecta la portada con el fondo beige del santuario */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-[clamp(110px,18vh,180px)] bg-gradient-to-b from-transparent to-[#F4EFE6]"
-      />
-
-      <div className="relative z-10 mx-auto w-full max-w-5xl px-5 py-20 text-center sm:px-8">
-        <div className="flex justify-center">
-          <Eyebrow light>{hero.eyebrow}</Eyebrow>
+    <section id="mh-track" className="mh-track" aria-label="La memoria del alma">
+      <div id="mh-stage" className="mh-stage">
+        <div id="mh-sky" className="mh-sky" />
+        <div className="mh-sun" />
+        <div className="mh-moon" />
+        <div className="mh-plate">
+          <Image
+            src="/media/mh-dorada.webp"
+            alt="Mujer de blanco caminando por una playa de agua turquesa"
+            width={2560}
+            height={932}
+            sizes="100vw"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            unoptimized
+          />
+          <Image
+            className="mh-n"
+            src="/media/mh-noche.webp"
+            alt=""
+            width={2560}
+            height={932}
+            sizes="100vw"
+            loading="lazy"
+            decoding="async"
+            unoptimized
+          />
         </div>
-        <h1 className="akashic-display mt-9 text-[clamp(3rem,10vw,8rem)] font-light uppercase leading-[.92] tracking-[.06em] text-[#2C241B]">
-          {hero.titleTop}
-          <br />
-          <span className="text-[#C5A059]">{hero.titleBottom}</span>
-        </h1>
-        <div className="akashic-hairline mx-auto mt-9 h-px w-56" />
-        <p className="mx-auto mt-9 max-w-2xl text-sm leading-8 text-[#2C241B]/85 sm:text-base">
-          {hero.subtitle}
-        </p>
-        <div className="mt-11 flex flex-wrap items-center justify-center gap-3">
-          <AkashicBookingCTA
-            className="group inline-flex cursor-pointer items-center gap-3 rounded-full bg-[#C5A059] px-8 py-4 text-[10px] font-semibold uppercase tracking-[.26em] text-[#2C241B] shadow-[0_14px_36px_-16px_rgba(197,160,89,.8)] transition hover:bg-gold-light"
-            label="Reservar mi lectura de Registros Akáshicos"
-          >
-            {hero.primaryCta}
-            <ArrowRight size={15} className="transition group-hover:translate-x-1" />
-          </AkashicBookingCTA>
-          <a
-            href={hero.secondaryHref}
-            className="group inline-flex items-center gap-3 rounded-full border border-[#2C241B] bg-transparent px-8 py-4 text-[10px] font-semibold uppercase tracking-[.26em] text-[#2C241B] transition hover:border-[#C5A059] hover:bg-[#C5A059]/15"
-          >
-            {hero.secondaryCta}
-            <ArrowDown size={15} className="transition group-hover:translate-y-1" />
+        <div className="mh-halo" />
+        <div className="mh-shade" />
+        <div className="mh-stones" aria-hidden="true">
+          <i style={{ "--s": 9, "--d": "0s", left: "7%", "--bt": 15 } as CSSProperties}>ᛞ</i>
+          <i style={{ "--s": 6, "--d": "-3s", left: "16%", "--bt": 7 } as CSSProperties}>ᚨ</i>
+          <i style={{ "--s": 5, "--d": "-5s", left: "2%", "--bt": 5 } as CSSProperties}>ᚲ</i>
+          <i style={{ "--s": 10, "--d": "-1s", right: "6%", "--bt": 13 } as CSSProperties}>ᛚ</i>
+          <i style={{ "--s": 6, "--d": "-4s", right: "17%", "--bt": 6 } as CSSProperties}>ᛟ</i>
+          <i style={{ "--s": 5, "--d": "-2s", right: "2%", "--bt": 4 } as CSSProperties}>ᛗ</i>
+        </div>
+        <div className="mh-grain" aria-hidden="true" />
+        <div className="mh-copy">
+          <p className="mh-k">DHARMA KADABRA · LA MEMORIA DEL ALMA</p>
+          <h1>
+            La memoria
+            <br />
+            <span>del alma</span>
+          </h1>
+          <p className="mh-p">
+            Todo lo que tu alma ha vivido y aprendido habita en una memoria sutil. Abrimos ese espacio para escuchar sus respuestas, traer luz a tus encrucijadas y reconectar con tu verdad interior.
+          </p>
+          <div className="mh-cta">
+            <a className="mh-b1" href="#reservar">
+              Reservar mi lectura <span aria-hidden="true">→</span>
+            </a>
+            <a className="mh-b2" href="#intro">
+              Conocer la tradición <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+          <a className="mh-link" href="/#rituales">
+            Ver próximos rituales <span aria-hidden="true">→</span>
           </a>
+          <p className="mh-meta">60 MINUTOS · LECTURA GUIADA · SESIÓN EN LÍNEA</p>
         </div>
-      </div>
-
-      <div className="absolute inset-x-0 bottom-8 z-10 mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-8 gap-y-2 px-5 text-[9px] uppercase tracking-[.3em] text-[#2C241B]/70 sm:justify-between">
-        {hero.meta.map((item) => (
-          <span key={item}>{item}</span>
-        ))}
-        <span aria-hidden="true" className="text-sm text-bronze">
-          {hero.glyphs}
-        </span>
       </div>
     </section>
   );

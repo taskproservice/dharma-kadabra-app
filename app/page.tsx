@@ -11,8 +11,8 @@
  * - Servicios → `AGENDABLE_SERVICES` (coinciden con `POST /api/appointments`).
  * - Tour → `GET /api/tour` (si no hay video, no se muestra el disparador).
  *
- * Los CTA que aún no tienen backend (prueba gratis, newsletter) muestran el
- * toast "Próximamente" del prototipo.
+ * El newsletter del footer conserva su aviso «Próximamente» hasta conectar
+ * el proveedor de correo.
  */
 
 import { Fragment } from "react";
@@ -28,7 +28,6 @@ import {
   SERVICE_SYMBOL_IMAGE,
 } from "@/components/dk/media";
 import {
-  ComingSoonButton,
   DkButtonLink,
   DkContainer,
   DkSection,
@@ -43,6 +42,7 @@ import { Cursor } from "@/components/dk/Cursor";
 import { Experiencia } from "@/components/dk/Experiencia";
 import { HiloChakras } from "@/components/dk/HiloChakras";
 import { HomeHero } from "@/components/home/hero";
+import { FadeToBlackLink } from "@/components/home/fade-to-black-link";
 import { CozyWidget } from "@/components/landing/cozy-widget";
 import { ChakrasSection } from "@/components/home/chakras-section";
 import { CicloLunar } from "@/components/home/ciclo-lunar";
@@ -142,7 +142,7 @@ export default function HomePage() {
 function Manifesto() {
   return (
     <DkSection id="manifiesto" bleed dataChakra={1} dataChakraNombre="Manifiesto">
-      <div className="mx-auto grid w-full max-w-[1440px] lg:grid-cols-2">
+      <div className="mx-auto grid w-full max-w-[1440px] lg:grid-cols-2 lg:items-center">
         <div className="px-[clamp(20px,6vw,104px)] py-[clamp(72px,8vw,130px)]">
           <Kicker dataDk="aparece">Nuestro manifiesto</Kicker>
           <p id="frase" data-dk="titulo" aria-label={MANIFESTO.map((line) => line.text).join(" ")}>
@@ -171,13 +171,13 @@ function Manifesto() {
           </div>
         </div>
 
-        <div data-dk="foto" className="relative min-h-[380px] overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_22%)] max-lg:[mask-image:linear-gradient(transparent,#000_18%)]">
+        <div data-dk="foto" className="relative aspect-[16/9] min-h-[220px] overflow-hidden bg-dk-arena">
           <Image
             src={DK_IMAGES.taller}
             alt="Manos del taller eligiendo cuentas y piedras sobre una mesa de trabajo"
             fill
             sizes="(max-width: 1024px) 100vw, 50vw"
-            className="par object-cover"
+            className="par object-cover object-center"
           />
         </div>
       </div>
@@ -230,9 +230,9 @@ function Founder() {
             <DkButtonLink href="/agenda" variant="gold" dataDk="iman">
               Reservar con Paola
             </DkButtonLink>
-            <DkButtonLink href="/registros-akashicos" variant="ghost" dataDk="iman">
+            <FadeToBlackLink href="/registros-akashicos" dataDk="iman">
               Conocer los rituales
-            </DkButtonLink>
+            </FadeToBlackLink>
           </div>
           <p data-dk="aparece" className="mt-6 font-serif text-lg italic text-dk-oro-tinta">
             Con cariño, Paola.
@@ -249,7 +249,7 @@ function Founder() {
 
 function Rituals() {
   return (
-    <DkSection id="agenda" tone="arena" className="overflow-hidden" dataChakra={3} dataChakraNombre="Rituales">
+    <DkSection id="rituales" tone="arena" className="overflow-hidden" dataChakra={3} dataChakraNombre="Rituales">
       <DkContainer className="relative">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
@@ -423,9 +423,9 @@ function avatarFor(name: string): string {
 
 function Pillars() {
   return (
-    <DkSection id="pilares" tone="arena" bleed>
-      <div className="mx-auto grid w-full max-w-[1440px] lg:grid-cols-2">
-        <div data-dk="foto" className="relative flex min-h-[520px] items-center px-[clamp(20px,6vw,104px)] py-20">
+    <DkSection id="pilares" tone="arena" bleed className="overflow-visible">
+      <div className="mx-auto grid w-full max-w-[1440px] lg:grid-cols-2 lg:items-stretch">
+        <div data-dk="foto" className="relative flex min-h-[520px] items-center overflow-hidden px-[clamp(20px,6vw,104px)] py-20">
           <Image
             src={DK_IMAGES[ATMOSPHERE.bosque]}
             alt=""
@@ -448,19 +448,19 @@ function Pillars() {
           </div>
         </div>
 
-        <div className="grid content-center gap-3.5 px-[clamp(20px,4vw,64px)] py-[60px]">
+        <div className="grid min-w-0 content-center gap-3.5 overflow-visible px-[clamp(20px,4vw,64px)] py-[60px]">
           {PILLARS.map((pillar) => (
             <div
               key={pillar.title}
               data-dk="aparece tarjeta"
-              className="tilt flex gap-[18px] rounded-[24px] bg-[rgba(255,253,249,.82)] p-6"
+              className="tilt flex min-w-0 gap-[18px] rounded-[24px] bg-[rgba(255,253,249,.82)] p-6"
             >
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-dk-oro/16 p-[11px] text-dk-oro-tinta transition-transform duration-500 hover:rotate-180">
                 <span className="[&_svg]:h-[22px] [&_svg]:w-[22px] [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:stroke-[1.5]">
                   {pillar.icon}
                 </span>
               </span>
-              <div>
+              <div className="min-w-0">
                 <h3 className="font-serif text-[22px] leading-snug text-dk-cafe">{pillar.title}</h3>
                 <p className="mt-1 text-[13px] leading-relaxed text-dk-humo">{pillar.text}</p>
               </div>
@@ -545,9 +545,9 @@ function Closing() {
             <DkButtonLink href="/agenda" variant="gold" dataDk="iman">
               Reservar mi primera sesión ↗
             </DkButtonLink>
-            <ComingSoonButton label="La prueba gratis" variant="glass">
-              Comenzar prueba gratis
-            </ComingSoonButton>
+            <DkButtonLink href="#rituales" variant="glass" dataDk="iman">
+              Ver próximos rituales
+            </DkButtonLink>
           </div>
         </div>
       </div>
