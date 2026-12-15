@@ -356,6 +356,10 @@
   height: 100%;
 }
 
+.akashic-anchor {
+  scroll-margin-top: var(--site-header-h, 75px);
+}
+
 .akashic-next {
   position: relative;
   z-index: 12;

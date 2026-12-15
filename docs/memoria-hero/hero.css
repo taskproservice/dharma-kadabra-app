@@ -1,0 +1,46 @@
+/* MEMORIA HERO · tokens Dharma Kadabra y altura del header akáshico (74px). */
+.mh-track{--color-gold:#C49A5A;--color-ink:#2B211C;--color-cream:#F8F4EE;
+ --gold:var(--color-gold,#C49A5A);--ink:var(--color-ink,#2B211C);--cream:var(--color-cream,#F8F4EE);
+ --hdr:var(--site-header-h,75px);--u:calc((100svh - var(--hdr))/100);--b:1;--moon:0;--sun:1;--n:0;--e:0;
+ position:relative;height:340vh;background:#0b0912}
+.mh-stage{position:sticky;top:var(--hdr);height:calc(100svh - var(--hdr));overflow:hidden;background:#14101a;isolation:isolate}
+.mh-stage *{box-sizing:border-box}
+.mh-sky{position:absolute;inset:0}
+.mh-sun{position:absolute;left:56%;top:var(--sy,calc(var(--u)*30));width:calc(var(--u)*9);aspect-ratio:1;border-radius:50%;translate:-50% -50%;opacity:var(--sun);
+ background:radial-gradient(circle,#fffbe8 0 38%,#ffe2a0 62%,rgba(255,200,120,0) 72%);
+ box-shadow:0 0 calc(var(--u)*12) calc(var(--u)*7) rgba(255,190,110,.55),0 0 calc(var(--u)*40) calc(var(--u)*18) rgba(255,160,90,.28)}
+.mh-moon{position:absolute;left:64%;top:var(--my,calc(var(--u)*40));width:min(calc(var(--u)*40),46vw);aspect-ratio:1;border-radius:50%;translate:-50% -50%;opacity:var(--moon);
+ background:radial-gradient(circle at 36% 34%,#fffdf4,#f6e8c4 48%,#e2c88d 100%);
+ box-shadow:0 0 calc(var(--u)*5) calc(var(--u)*1.5) rgba(255,244,214,.5)}
+.mh-moon::before{content:"";position:absolute;inset:-70%;border-radius:50%;z-index:-1;background:radial-gradient(circle,rgba(255,240,205,.5) 0,rgba(214,186,130,.2) 28%,transparent 58%)}
+.mh-moon::after{content:"";position:absolute;inset:0;border-radius:50%;opacity:.5;mix-blend-mode:multiply;filter:blur(7px);
+ background:radial-gradient(circle at 30% 40%,#b9a37a 0 9%,transparent 10%),radial-gradient(circle at 62% 30%,#c4ae84 0 7%,transparent 8%),radial-gradient(circle at 55% 66%,#b49e74 0 12%,transparent 13%),radial-gradient(circle at 74% 55%,#c2ab80 0 6%,transparent 7%)}
+.mh-plate{position:absolute;left:0;right:0;bottom:0;height:calc(var(--u)*66);transform-origin:64% 38%;transform:scale(calc(1 + var(--e)*.07))}
+.mh-plate img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:64% 0;display:block}
+.mh-plate .mh-n{opacity:var(--n)}
+.mh-halo{position:absolute;left:64%;top:calc(var(--u)*58);width:calc(var(--u)*46);aspect-ratio:1;translate:-50% -50%;border-radius:50%;opacity:calc(var(--moon)*.9);mix-blend-mode:screen;
+ background:radial-gradient(circle,rgba(255,232,190,.55),rgba(255,232,190,0) 62%)}
+.mh-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(20,16,26,.46),rgba(20,16,26,.14) 55%,transparent 76%),radial-gradient(ellipse at 50% 55%,transparent 55%,rgba(10,8,16,.36))}
+.mh-grain{position:absolute;inset:0;opacity:.13;mix-blend-mode:overlay;pointer-events:none;
+ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>")}
+.mh-stones i{position:absolute;display:grid;place-items:center;width:calc(var(--u)*var(--s));height:calc(var(--u)*var(--s)*.8);bottom:calc(var(--u)*var(--bt,0));
+ border-radius:48% 52% 46% 54%/55% 45% 55% 45%;background:radial-gradient(circle at 35% 28%,#e4ddd0,#9a9186 68%,#5f574e);
+ box-shadow:0 calc(var(--u)*1.4) calc(var(--u)*2) rgba(20,14,8,.35),inset 0 -6px 10px rgba(0,0,0,.25);
+ font:400 calc(var(--u)*var(--s)*.44)/1 'Noto Sans Runic','Segoe UI Symbol',var(--font-cormorant-garamond),serif;color:#f0d8a0;font-style:normal;
+ text-shadow:0 0 12px rgba(240,216,160,calc(.35 + var(--moon)*.6)),0 -1px 0 #4a3d22;filter:brightness(var(--b));animation:mh-fl 8s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes mh-fl{50%{translate:0 calc(var(--u)*-.8)}}
+.mh-copy{position:absolute;z-index:4;left:6vw;top:calc(var(--u)*10);max-width:min(44rem,88vw);color:var(--cream);text-shadow:0 2px 30px rgba(14,10,20,.5)}
+.mh-k{font:500 .7rem/1 var(--font-inter),Inter,system-ui,sans-serif;letter-spacing:.3em;color:var(--gold);margin:0 0 1.2rem}
+.mh-copy h1{margin:0;font:300 clamp(2.6rem,6.2vw,5.8rem)/.95 var(--font-cormorant-garamond),Georgia,serif;letter-spacing:.04em;animation:mh-in 2.4s cubic-bezier(.2,.7,.2,1) both}
+.mh-copy h1 span{color:var(--gold)}
+@keyframes mh-in{from{opacity:0;letter-spacing:.2em;filter:blur(8px)}}
+.mh-p{max-width:29rem;margin:1.2rem 0 0;font:400 clamp(.88rem,1.2vw,1rem)/1.65 var(--font-inter),Inter,system-ui,sans-serif}
+.mh-cta{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.6rem}
+.mh-cta a{font:500 .72rem/1 var(--font-inter),Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;padding:1.05rem 1.6rem;border-radius:99px}
+.mh-b1{background:var(--gold);color:var(--ink);box-shadow:0 10px 28px rgba(196,154,90,.45)}
+.mh-b2{border:1px solid var(--gold);color:var(--cream);background:rgba(20,16,26,.3);backdrop-filter:blur(6px)}
+.mh-link{display:inline-block;margin-top:1.1rem;color:var(--cream);font:500 .68rem/1 var(--font-inter),Inter,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;text-decoration:none}
+.mh-meta{margin:1rem 0 0;font:500 .62rem/1 var(--font-inter),Inter,system-ui,sans-serif;letter-spacing:.24em;opacity:.85}
+.mh-cta a:focus-visible,.mh-link:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(max-width:760px){.mh-copy{left:5vw;top:calc(var(--u)*5)}.mh-stones i:nth-child(n+3){display:none}.mh-plate{height:calc(var(--u)*58)}.mh-shade{background:linear-gradient(rgba(20,16,26,.5),transparent 62%)}.mh-p{font-size:.85rem}}
+@media(prefers-reduced-motion:reduce){.mh-stones i,.mh-copy h1{animation:none}}

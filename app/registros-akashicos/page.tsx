@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import { AkashicBenefits } from "../../components/akashic/akashic-benefits";
 import { AkashicBooking } from "../../components/akashic/akashic-booking";
 import { AkashicExperience } from "../../components/akashic/akashic-experience";
@@ -10,6 +11,7 @@ import { AkashicMethod } from "../../components/akashic/akashic-method";
 import { AkashicProcess } from "../../components/akashic/akashic-process";
 import { CozyWidget } from "../../components/landing/cozy-widget";
 import { SiteFooter } from "@/components/dk/site-footer";
+import "../../docs/memoria-hero/hero.css";
 import "./akashic.css";
 
 export const metadata: Metadata = {
@@ -22,16 +24,26 @@ export default function RegistrosAkashicosPage() {
   return (
     <>
       <AkashicHeader />
-      <main className="bg-sanctuary-parchment text-sanctuary-ink">
+      <main
+        className="bg-sanctuary-parchment text-sanctuary-ink"
+        style={{
+          "--site-header-h": "75px",
+          paddingTop: "var(--site-header-h)",
+        } as CSSProperties}
+      >
         <AkashicHero />
         <div className="akashic-next">
-          <AkashicIntroduction />
+          <div id="intro" className="akashic-anchor">
+            <AkashicIntroduction />
+          </div>
           <AkashicMethod />
           <AkashicBenefits />
           <AkashicProcess />
           <AkashicExperience />
           <AkashicFAQ />
-          <AkashicBooking />
+          <div id="reservar" className="akashic-anchor">
+            <AkashicBooking />
+          </div>
         </div>
       </main>
       <SiteFooter />

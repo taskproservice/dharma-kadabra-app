@@ -1,227 +1,77 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { useEffect, useRef } from "react";
-import { ArrowDown, ArrowRight } from "lucide-react";
-import { akashicContent } from "../../data/akashic-content";
-import { AkashicBookingCTA } from "./akashic-booking-cta";
-import { Eyebrow } from "./akashic-shared";
+import { useEffect, type CSSProperties } from "react";
+import { initMemoriaHero } from "../../docs/memoria-hero/hero.js";
 
-type RGB = readonly [number, number, number];
-type SkyStop = { at: number; top: RGB; bottom: RGB };
-
-const SKY_STOPS: readonly SkyStop[] = [
-  { at: 0, top: [92, 134, 190], bottom: [255, 184, 112] },
-  { at: 0.4, top: [58, 56, 124], bottom: [246, 134, 106] },
-  { at: 0.7, top: [16, 18, 54], bottom: [92, 70, 126] },
-  { at: 1, top: [6, 8, 28], bottom: [32, 36, 80] },
-];
-
-const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
-const smooth = (value: number) => {
-  const limited = clamp(value);
-  return limited * limited * (3 - 2 * limited);
-};
-
-function asRgb(color: RGB) {
-  return `rgb(${color.join(" ")})`;
-}
-
-function mixColor(from: RGB, to: RGB, amount: number) {
-  const t = clamp(amount);
-  return asRgb(from.map((channel, index) => Math.round(channel + (to[index] - channel) * t)) as unknown as RGB);
-}
-
-function skyAt(progress: number): { top: RGB; bottom: RGB } {
-  const rightIndex = SKY_STOPS.findIndex((stop) => stop.at >= progress);
-  if (rightIndex <= 0) return { top: SKY_STOPS[0].top, bottom: SKY_STOPS[0].bottom };
-  const left = SKY_STOPS[rightIndex - 1];
-  const right = SKY_STOPS[rightIndex];
-  const amount = (progress - left.at) / (right.at - left.at);
-  return {
-    top: left.top.map((channel, index) => channel + (right.top[index] - channel) * amount) as unknown as RGB,
-    bottom: left.bottom.map((channel, index) => channel + (right.bottom[index] - channel) * amount) as unknown as RGB,
-  };
-}
-
-/** Escena full-bleed: el desplazamiento del track compone cielo, luz y luna. */
+/** Hero final «La memoria del alma», animado por scroll desde el paquete aprobado. */
 export function AkashicHero() {
-  const hero = akashicContent.hero;
-  const trackRef = useRef<HTMLElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    const track = trackRef.current;
-    const video = videoRef.current;
-    if (!track) return;
-
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0;
-
-    const paint = () => {
-      frame = 0;
-      const bounds = track.getBoundingClientRect();
-      const scrollRange = Math.max(1, track.offsetHeight - window.innerHeight);
-      const progress = reducedMotion.matches ? 0.8 : clamp(-bounds.top / scrollRange);
-      const sky = skyAt(progress);
-      const sunTravel = smooth(progress / 0.5);
-      const sunFade = 1 - smooth((progress - 0.22) / 0.28);
-      const moonReveal = smooth((progress - 0.4) / 0.4);
-      const textShift = smooth((progress - 0.52) / 0.36);
-
-      track.style.setProperty("--scene-progress", progress.toFixed(4));
-      track.style.setProperty("--sky-top", asRgb(sky.top));
-      track.style.setProperty("--sky-bottom", asRgb(sky.bottom));
-      track.style.setProperty("--sun-top", `${30 + sunTravel * 20}svh`);
-      track.style.setProperty("--sun-opacity", sunFade.toFixed(3));
-      track.style.setProperty("--moon-opacity", moonReveal.toFixed(3));
-      track.style.setProperty("--moon-top", `${40 - moonReveal * 21}svh`);
-      track.style.setProperty("--night-plate", smooth((progress - 0.3) / 0.45).toFixed(3));
-      track.style.setProperty("--copy-color", mixColor([248, 245, 240], [196, 154, 90], textShift));
-      track.dataset.sceneState = progress < 0.4 ? "golden" : progress < 0.7 ? "twilight" : "night";
-
-      if (reducedMotion.matches) video?.pause();
-    };
-
-    const schedulePaint = () => {
-      if (!frame) frame = window.requestAnimationFrame(paint);
-    };
-    const syncVideoPreference = () => {
-      schedulePaint();
-      if (!video) return;
-      if (reducedMotion.matches) {
-        video.pause();
-      } else if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-        void video.play().catch(() => undefined);
-      }
-    };
-
-    schedulePaint();
-    window.addEventListener("scroll", schedulePaint, { passive: true });
-    window.addEventListener("resize", schedulePaint, { passive: true });
-    reducedMotion.addEventListener("change", syncVideoPreference);
-
-    return () => {
-      window.removeEventListener("scroll", schedulePaint);
-      window.removeEventListener("resize", schedulePaint);
-      reducedMotion.removeEventListener("change", syncVideoPreference);
-      if (frame) window.cancelAnimationFrame(frame);
-    };
-  }, []);
+  useEffect(() => initMemoriaHero(), []);
 
   return (
-    <section ref={trackRef} className="akashic-track" aria-label="La memoria del alma, escena junto al mar">
-      <div className="akashic-stage">
-        <div className="akashic-sky" aria-hidden="true" />
-        <div className="akashic-sun" aria-hidden="true" />
-        <div className="akashic-moon" aria-hidden="true">
-          <span className="akashic-moon-face" />
-        </div>
-
-        <div className="akashic-plate akashic-plate-day">
+    <section id="mh-track" className="mh-track" aria-label="La memoria del alma">
+      <div id="mh-stage" className="mh-stage">
+        <div id="mh-sky" className="mh-sky" />
+        <div className="mh-sun" />
+        <div className="mh-moon" />
+        <div className="mh-plate">
           <Image
-            src="/images/paola-playa.jpg"
-            alt="Mujer de pie frente al mar, en una playa de arena clara"
-            fill
-            priority
+            src="/media/mh-dorada.webp"
+            alt="Mujer de blanco caminando por una playa de agua turquesa"
+            width={2560}
+            height={932}
             sizes="100vw"
-            quality={82}
-            className="akashic-plate-image"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            unoptimized
           />
-        </div>
-        <div className="akashic-plate akashic-plate-night" aria-hidden="true">
           <Image
-            src="/media/banner-placa-noche.webp"
+            className="mh-n"
+            src="/media/mh-noche.webp"
             alt=""
-            fill
-            loading="lazy"
+            width={2560}
+            height={932}
             sizes="100vw"
-            quality={78}
-            className="akashic-plate-image"
+            loading="lazy"
+            decoding="async"
+            unoptimized
           />
         </div>
-
-        <video
-          ref={videoRef}
-          className="akashic-motion-plate"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="none"
-          poster="/images/paola-playa.jpg"
-          aria-hidden="true"
-          onCanPlay={(event) => {
-            event.currentTarget.dataset.ready = "true";
-            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) event.currentTarget.pause();
-          }}
-          onError={(event) => {
-            event.currentTarget.dataset.failed = "true";
-          }}
-        >
-          <source src="/media/memoria-916.webm" type="video/webm" media="(max-width: 767px)" />
-          <source src="/media/memoria-916.mp4" type="video/mp4" media="(max-width: 767px)" />
-          <source src="/media/memoria-169.webm" type="video/webm" media="(min-width: 768px)" />
-          <source src="/media/memoria-169.mp4" type="video/mp4" media="(min-width: 768px)" />
-        </video>
-
-        <div className="akashic-horizon-shade" aria-hidden="true" />
-        <div className="akashic-copy-scrim" aria-hidden="true" />
-
-        <div className="akashic-runes" aria-hidden="true">
-          <div className="akashic-rune-side akashic-rune-side-left">
-            <span className="akashic-rune-stone">ᛞ</span>
-            <span className="akashic-rune-stone">ᚨ</span>
-            <span className="akashic-rune-stone">ᚲ</span>
-          </div>
-          <div className="akashic-rune-side akashic-rune-side-right">
-            <span className="akashic-rune-stone">ᛚ</span>
-            <span className="akashic-rune-stone">ᛟ</span>
-            <span className="akashic-rune-stone">ᛗ</span>
-          </div>
+        <div className="mh-halo" />
+        <div className="mh-shade" />
+        <div className="mh-stones" aria-hidden="true">
+          <i style={{ "--s": 9, "--d": "0s", left: "7%", "--bt": 15 } as CSSProperties}>ᛞ</i>
+          <i style={{ "--s": 6, "--d": "-3s", left: "16%", "--bt": 7 } as CSSProperties}>ᚨ</i>
+          <i style={{ "--s": 5, "--d": "-5s", left: "2%", "--bt": 5 } as CSSProperties}>ᚲ</i>
+          <i style={{ "--s": 10, "--d": "-1s", right: "6%", "--bt": 13 } as CSSProperties}>ᛚ</i>
+          <i style={{ "--s": 6, "--d": "-4s", right: "17%", "--bt": 6 } as CSSProperties}>ᛟ</i>
+          <i style={{ "--s": 5, "--d": "-2s", right: "2%", "--bt": 4 } as CSSProperties}>ᛗ</i>
         </div>
-
-        <div className="akashic-copy">
-          <Eyebrow light>{hero.eyebrow}</Eyebrow>
-          <h1 className="akashic-display">
-            {hero.titleTop}
+        <div className="mh-grain" aria-hidden="true" />
+        <div className="mh-copy">
+          <p className="mh-k">DHARMA KADABRA · LA MEMORIA DEL ALMA</p>
+          <h1>
+            La memoria
             <br />
-            <em>{hero.titleBottom}</em>
+            <span>del alma</span>
           </h1>
-          <div className="akashic-copy-rule" aria-hidden="true" />
-          <p className="akashic-copy-paragraph">{hero.subtitle}</p>
-          <div className="akashic-hero-actions">
-            <AkashicBookingCTA
-              className="akashic-action-primary"
-              label="Reservar mi lectura de Registros Akáshicos"
-            >
-              {hero.primaryCta}
-              <ArrowRight size={15} aria-hidden="true" />
-            </AkashicBookingCTA>
-            <a href={hero.secondaryHref} className="akashic-action-secondary">
-              {hero.secondaryCta}
-              <ArrowDown size={14} aria-hidden="true" />
+          <p className="mh-p">
+            Todo lo que tu alma ha vivido y aprendido habita en una memoria sutil. Abrimos ese espacio para escuchar sus respuestas, traer luz a tus encrucijadas y reconectar con tu verdad interior.
+          </p>
+          <div className="mh-cta">
+            <a className="mh-b1" href="#reservar">
+              Reservar mi lectura <span aria-hidden="true">→</span>
             </a>
-            <Link href="/#agenda" className="akashic-action-tertiary">
-              Ver próximos rituales
-              <ArrowRight size={14} aria-hidden="true" />
-            </Link>
+            <a className="mh-b2" href="#intro">
+              Conocer la tradición <span aria-hidden="true">↓</span>
+            </a>
           </div>
-          <p className="akashic-copy-meta">{hero.meta.join(" · ")}</p>
+          <a className="mh-link" href="/#rituales">
+            Ver próximos rituales <span aria-hidden="true">→</span>
+          </a>
+          <p className="mh-meta">60 MINUTOS · LECTURA GUIADA · SESIÓN EN LÍNEA</p>
         </div>
-
-        <div className="akashic-vignette" aria-hidden="true" />
-        <svg className="akashic-film-grain" aria-hidden="true" focusable="false" preserveAspectRatio="none">
-          <filter id="akashic-film-noise">
-            <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" stitchTiles="stitch" />
-            <feColorMatrix type="saturate" values="0" />
-            <feComponentTransfer>
-              <feFuncA type="table" tableValues="0 0.13" />
-            </feComponentTransfer>
-          </filter>
-          <rect width="100%" height="100%" filter="url(#akashic-film-noise)" />
-        </svg>
       </div>
     </section>
   );

@@ -249,7 +249,7 @@ function Founder() {
 
 function Rituals() {
   return (
-    <DkSection id="agenda" tone="arena" className="overflow-hidden" dataChakra={3} dataChakraNombre="Rituales">
+    <DkSection id="rituales" tone="arena" className="overflow-hidden" dataChakra={3} dataChakraNombre="Rituales">
       <DkContainer className="relative">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
@@ -545,7 +545,7 @@ function Closing() {
             <DkButtonLink href="/agenda" variant="gold" dataDk="iman">
               Reservar mi primera sesión ↗
             </DkButtonLink>
-            <DkButtonLink href="#agenda" variant="glass" dataDk="iman">
+            <DkButtonLink href="#rituales" variant="glass" dataDk="iman">
               Ver próximos rituales
             </DkButtonLink>
           </div>

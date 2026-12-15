@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prueba · Memoria Hero</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Inter:wght@400;500&family=Noto+Sans+Runic&display=swap">
+<link rel="stylesheet" href="hero.css">
+<style>body{margin:0;background:#F8F4EE;font-family:Inter,system-ui,sans-serif;color:#2B211C}
+.site-h{position:sticky;top:0;z-index:50;height:75px;background:#FBF8F2;display:flex;align-items:center;justify-content:space-between;padding:0 5vw;box-shadow:0 1px 0 rgba(0,0,0,.06);font:500 .95rem 'Cormorant Garamond',serif;letter-spacing:.2em}
+.next{position:relative;z-index:6;margin-top:-4svh;background:#F8F4EE;border-radius:2.2rem 2.2rem 0 0;padding:12svh 6vw;box-shadow:0 -30px 60px rgba(14,10,20,.35)}
+.next h2{font:300 clamp(2rem,4vw,3.4rem)/1.05 'Cormorant Garamond',serif;max-width:14ch;margin:0}.next h2 span{color:#C49A5A}.next p{max-width:34rem;line-height:1.7}</style></head><body>
+<header class="site-h"><span>DHARMA KADABRA</span><span style="font:500 .7rem Inter">← VER AGENDA</span></header>
+<div id="slot"></div>
+<section class="next" id="intro"><h2>Donde tu alma guarda <span>su historia.</span></h2><p>En la tradición india, «Akasha» nombra el espacio sutil, el éter del que todo emerge.</p></section>
+<script src="hero.js"></script>
+<script>fetch('hero.html').then(r=>r.text()).then(h=>{document.getElementById('slot').innerHTML=h.replaceAll('/media/','media/');initMemoriaHero()})</script>
+</body></html>
