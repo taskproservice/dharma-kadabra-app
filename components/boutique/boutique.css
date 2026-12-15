@@ -192,6 +192,7 @@
 
 .bq-limpieza-video {
   position: absolute;
+  z-index: 0;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -200,15 +201,95 @@
 }
 
 .bq-limpieza-vela {
+  z-index: 1;
   background: radial-gradient(ellipse at center, rgb(29 22 20 / 0.42), rgb(29 22 20 / 0.88));
+}
+
+.bq-limpieza-fila {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  width: 100%;
+  gap: 8px;
+  padding: clamp(24px, 4vw, 48px);
+}
+
+@media (min-width: 960px) {
+  .bq-limpieza-fila {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+  }
+}
+
+.bq-limpieza-fila--fallback {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
 }
 
 .bq-limpieza-texto {
   position: relative;
   z-index: 1;
-  width: min(100%, 600px);
-  padding: 48px 20px;
+  width: min(100%, 520px);
+  padding: 0;
+  text-align: left;
   text-shadow: 0 2px 18px rgb(29 22 20 / 0.9);
+}
+
+.bq-l-escena {
+  position: relative;
+  min-width: 0;
+  min-height: clamp(320px, 44vw, 520px);
+  overflow: hidden;
+  border: 1px solid rgb(197 155 95 / 0.3);
+  border-radius: 24px;
+  background: radial-gradient(circle at 50% 40%, rgb(255 226 170 / 0.16), rgb(20 14 11 / 0.42));
+}
+
+.bq-l-escena canvas {
+  display: block;
+  width: 100%;
+  height: clamp(320px, 44vw, 520px);
+  background: transparent;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.bq-l-escena canvas:active {
+  cursor: grabbing;
+}
+
+.bq-l-escena .bq-360 {
+  position: absolute;
+  right: 8px;
+  bottom: 4px;
+  color: #E2C188;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+
+@media (max-width: 959px) {
+  .bq-l-escena {
+    order: -1;
+  }
+}
+
+.bq-l-entra {
+  animation: bq-aparece 0.5s both;
+}
+
+.bq-l-sale {
+  opacity: 0;
+  transition: opacity 0.22s;
+}
+
+.bq-limpieza-fila--fallback .bq-limpieza-texto {
+  text-align: center;
+}
+
+.bq-limpieza-fila--fallback .bq-comprar {
+  margin-right: auto;
+  margin-left: auto;
 }
 
 .bq-limpieza .bq-ceja {
@@ -226,7 +307,12 @@
 }
 
 .bq-limpieza .bq-necesito {
+  justify-content: flex-start;
   margin-top: 0;
+}
+
+.bq-limpieza .bq-limpieza-fila--fallback .bq-necesito {
+  justify-content: center;
 }
 
 .bq-limpieza .bq-necesito button {
@@ -265,6 +351,16 @@
   text-transform: uppercase;
   cursor: pointer;
   box-shadow: 0 14px 30px -14px rgb(196 154 90 / 0.9);
+}
+
+.bq-limpieza .bq-comprar {
+  margin-right: auto;
+  margin-left: 0;
+}
+
+.bq-limpieza-fila--fallback .bq-comprar {
+  margin-right: auto;
+  margin-left: auto;
 }
 
 /* ---------- lectura de tarot ---------- */
@@ -507,12 +603,28 @@
 @media (prefers-reduced-motion: reduce) {
   .bq-limpieza .bq-comprar,
   .bq-limpieza .bq-limpieza-video,
+  .bq-limpieza .bq-necesito button,
+  .bq-limpieza .bq-l-entra,
+  .bq-limpieza .bq-l-sale,
   .bq-tarot .bq-dorso,
   .bq-tarot .bq-frente-t,
   .bq-tarot .bq-tirada,
   .bq-tarot .bq-baraja .bq-dorso {
     animation: none;
     transition: none;
+  }
+
+  .bq-limpieza .bq-l-entra,
+  .bq-limpieza .bq-l-sale {
+    opacity: 1;
+  }
+
+  .bq-limpieza .bq-l-escena canvas {
+    cursor: default;
+  }
+
+  .bq-limpieza .bq-l-escena .bq-360 {
+    display: none;
   }
 
   .bq-limpieza .bq-limpieza-video {
