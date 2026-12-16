@@ -164,3 +164,6 @@ public/uploads/
 
 # Enlace local del proyecto en Vercel (cada máquina lo regenera)
 .vercel/
+
+# Capturas y artefactos temporales de revisión en Arena
+.arena/
