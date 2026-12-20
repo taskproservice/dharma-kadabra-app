@@ -66,16 +66,25 @@ function calendarCells(monthKey: string) {
 type Props = {
   /** Servicio preseleccionado desde `?servicio=…` de la landing. */
   initialServiceId?: ServiceId;
+  initialDate?: string;
 };
 
-export function BookingAgenda({ initialServiceId }: Props) {
+export function BookingAgenda({ initialServiceId, initialDate }: Props) {
   const today = useMemo(() => new Date(), []);
   const todayKey = toLocalDateKey(today);
 
   const [serviceId, setServiceId] = useState<ServiceId>(initialServiceId ?? "registros-akashicos");
   const [assigneeId, setAssigneeId] = useState<string | null>(null);
-  const [month, setMonth] = useState(() => monthKeyOf(today));
-  const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  // A deep link is only a preference: availability is still fetched and checked.
+  const requestedDay = useMemo(() => {
+    if (!initialDate || !/^\d{4}-\d{2}-\d{2}$/.test(initialDate)) return null;
+    const [year, month, day] = initialDate.split("-").map(Number);
+    const date = new Date(year, month - 1, day);
+    return toLocalDateKey(date) === initialDate && initialDate >= todayKey && date.getDay() !== 0
+      ? initialDate : null;
+  }, [initialDate, todayKey]);
+  const [month, setMonth] = useState(() => requestedDay?.slice(0, 7) ?? monthKeyOf(today));
+  const [selectedDay, setSelectedDay] = useState<string | null>(requestedDay);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
 
   // Formulario de reserva
