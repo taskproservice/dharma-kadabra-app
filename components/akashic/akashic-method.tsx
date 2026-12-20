@@ -19,7 +19,7 @@ export function AkashicMethod() {
             {method.intro}
           </p>
 
-          <ol className="mt-7 grid gap-4 sm:grid-cols-2">
+          <ol className="akashic-method-steps mt-7">
             {method.steps.map((step) => (
               <li key={step.number} className="sanctuary-card p-4 lg:p-5">
                 <div className="flex items-start justify-between">

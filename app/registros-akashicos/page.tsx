@@ -24,7 +24,7 @@ export default function RegistrosAkashicosPage() {
     <>
       <AkashicHeader />
       <main
-        className="bg-sanctuary-parchment text-sanctuary-ink"
+        className="akashic-page bg-sanctuary-parchment text-sanctuary-ink"
         style={{
           "--site-header-h": "75px",
           paddingTop: "var(--site-header-h)",

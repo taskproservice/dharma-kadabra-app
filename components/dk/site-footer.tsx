@@ -146,7 +146,7 @@ export function SiteFooter() {
             </li>
             <li>
               <Link href="/registros-akashicos" className={LINK}>
-                Registros akáshicos
+                REGISTROS AKÁSHICOS
               </Link>
             </li>
             <li>
