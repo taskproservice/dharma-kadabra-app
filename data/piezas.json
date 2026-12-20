@@ -1,0 +1,98 @@
+[
+  {
+    "id": "p-12",
+    "tipo": "Collar",
+    "nombre": "Collar de colores con cristal",
+    "descripcion": "Cuentas de colores suaves y una punta de cristal de cuarzo.",
+    "imagen": "/media/piezas/p-12.webp",
+    "verificar_con_paola": true
+  },
+  {
+    "id": "p-08",
+    "tipo": "Pulsera",
+    "nombre": "Pulsera arcoíris",
+    "descripcion": "Cuentas en todos los tonos del arcoíris con separadores dorados y cierre ajustable.",
+    "imagen": "/media/piezas/p-08.webp",
+    "verificar_con_paola": true
+  },
+  {
+    "id": "p-01",
+    "tipo": "Collar",
+    "nombre": "Mala con borla roja",
+    "descripcion": "Cuentas rojo oscuro, piezas negras con detalles dorados y una borla roja.",
+    "imagen": "/media/piezas/p-01.webp",
+    "verificar_con_paola": true
+  },
+  {
+    "id": "p-11",
+    "tipo": "Pulsera",
+    "nombre": "Pulsera de cuentas moradas",
+    "descripcion": "Cuentas moradas y cierre ajustable, hecha a mano.",
+    "imagen": "/media/piezas/p-11.webp",
+    "verificar_con_paola": true
+  },
+  {
+    "id": "p-05",
+    "tipo": "Collar",
+    "nombre": "Collar con punta de amatista",
+    "descripcion": "Mezcla de piedras naturales con una punta de cristal morado.",
+    "imagen": "/media/piezas/p-05.webp",
+    "verificar_con_paola": true
+  },
+  {
+    "id": "p-10",
+    "tipo": "Pulsera",
+    "nombre": "Pulsera de hilo rojo",
+    "descripcion": "Hilo rojo con un nudo celta y cuentas pequeñas.",
+    "imagen": "/media/piezas/p-10.webp",
+    "verificar_con_paola": true
+  },
+  {
+    "id": "p-02",
+    "tipo": "Mala",
+    "nombre": "Mala en tonos tierra",
+    "descripcion": "Cuentas naturales en tonos tierra con un medallón Om.",
+    "imagen": "/media/piezas/p-02.webp",
+    "verificar_con_paola": true
+  },
+  {
+    "id": "p-04",
+    "tipo": "Pulsera",
+    "nombre": "Pulsera café y azul",
+    "descripcion": "Cuentas café con tres cuentas azules y separadores dorados.",
+    "imagen": "/media/piezas/p-04.webp",
+    "verificar_con_paola": true
+  },
+  {
+    "id": "p-03",
+    "tipo": "Collar",
+    "nombre": "Collar translúcido con dije Om",
+    "descripcion": "Cuentas translúcidas con detalles negros y dorados y un dije Om.",
+    "imagen": "/media/piezas/p-03.webp",
+    "verificar_con_paola": true
+  },
+  {
+    "id": "p-09",
+    "tipo": "Pulsera",
+    "nombre": "Pulsera de cuentas café",
+    "descripcion": "Cuentas café y cierre ajustable de hilo.",
+    "imagen": "/media/piezas/p-09.webp",
+    "verificar_con_paola": true
+  },
+  {
+    "id": "p-07",
+    "tipo": "Mala",
+    "nombre": "Mala de tres vueltas con borla",
+    "descripcion": "Cuentas rojo oscuro, detalles dorados y una borla roja.",
+    "imagen": "/media/piezas/p-07.webp",
+    "verificar_con_paola": true
+  },
+  {
+    "id": "p-06",
+    "tipo": "Pulsera",
+    "nombre": "Pulsera fina de cuentas café",
+    "descripcion": "Cuentas pequeñas café y cierre ajustable de hilo.",
+    "imagen": "/media/piezas/p-06.webp",
+    "verificar_con_paola": true
+  }
+]
