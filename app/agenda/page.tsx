@@ -19,7 +19,8 @@ export const metadata: Metadata = {
 };
 
 function safeService(raw: string | string[] | undefined): ServiceId | undefined {
-  const value = Array.isArray(raw) ? raw[0] : raw;
+  const input = Array.isArray(raw) ? raw[0] : raw;
+  const value = input === "akashicos" ? "registros-akashicos" : input === "runas" ? "lectura-de-runas" : input;
   return AGENDABLE_SERVICES.find((service) => service.id === value)?.id;
 }
 
@@ -30,6 +31,7 @@ export default async function AgendaPage({
 }) {
   const params = searchParams ? await searchParams : {};
   const initialServiceId = safeService(params.servicio);
+  const initialDate = typeof params.fecha === "string" ? params.fecha : undefined;
 
   return (
     <DkToastProvider>
@@ -48,7 +50,7 @@ export default async function AgendaPage({
           </div>
         </section>
 
-        <BookingAgenda initialServiceId={initialServiceId} />
+        <BookingAgenda initialServiceId={initialServiceId} initialDate={initialDate} />
       </main>
       <SiteFooter />
     </DkToastProvider>

@@ -1,23 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
+import { markup } from "./markup";
+import { initPaola } from "./experience";
 
 export default function PaolaLanding() {
-  const [markup, setMarkup] = useState("");
+  const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    let live = true;
-    fetch("/paola-landing.html")
-      .then((response) => response.text())
-      .then((html) => { if (live) setMarkup(html); });
-    return () => { live = false; };
+    const root = ref.current;
+    if (!root) return;
+    // Reset generated elements on remount (including React Strict Mode).
+    root.innerHTML = markup;
+    return initPaola(root);
   }, []);
-  useEffect(() => {
-    if (!markup) return;
-    const script = document.createElement("script");
-    script.src = "/paola.js";
-    script.async = false;
-    document.body.appendChild(script);
-    return () => script.remove();
-  }, [markup]);
-  return <div className="paola-landing" dangerouslySetInnerHTML={{ __html: markup }} />;
+  return <div ref={ref} className="paola-landing" dangerouslySetInnerHTML={{ __html: markup }} />;
 }
