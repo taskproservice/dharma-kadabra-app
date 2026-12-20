@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, type CSSProperties } from "react";
 import { initMemoriaHero } from "../../docs/memoria-hero/hero.js";
+import { akashicContent } from "../../data/akashic-content";
 
 /** Hero final «La memoria del alma», animado por scroll desde el paquete aprobado. */
 export function AkashicHero() {
@@ -52,9 +53,9 @@ export function AkashicHero() {
         <div className="mh-copy">
           <p className="mh-k">DHARMA KADABRA · LA MEMORIA DEL ALMA</p>
           <h1>
-            La memoria
+            {akashicContent.hero.titleTop}
             <br />
-            <span>del alma</span>
+            <span>{akashicContent.hero.titleBottom}</span>
           </h1>
           <p className="mh-p">
             Todo lo que tu alma ha vivido y aprendido habita en una memoria sutil. Abrimos ese espacio para escuchar sus respuestas, traer luz a tus encrucijadas y reconectar con tu verdad interior.

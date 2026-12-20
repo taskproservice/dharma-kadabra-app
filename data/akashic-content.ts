@@ -32,8 +32,8 @@ export const akashicImages = {
 export const akashicContent = {
   hero: {
     eyebrow: "Dharma Kadabra · La memoria del alma",
-    titleTop: "La memoria",
-    titleBottom: "del alma",
+    titleTop: "REGISTROS",
+    titleBottom: "AKÁSHICOS",
     subtitle:
       "Todo lo que tu alma ha vivido y aprendido habita en una memoria sutil. Abrimos ese espacio para escuchar sus respuestas, traer luz a tus encrucijadas y reconectar con tu verdad interior.",
     primaryCta: "Reservar mi lectura",
