@@ -203,12 +203,14 @@ export function SiteFooter() {
               id="dk-newsletter"
               type="email"
               required
-              placeholder="tu@correo.com"
+              disabled
+              placeholder="Próximamente"
               className="min-w-0 flex-1 border-0 bg-transparent px-[14px] py-3 text-[13px] text-dk-cafe placeholder:text-dk-humo/70 focus:outline-none"
             />
             <button
               type="submit"
-              className="grid w-[50px] place-items-center bg-dk-oro text-dk-cafe transition hover:brightness-105"
+              disabled
+              className="grid w-[50px] place-items-center bg-dk-oro text-dk-cafe opacity-50"
               aria-label="Suscribirme a la carta lunar"
             >
               <DkIcon name="menu" className="rotate-90" />

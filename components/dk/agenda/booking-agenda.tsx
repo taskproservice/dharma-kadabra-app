@@ -64,18 +64,21 @@ function calendarCells(monthKey: string) {
 }
 
 type Props = {
-  /** Servicio preseleccionado desde `?servicio=…` de la landing. */
+  /** Servicio y fecha preseleccionados desde la landing. */
   initialServiceId?: ServiceId;
+  initialDate?: string;
 };
 
-export function BookingAgenda({ initialServiceId }: Props) {
+export function BookingAgenda({ initialServiceId, initialDate }: Props) {
   const today = useMemo(() => new Date(), []);
   const todayKey = toLocalDateKey(today);
+  const requestedDate = initialDate && /^\d{4}-\d{2}-\d{2}$/.test(initialDate) ? new Date(`${initialDate}T12:00:00`) : null;
+  const requestedDateKey = requestedDate && !Number.isNaN(requestedDate.getTime()) ? toLocalDateKey(requestedDate) : null;
 
   const [serviceId, setServiceId] = useState<ServiceId>(initialServiceId ?? "registros-akashicos");
   const [assigneeId, setAssigneeId] = useState<string | null>(null);
-  const [month, setMonth] = useState(() => monthKeyOf(today));
-  const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const [month, setMonth] = useState(() => monthKeyOf(requestedDateKey ? new Date(`${requestedDateKey}T12:00:00`) : today));
+  const [selectedDay, setSelectedDay] = useState<string | null>(() => requestedDateKey && requestedDateKey >= todayKey ? requestedDateKey : null);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
 
   // Formulario de reserva
