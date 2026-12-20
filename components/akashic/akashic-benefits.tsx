@@ -72,6 +72,7 @@ export function AkashicBenefits() {
         fill
         sizes="100vw"
         quality={90}
+        loading="eager"
         className="object-cover opacity-20"
       />
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(252,250,245,.88),rgba(244,239,230,.94))]" />

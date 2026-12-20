@@ -46,6 +46,7 @@ export function AkashicImage({
         alt={alt}
         fill
         priority={priority}
+        loading={priority ? undefined : "eager"}
         sizes={sizes}
         quality={90}
         placeholder="blur"

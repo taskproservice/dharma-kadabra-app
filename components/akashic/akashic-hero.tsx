@@ -33,7 +33,7 @@ export function AkashicHero() {
             width={2560}
             height={932}
             sizes="100vw"
-            loading="lazy"
+            loading="eager"
             decoding="async"
             unoptimized
           />
