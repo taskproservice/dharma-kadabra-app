@@ -134,3 +134,5 @@
 @media(prefers-reduced-motion:reduce){.paola-landing .mh-ss{display:none}.paola-landing .rot,.paola-landing .rs,.paola-landing .mini,.paola-landing .rp i,.paola-landing .fin .mn,.paola-landing .mh-rays{animation:none}.paola-landing .rv{opacity:1;transform:none}}
 
 @media(prefers-reduced-motion:reduce){.paola-landing *, .paola-landing *::before,.paola-landing *::after{animation:none!important;transition:none!important}.paola-landing .mh-track{height:calc(100svh - var(--site-header-h,75px))}.paola-landing .mh-stage{position:relative}.paola-landing .rv{opacity:1;transform:none}}
+.paola-landing .svc-trigger{font:inherit;color:inherit;text-align:left;background:none;border:0;padding:0;cursor:pointer;width:100%}
+.paola-landing .svc-trigger:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
