@@ -212,29 +212,22 @@ function Founder() {
         </div>
 
         <div>
-          <Kicker dataDk="aparece">Quién te acompaña</Kicker>
+          <Kicker dataDk="aparece">La fundadora</Kicker>
           <SectionTitle dataDk="titulo">
-            Detrás de Dharma Kadabra hay una<em className="italic text-dk-oro-tinta"> vocación.</em>
+            Conoce a <em className="italic text-dk-oro-tinta">Paola.</em>
           </SectionTitle>
-          <p data-dk="aparece" className="mt-2 font-serif text-[22px] italic leading-relaxed text-dk-oro-tinta">
-            «Un puente entre la sabiduría antigua y tu vida de hoy.»
-          </p>
           <p data-dk="aparece" className="mt-5 max-w-[62ch] text-[15px] leading-[1.75] text-dk-humo">
-            Paola fundó este espacio después de años de acompañar procesos de sanación. Su trabajo
-            combina lecturas, rituales y prácticas cotidianas para que cada persona encuentre su
-            propia brújula, sin dogmas y sin prisas.
+            Conoce a Paola y descubre su camino, sus rituales y las distintas formas de acompañamiento
+            que ofrece en su espacio.
           </p>
           <div data-dk="aparece" className="mt-7 flex flex-wrap gap-3">
-            <DkButtonLink href="/agenda" variant="gold" dataDk="iman">
-              Reservar con Paola
+            <DkButtonLink href="/paola" variant="gold" dataDk="iman">
+              Conoce a Paola
             </DkButtonLink>
-            <FadeToBlackLink href="/registros-akashicos" dataDk="iman">
-              Conocer los rituales
+            <FadeToBlackLink href="/agenda" dataDk="iman">
+              Reservar una sesión
             </FadeToBlackLink>
           </div>
-          <p data-dk="aparece" className="mt-6 font-serif text-lg italic text-dk-oro-tinta">
-            Con cariño, Paola.
-          </p>
         </div>
       </DkContainer>
     </DkSection>

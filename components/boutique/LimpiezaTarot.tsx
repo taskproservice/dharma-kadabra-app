@@ -2,7 +2,11 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { enlaceContacto } from "./AMedida";
-import { crearEscena, type Espacio } from "./escena3d";
+import { crearEscena } from "./escena3d";
+import {
+  OPCIONES_LIMPIEZA_ENERGETICA,
+  type OpcionLimpieza,
+} from "./limpieza-energetica.data";
 import "./boutique.css";
 
 type Props = {
@@ -10,29 +14,9 @@ type Props = {
   whatsapp?: string;
 };
 
-type LimpiezaOpcion = {
-  id: "Casa" | "Negocio" | "Personal";
-  texto: string;
-};
-
-const LIMPIEZAS: LimpiezaOpcion[] = [
-  {
-    id: "Casa",
-    texto: "Un hogar guarda lo que se vivió en él. Lo despejamos para que vuelva a sentirse ligero y tuyo.",
-  },
-  {
-    id: "Negocio",
-    texto: "Un negocio también tiene energía. La limpiamos para que el lugar reciba con claridad a quien llega.",
-  },
-  {
-    id: "Personal",
-    texto: "Cuando cargas más de lo tuyo, el cuerpo lo nota. Una limpieza personal es volver a empezar contigo.",
-  },
-];
-
 /** Selector y contacto de Limpieza Energética; no inicia reservas ni llamadas de backend. */
 export function LimpiezaEnergetica({ correo = "hola@dharmakadabra.mx", whatsapp }: Props) {
-  const [seleccion, setSeleccion] = useState(LIMPIEZAS[0]);
+  const [seleccion, setSeleccion] = useState(OPCIONES_LIMPIEZA_ENERGETICA[0]);
   const [videoFallido, setVideoFallido] = useState(false);
   const [autoplayActivo, setAutoplayActivo] = useState(false);
   const [escenaFallida, setEscenaFallida] = useState(false);
@@ -41,7 +25,7 @@ export function LimpiezaEnergetica({ correo = "hola@dharmakadabra.mx", whatsapp 
   const seccionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const lienzoRef = useRef<HTMLCanvasElement>(null);
-  const escenaActualRef = useRef({ espacio: "Casa" as Espacio, yaw: -0.42, velocidad: 0 });
+  const escenaActualRef = useRef({ espacio: "Casa" as OpcionLimpieza["id"], yaw: -0.42, velocidad: 0 });
   const cambioRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dibujarQuietoRef = useRef<() => void>(() => {});
   escenaActualRef.current.espacio = seleccion.id;
@@ -88,7 +72,7 @@ export function LimpiezaEnergetica({ correo = "hola@dharmakadabra.mx", whatsapp 
     };
   }, []);
 
-  const seleccionar = (opcion: LimpiezaOpcion) => {
+  const seleccionar = (opcion: OpcionLimpieza) => {
     if (cambioRef.current) {
       clearTimeout(cambioRef.current);
       cambioRef.current = null;
@@ -321,7 +305,7 @@ export function LimpiezaEnergetica({ correo = "hola@dharmakadabra.mx", whatsapp 
             Suelta lo que <em>ya no es tuyo.</em>
           </h2>
           <div className="bq-necesito" role="group" aria-label="¿Qué quieres limpiar?">
-            {LIMPIEZAS.map((opcion) => (
+            {OPCIONES_LIMPIEZA_ENERGETICA.map((opcion) => (
               <button
                 key={opcion.id}
                 type="button"

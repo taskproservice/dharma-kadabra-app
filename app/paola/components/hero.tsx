@@ -5,7 +5,6 @@ import {
   useReducedMotion,
   useVisible,
   type OpenCalendar,
-  type Vars,
 } from "./shared";
 
 export function Hero({ openCalendar }: { openCalendar: OpenCalendar }) {
@@ -63,7 +62,6 @@ export function Hero({ openCalendar }: { openCalendar: OpenCalendar }) {
         "--moon-y",
         `calc(var(--u)*${40 - clamp(0.35, 1, p) * 21})`,
       );
-      t.style.setProperty("--b", String(1 - 0.45 * clamp(0.2, 0.8, p)));
       t.style.setProperty("--e", String(reduced ? 0 : e));
     };
     const onScroll = () => {
@@ -214,14 +212,6 @@ export function Hero({ openCalendar }: { openCalendar: OpenCalendar }) {
       String(((e.clientY - r.top) / window.innerHeight) * 2 - 1),
     );
   };
-  const stones = [
-    ["ᛞ", 9, "0s", "left", "7%", 15],
-    ["ᚨ", 6, "-3s", "left", "16%", 7],
-    ["ᚲ", 5, "-5s", "left", "2%", 5],
-    ["ᛚ", 10, "-1s", "right", "6%", 13],
-    ["ᛟ", 6, "-4s", "right", "17%", 6],
-    ["ᛗ", 5, "-2s", "right", "2%", 4],
-  ] as const;
   return (
     <section
       ref={track}
@@ -256,18 +246,6 @@ export function Hero({ openCalendar }: { openCalendar: OpenCalendar }) {
         </div>
         <canvas ref={canvas} className="mh-dust" />
         <div className="mh-shade" />
-        <div className="mh-stones" aria-hidden="true">
-          {stones.map(([r, s, d, side, position, bt]) => (
-            <i
-              key={r}
-              style={
-                { "--s": s, "--d": d, [side]: position, "--bt": bt } as Vars
-              }
-            >
-              {r}
-            </i>
-          ))}
-        </div>
         <div className="mh-grain" aria-hidden="true" />
         {shooting && !reduced && visible && (
           <i
@@ -301,11 +279,6 @@ export function Hero({ openCalendar }: { openCalendar: OpenCalendar }) {
           <a className="mh-link" href="/#rituales">
             Ver próximos rituales →
           </a>
-          <p className="mh-chips">
-            <span>RUNAS</span>
-            <span>PULSERAS Y COLLARES</span>
-            <span>LIMPIEZA Y CANALIZACIÓN</span>
-          </p>
         </div>
       </div>
     </section>
