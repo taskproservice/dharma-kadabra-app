@@ -117,7 +117,7 @@ export function Pulsera() {
                   "--c2": "#5f574e",
                   display: "grid",
                   placeItems: "center",
-                  font: "400 1.5rem 'Segoe UI Symbol'",
+                  font: "400 1.5rem var(--font-runes), 'Segoe UI Symbol'",
                   color: "#f0d8a0",
                   fontStyle: "normal",
                 } as Vars

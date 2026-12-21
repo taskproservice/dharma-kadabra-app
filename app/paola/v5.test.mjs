@@ -28,7 +28,7 @@ test('TSX sin HTML serializado ni imágenes base64', () => {
 
 test('calendario conserva precios, zona, bloqueo de fechas y contrato de agenda', () => {
   const calendar = source('components/modal-calendario.tsx');
-  for (const text of ['America/Tijuana', '$1,600 MXN', '$1,200 MXN', '9:00 a 18:00', 'date < today || date.getDay() === 0', '/agenda?servicio=${services[service].id}&fecha=${day}', ': "/agenda"']) {
+  for (const text of ['timeZone: ZONA', '$1,600 MXN', '$1,200 MXN', '9:00 a 18:00', 'date < today || date.getDay() === 0', '/agenda?servicio=${services[service].id}&fecha=${day}', ': "/agenda"']) {
     assert.ok(calendar.includes(text), text);
   }
   assert.match(calendar, /aria-modal="true"/);
@@ -45,4 +45,12 @@ test('bucles observan visibilidad y movimiento reducido', () => {
   }
   assert.match(source('paola.css'), /animation-play-state:paused/);
   assert.match(source('paola.css'), /prefers-reduced-motion:reduce/);
+});
+
+
+test('calendario lunar reutiliza la fuente del sitio sin fechas duplicadas', () => {
+  const calendar = source('components/modal-calendario.tsx');
+  assert.match(calendar, /import \{ proximasFases, ZONA \} from "@\/lib\/lunares"/);
+  assert.match(calendar, /formatToParts\(phase.fecha\)/);
+  assert.doesNotMatch(calendar, /referenceMoons|29\.530|2027-01-07/);
 });
