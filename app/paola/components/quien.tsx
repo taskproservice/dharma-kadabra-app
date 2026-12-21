@@ -99,7 +99,7 @@ export function Quien({ openCalendar }: { openCalendar: OpenCalendar }) {
             <a className="btn b1" href="/agenda" onClick={openCalendar}>
               Reservar con Paola
             </a>
-            <a className="btn b2" href="/#rituales">
+            <a className="btn b2" href="/paola">
               Conocer los rituales
             </a>
           </div>
