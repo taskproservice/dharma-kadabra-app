@@ -1,7 +1,11 @@
-import { type OpenCalendar } from "./shared";
+"use client";
+import { useRef } from "react";
+import { useVisible, type OpenCalendar } from "./shared";
 export function Cierre({ openCalendar }: { openCalendar: OpenCalendar }) {
+  const ref = useRef<HTMLElement>(null);
+  const visible = useVisible(ref);
   return (
-    <section className="s fin" id="reservar">
+    <section ref={ref} data-motion-visible={visible} className="s fin" id="reservar">
       <div className="mn" />
       <p className="k" style={{ justifyContent: "center" }}>
         Tu primer paso empieza aquí

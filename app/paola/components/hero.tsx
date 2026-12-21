@@ -156,6 +156,12 @@ export function Hero({ openCalendar }: { openCalendar: OpenCalendar }) {
     },
     [],
   );
+  useEffect(() => {
+    const context = audio.current?.context;
+    if (!context) return;
+    if (sound && visible) void context.resume();
+    else void context.suspend();
+  }, [sound, visible]);
   const toggleSound = () => {
     if (!audio.current) {
       const context = new AudioContext(),
@@ -226,8 +232,13 @@ export function Hero({ openCalendar }: { openCalendar: OpenCalendar }) {
     <section
       ref={track}
       className="mh-track"
+      data-motion-visible={visible}
       aria-label="La memoria del alma"
       onPointerMove={move}
+      onPointerLeave={() => {
+        track.current?.style.removeProperty("--mx");
+        track.current?.style.removeProperty("--my");
+      }}
     >
       <div ref={stage} className="mh-stage">
         <div ref={sky} className="mh-sky" />

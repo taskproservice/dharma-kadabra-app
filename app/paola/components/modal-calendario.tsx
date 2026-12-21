@@ -22,7 +22,15 @@ function todayTijuana() {
 function dateKey(date: Date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
+// Fechas marcadas en la referencia v5; el resto son estimaciones sinódicas.
+const referenceMoons: Record<string, "mnn" | "lln"> = {
+  "2026-12-23": "lln",
+  "2027-01-07": "mnn",
+  "2027-01-22": "lln",
+  "2027-02-06": "mnn",
+};
 function moon(key: string) {
+  if (referenceMoons[key]) return referenceMoons[key];
   const epoch = Date.UTC(2000, 0, 6, 18, 14),
     cycle = 29.530588853,
     phase =
@@ -48,6 +56,7 @@ export function ModalCalendario({
     [service, setService] = useState(0),
     [error, setError] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null,
@@ -61,6 +70,17 @@ export function ModalCalendario({
     closeRef.current?.focus();
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
+      if (e.key !== "Tab") return;
+      const items = dialogRef.current?.querySelectorAll<HTMLElement>(
+        'button:not(:disabled), a[href], [tabindex="0"]',
+      );
+      if (!items?.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault(); first.focus();
+      }
     };
     window.addEventListener("keydown", key);
     return () => {
@@ -93,6 +113,7 @@ export function ModalCalendario({
       }}
     >
       <div
+        ref={dialogRef}
         className="cd"
         role="dialog"
         aria-modal="true"

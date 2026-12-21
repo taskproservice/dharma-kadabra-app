@@ -136,3 +136,16 @@
 @media(prefers-reduced-motion:reduce){.paola-landing *, .paola-landing *::before,.paola-landing *::after{animation:none!important;transition:none!important}.paola-landing .mh-track{height:calc(100svh - var(--site-header-h,75px))}.paola-landing .mh-stage{position:relative}.paola-landing .rv{opacity:1;transform:none}}
 .paola-landing .svc-trigger{font:inherit;color:inherit;text-align:left;background:none;border:0;padding:0;cursor:pointer;width:100%}
 .paola-landing .svc-trigger:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+
+/* v5: los bucles decorativos se ejecutan únicamente cuando son visibles. */
+.paola-landing .rot,
+.paola-landing .mh-stones i,
+.paola-landing .mh-rays,
+.paola-landing .rp i,
+.paola-landing .fin .mn{animation-play-state:paused}
+.paola-landing .rot[data-motion-visible="true"],
+.paola-landing .mh-track[data-motion-visible="true"] .mh-stones i,
+.paola-landing .mh-track[data-motion-visible="true"] .mh-rays,
+.paola-landing .rp[data-motion-visible="true"] i,
+.paola-landing .fin[data-motion-visible="true"] .mn{animation-play-state:running}
+.paola-landing a:focus-visible,.paola-landing button:focus-visible,.paola-landing canvas:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
