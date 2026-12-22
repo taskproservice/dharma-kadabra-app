@@ -1,0 +1,113 @@
+[
+  {
+    "label": "1440",
+    "tab": "Hogar",
+    "file": "/home/user/dharma-kadabra-app/docs/reviews/limpieza-definitiva/hogar-1440.png",
+    "videos": 0,
+    "canvases": 0,
+    "src": "/images/limpieza-editorial.jpg",
+    "alt": "Ambiente cálido para acompañar la limpieza del hogar",
+    "natW": 1152,
+    "box": [
+      590,
+      443
+    ],
+    "scrollW": 1440,
+    "innerW": 1440
+  },
+  {
+    "label": "1440",
+    "tab": "Empresa",
+    "file": "/home/user/dharma-kadabra-app/docs/reviews/limpieza-definitiva/empresa-1440.png",
+    "videos": 0,
+    "canvases": 0,
+    "src": "/images/limpieza-editorial.jpg",
+    "alt": "Ambiente cálido para acompañar la limpieza de una empresa",
+    "natW": 1152,
+    "box": [
+      590,
+      443
+    ],
+    "scrollW": 1440,
+    "innerW": 1440
+  },
+  {
+    "label": "1440",
+    "tab": "Personal",
+    "file": "/home/user/dharma-kadabra-app/docs/reviews/limpieza-definitiva/personal-1440.png",
+    "videos": 0,
+    "canvases": 0,
+    "src": "/images/limpieza-editorial.jpg",
+    "alt": "Velas y cuenco en una sala cálida con humo suave",
+    "natW": 1152,
+    "box": [
+      590,
+      443
+    ],
+    "scrollW": 1440,
+    "innerW": 1440
+  },
+  {
+    "keyboard": {
+      "afterRight": {
+        "selected": [
+          "false",
+          "true",
+          "false"
+        ],
+        "focused": "Empresa"
+      },
+      "afterEnd": "Personal",
+      "afterHome": "Hogar",
+      "afterLeft": "Personal"
+    }
+  },
+  {
+    "label": "390",
+    "tab": "Hogar",
+    "file": "/home/user/dharma-kadabra-app/docs/reviews/limpieza-definitiva/hogar-390.png",
+    "videos": 0,
+    "canvases": 0,
+    "src": "/images/limpieza-editorial.jpg",
+    "alt": "Ambiente cálido para acompañar la limpieza del hogar",
+    "natW": 1152,
+    "box": [
+      340,
+      255
+    ],
+    "scrollW": 390,
+    "innerW": 390
+  },
+  {
+    "label": "390",
+    "tab": "Empresa",
+    "file": "/home/user/dharma-kadabra-app/docs/reviews/limpieza-definitiva/empresa-390.png",
+    "videos": 0,
+    "canvases": 0,
+    "src": "/images/limpieza-editorial.jpg",
+    "alt": "Ambiente cálido para acompañar la limpieza de una empresa",
+    "natW": 1152,
+    "box": [
+      340,
+      255
+    ],
+    "scrollW": 390,
+    "innerW": 390
+  },
+  {
+    "label": "390",
+    "tab": "Personal",
+    "file": "/home/user/dharma-kadabra-app/docs/reviews/limpieza-definitiva/personal-390.png",
+    "videos": 0,
+    "canvases": 0,
+    "src": "/images/limpieza-editorial.jpg",
+    "alt": "Velas y cuenco en una sala cálida con humo suave",
+    "natW": 1152,
+    "box": [
+      340,
+      255
+    ],
+    "scrollW": 390,
+    "innerW": 390
+  }
+]

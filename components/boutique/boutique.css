@@ -155,212 +155,102 @@
   .bq-amuletos .bq-necesito button, .bq-amuletos .bq-orbita .bq-flecha { transition: none; }
 }
 
+/* Variables compartidas con Tarot, conservadas sin cambios. */
+.bq-tarot { --tinta: #2B211C; --oro: #C49A5A; --crema: #F8F4EE; --oro-osc: #765524; scroll-margin-top: 112px; }
+
 /* ---------- limpieza energética ---------- */
-.bq-limpieza,
-.bq-tarot {
+.bq-limpieza {
   --tinta: #2B211C;
   --oro: #C49A5A;
   --crema: #F8F4EE;
   --oro-osc: #765524;
   scroll-margin-top: 112px;
-}
-
-.bq-limpieza {
-  position: relative;
-  display: grid;
-  min-height: 480px;
-  place-items: center;
-  overflow: hidden;
   margin: 56px 0;
-  border-radius: 32px;
-  background: #1D1614;
-  color: var(--crema);
-  text-align: center;
+  overflow: hidden;
+  border: 1px solid rgb(196 154 90 / .28);
+  border-radius: 28px;
+  background: linear-gradient(145deg, #fffdfa, #f4ece1);
+  color: var(--tinta);
 }
-
-.bq-limpieza-foto,
-.bq-limpieza-vela {
+.bq-limpieza-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 64px);
+  padding: clamp(24px, 5vw, 64px);
+}
+.bq-limpieza-copy { min-width: 0; }
+.bq-limpieza .bq-ceja { color: var(--oro-osc); }
+.bq-limpieza h2 { margin: 10px 0 22px; font-size: clamp(30px, 4.4vw, 56px); line-height: 1.1; }
+.bq-limpieza h2 em { color: var(--oro-osc); }
+.bq-limpieza .bq-necesito { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin: 0 0 20px; }
+.bq-limpieza .bq-necesito button {
+  min-height: 44px;
+  border: 1px solid rgb(118 85 36 / .4);
+  border-radius: 99px;
+  background: transparent;
+  padding: 10px 18px;
+  color: var(--tinta);
+}
+.bq-limpieza .bq-necesito button[aria-selected="true"] { border-color: var(--oro-osc); background: var(--tinta); color: var(--crema); }
+.bq-limpieza button:focus-visible, .bq-limpieza a:focus-visible { outline: 3px solid #765524; outline-offset: 4px; }
+.bq-limpieza-titulo { margin: 0 0 8px; font: 500 clamp(22px, 2.4vw, 30px)/1.2 Georgia, serif; }
+.bq-limpieza-p { margin: 0 0 14px; font-size: 16px; line-height: 1.65; }
+.bq-limpieza-bullets { display: grid; gap: 8px; margin: 0 0 20px; padding-left: 20px; line-height: 1.5; list-style: disc; }
+.bq-limpieza-bullets li::marker { color: var(--oro-osc); }
+.bq-limpieza-aviso { max-width: 500px; margin: 18px 0 0; color: #62574e; font-size: 12px; line-height: 1.5; }
+.bq-limpieza-imagen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #261b14;
+  min-height: 0;
+}
+.bq-limpieza-imagen img {
   position: absolute;
-  inset: 0;
-}
-
-.bq-limpieza-foto {
-  background-image: url("/videos/limpieza-poster.jpg");
-  background-position: center;
-  background-size: cover;
-}
-
-.bq-limpieza-video {
-  position: absolute;
-  z-index: 0;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
-}
-
-.bq-limpieza-vela {
-  z-index: 1;
-  background: radial-gradient(ellipse at center, rgb(29 22 20 / 0.42), rgb(29 22 20 / 0.88));
-}
-
-.bq-limpieza-fila {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  width: 100%;
-  gap: 8px;
-  padding: clamp(24px, 4vw, 48px);
-}
-
-@media (min-width: 960px) {
-  .bq-limpieza-fila {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    align-items: center;
-  }
-}
-
-.bq-limpieza-fila--fallback {
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
-}
-
-.bq-limpieza-texto {
-  position: relative;
-  z-index: 1;
-  width: min(100%, 520px);
-  padding: 0;
-  text-align: left;
-  text-shadow: 0 2px 18px rgb(29 22 20 / 0.9);
-}
-
-.bq-l-escena {
-  position: relative;
-  min-width: 0;
-  min-height: clamp(320px, 44vw, 520px);
-  overflow: hidden;
-  border: 1px solid rgb(197 155 95 / 0.3);
-  border-radius: 24px;
-  background: radial-gradient(circle at 50% 40%, rgb(255 226 170 / 0.16), rgb(20 14 11 / 0.42));
-}
-
-.bq-l-escena canvas {
   display: block;
-  width: 100%;
-  height: clamp(320px, 44vw, 520px);
-  background: transparent;
-  touch-action: pan-y;
-  cursor: grab;
 }
-
-.bq-l-escena canvas:active {
-  cursor: grabbing;
-}
-
-.bq-l-escena .bq-360 {
+.bq-limpieza-imagen-overlay {
   position: absolute;
-  right: 8px;
-  bottom: 4px;
-  color: #E2C188;
-  font-size: 10px;
-  letter-spacing: 0.08em;
+  inset: 0;
   pointer-events: none;
+  background: linear-gradient(135deg, rgb(139 81 37 / .12), transparent 55%, rgb(58 36 24 / .18));
 }
-
-@media (max-width: 959px) {
-  .bq-l-escena {
-    order: -1;
-  }
-}
-
-.bq-l-entra {
-  animation: bq-aparece 0.5s both;
-}
-
-.bq-l-sale {
-  opacity: 0;
-  transition: opacity 0.22s;
-}
-
-.bq-limpieza-fila--fallback .bq-limpieza-texto {
-  text-align: center;
-}
-
-.bq-limpieza-fila--fallback .bq-comprar {
-  margin-right: auto;
-  margin-left: auto;
-}
-
-.bq-limpieza .bq-ceja {
-  color: var(--oro);
-}
-
-.bq-limpieza h2 {
-  margin: 10px 0 18px;
-  font-size: clamp(30px, 4.4vw, 56px);
-  line-height: 1.1;
-}
-
-.bq-limpieza h2 em {
-  color: var(--oro);
-}
-
-.bq-limpieza .bq-necesito {
-  justify-content: flex-start;
-  margin-top: 0;
-}
-
-.bq-limpieza .bq-limpieza-fila--fallback .bq-necesito {
-  justify-content: center;
-}
-
-.bq-limpieza .bq-necesito button {
-  border-color: rgb(196 154 90 / 0.7);
-  color: var(--crema);
-}
-
-.bq-limpieza .bq-necesito button[aria-pressed="true"] {
-  border-color: var(--oro);
-  background: var(--oro);
-  color: var(--tinta);
-  text-shadow: none;
-}
-
-.bq-limpieza-p {
-  min-height: 70px;
-  margin: 18px 0 8px;
-  font-size: 15px;
-  line-height: 1.6;
-}
-
-.bq-limpieza .bq-comprar,
-.bq-tarot .bq-comprar {
+.bq-limpieza .bq-comprar {
   display: flex;
-  max-width: 360px;
+  max-width: 260px;
   min-height: 52px;
   align-items: center;
   justify-content: center;
-  margin: 14px auto 0;
+  margin: 18px 0 0;
   border-radius: 99px;
   background: var(--oro);
   color: var(--tinta);
   font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  cursor: pointer;
-  box-shadow: 0 14px 30px -14px rgb(196 154 90 / 0.9);
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-decoration: none;
+}
+.bq-limpieza-proceso { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: rgb(118 85 36 / .18); border-top: 1px solid rgb(118 85 36 / .18); }
+.bq-limpieza-proceso article { padding: 22px clamp(18px, 4vw, 48px); background: #fbf8f3; }
+.bq-limpieza-proceso article > span { color: var(--oro-osc); font-size: 12px; letter-spacing: .16em; }
+.bq-limpieza-proceso h3 { margin: 8px 0 4px; font: 500 21px Georgia, serif; }
+.bq-limpieza-proceso p { margin: 0; font-size: 14px; line-height: 1.5; }
+
+@media (max-width: 720px) {
+  .bq-limpieza-layout { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 24px; }
+  .bq-limpieza-imagen { grid-row: 1; aspect-ratio: 4 / 3; }
+  .bq-limpieza-proceso { grid-template-columns: minmax(0, 1fr); }
 }
 
-.bq-limpieza .bq-comprar {
-  margin-right: auto;
-  margin-left: 0;
-}
-
-.bq-limpieza-fila--fallback .bq-comprar {
-  margin-right: auto;
-  margin-left: auto;
+@media (prefers-reduced-motion: reduce) {
+  .bq-limpieza .bq-comprar, .bq-limpieza .bq-necesito button { transition: none; }
 }
 
 /* ---------- lectura de tarot ---------- */
@@ -601,33 +491,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bq-limpieza .bq-comprar,
-  .bq-limpieza .bq-limpieza-video,
-  .bq-limpieza .bq-necesito button,
-  .bq-limpieza .bq-l-entra,
-  .bq-limpieza .bq-l-sale,
   .bq-tarot .bq-dorso,
   .bq-tarot .bq-frente-t,
   .bq-tarot .bq-tirada,
   .bq-tarot .bq-baraja .bq-dorso {
     animation: none;
     transition: none;
-  }
-
-  .bq-limpieza .bq-l-entra,
-  .bq-limpieza .bq-l-sale {
-    opacity: 1;
-  }
-
-  .bq-limpieza .bq-l-escena canvas {
-    cursor: default;
-  }
-
-  .bq-limpieza .bq-l-escena .bq-360 {
-    display: none;
-  }
-
-  .bq-limpieza .bq-limpieza-video {
-    display: none;
   }
 }
