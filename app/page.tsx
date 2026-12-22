@@ -46,6 +46,8 @@ import { FadeToBlackLink } from "@/components/home/fade-to-black-link";
 import { ChakrasSection } from "@/components/home/chakras-section";
 import { CicloLunar } from "@/components/home/ciclo-lunar";
 import { collaborators as fallbackTeam } from "@/lib/data/collaborators";
+import { danilo } from "@/lib/data/danilo-contreras";
+import { elena } from "@/lib/data/elena-naranjo";
 import { lecturaHref, services } from "@/lib/data/services";
 
 /* -------------------------------------------------------------------------- */
@@ -343,7 +345,34 @@ function Team() {
   // En el prototipo el equipo es estático. Aquí usamos el respaldo editorial
   // (mismo que `GET /api/collaborators` usa por nombre) para que la sección
   // muestre siempre retratos reales aunque la base de datos no esté disponible.
-  const team = fallbackTeam.slice(0, 3);
+  // Solo Lucía Moreno sigue como retrato del equipo: Mateo e Isabel eran
+  // marcadores de posición y sus tarjetas se retiraron.
+  const team = fallbackTeam.slice(0, 1);
+  // Las otras dos tarjetas vienen de landings propias: su foto, su rol y su ruta
+  // viven en `lib/data/<colaborador>.ts`, no en el equipo de `/equipo`.
+  const tarjetas = [
+    ...team.map((person) => ({
+      id: person.id,
+      nombre: person.name,
+      rol: person.specialty,
+      foto: avatarFor(person.name),
+      href: `/equipo/${person.id}`,
+    })),
+    {
+      id: "danilo-contreras",
+      nombre: danilo.nombre,
+      rol: danilo.especialidad,
+      foto: danilo.foto.src,
+      href: danilo.ruta,
+    },
+    {
+      id: "elena-naranjo",
+      nombre: elena.nombre,
+      rol: elena.especialidad,
+      foto: elena.foto.src,
+      href: elena.ruta,
+    },
+  ];
 
   return (
     <DkSection id="colaboradores" dataChakra={5} dataChakraNombre="Comunidad">
@@ -356,30 +385,41 @@ function Team() {
         />
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {team.map((person) => (
+          {tarjetas.map((persona, indice) => (
             <article
-              key={person.id}
+              key={persona.id}
               data-dk="aparece tarjeta"
-              className="tilt rounded-[30px] px-3 py-5 text-center transition hover:bg-white/50"
+              className={`tilt flex rounded-[30px] px-3 py-5 text-center transition hover:bg-white/50 ${
+                // Con 3 tarjetas la última queda sola en la segunda fila de `sm`:
+                // se centra a la misma medida para que el 2+1 no quede cojo.
+                indice === tarjetas.length - 1
+                  ? "sm:col-span-2 sm:w-[calc(50%-.75rem)] sm:justify-self-center lg:col-span-1 lg:w-auto lg:justify-self-stretch"
+                  : ""
+              }`}
             >
               {/* Fase 2: cada retrato lleva a su perfil público. */}
-              <Link href={`/equipo/${person.id}`} className="group block" data-dk="iman">
-                <div data-dk="foto retrato" className="mx-auto mb-5 aspect-square w-[min(210px,100%)] rounded-full shadow-[0_26px_40px_-22px_rgba(70,48,24,.55)]">
+              <Link href={persona.href} className="group flex h-full w-full flex-col" data-dk="iman">
+                {/* `fill` recorta en cuadrado también las fotos verticales: con
+                    width/height intrínsecos el retrato 3:4 estiraba la tarjeta. */}
+                <div data-dk="foto retrato" className="relative mx-auto mb-5 aspect-square w-[min(210px,100%)] overflow-hidden rounded-full shadow-[0_26px_40px_-22px_rgba(70,48,24,.55)]">
                   <Image
-                    src={avatarFor(person.name)}
-                    alt={`Retrato de ${person.name}`}
-                    width={420}
-                    height={420}
-                    className="h-full w-full rounded-full object-cover transition duration-700 hover:scale-105"
+                    src={persona.foto}
+                    alt={`Retrato de ${persona.nombre}`}
+                    fill
+                    sizes="210px"
+                    className="object-cover transition duration-700 hover:scale-105"
                   />
                 </div>
-                <h3 className="font-serif text-[26px] leading-tight text-dk-oro-tinta">{person.name}</h3>
+                <h3 className="font-serif text-[26px] leading-tight text-dk-oro-tinta">{persona.nombre}</h3>
                 <p className="mt-1 text-[10px] uppercase tracking-[.2em] text-dk-humo">
-                  {person.specialty}
+                  {persona.rol}
                 </p>
-                <span className="mt-4 inline-flex min-h-[38px] items-center rounded-full border border-dk-oro/40 px-4 text-[10px] font-semibold uppercase tracking-[.18em] text-dk-oro-tinta transition group-hover:bg-dk-oro/12">
-                  Ver su espacio
-                </span>
+                {/* `mt-auto`: el botón queda a la misma altura aunque el rol ocupe dos líneas. */}
+                <div className="mt-auto pt-4">
+                  <span className="inline-flex min-h-[38px] items-center rounded-full border border-dk-oro/40 px-4 text-[10px] font-semibold uppercase tracking-[.18em] text-dk-oro-tinta transition group-hover:bg-dk-oro/12">
+                    Ver su espacio
+                  </span>
+                </div>
               </Link>
             </article>
           ))}
