@@ -88,3 +88,21 @@ npm run db:push  # ahora sí termina y regenera el cliente Prisma
 ### Página de Lectura de Runas
 
 `app/servicios/runas` usa `Cormorant Garamond` de `next/font/google` únicamente en sus títulos; el cuerpo hereda `Inter` del layout. Para que el build funcione también sin acceso a `fonts.googleapis.com`, `next.config.js` activa un mock local con la misma fuente (SIL OFL 1.1) incluida en `config/fonts/`. Los glifos del Elder Futhark se sirven desde `public/fonts/` con Noto Sans Runic (SIL OFL 1.1).
+
+## Limpiar caché local y desplegar limpio en Vercel
+
+Para eliminar los artefactos locales de Next.js, Vercel, TypeScript y salida estática:
+
+```bash
+npm run clean
+```
+
+Para purgar la caché CDN y desplegar una compilación de producción limpia (ejecuta `vercel link` solo si el proyecto aún no está vinculado):
+
+```bash
+vercel cache purge --type=cdn
+vercel link  # solo si no está linkeado
+vercel --prod
+```
+
+`.next`, `.vercel`, `tsconfig.tsbuildinfo`, `node_modules` y `out` son artefactos locales/de compilación y no deben incluirse en pull requests.
