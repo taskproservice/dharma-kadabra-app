@@ -9,7 +9,6 @@ import type { EventClickArg, DateSelectArg, EventInput } from "@fullcalendar/cor
 import {
   Bell,
   Calendar,
-  CalendarDays,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -28,7 +27,8 @@ import {
 import { Button } from "../ui/button";
 import { AgendaSlotSkeleton } from "../ui/skeleton";
 import { AvailabilityPlanner } from "./availability-planner";
-import type { Role } from "../../lib/rbac-config";
+import { dateFromKey, EDITORIAL_AGENDA_TIME_ZONE, formatAgendaDate, getEditorialAgendaDateKey, getEditorialAgendaHour, getEditorialAgendaSlotISO, getEditorialAgendaSlots, keyFromDate } from "../../lib/agenda-availability";
+import { canPerform, type Role } from "../../lib/rbac-config";
 
 export type AppointmentItem = {
   id: string;
@@ -83,11 +83,9 @@ export default function AgendaClient({
 }) {
   const [appointments, setAppointments] = useState<AppointmentItem[]>(initialAppointments);
   const isCollaborator = viewerRole === "COLLABORATOR";
-  const canAssign = viewerRole === "ADMIN" || viewerRole === "ENGINEER";
-  const [selectedDate, setSelectedDate] = useState<string>(() => {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-  });
+  const canCreate = canPerform(viewerRole, "appointments", "POST");
+  const canAssign = viewerRole === "ADMIN";
+  const [selectedDate, setSelectedDate] = useState<string>(() => getEditorialAgendaDateKey());
   const [viewMode, setViewMode] = useState<"editorial" | "calendar">("editorial");
   const [calendarView, setCalendarView] = useState("timeGridWeek");
   const [calendarKey, setCalendarKey] = useState(0);
@@ -122,15 +120,12 @@ export default function AgendaClient({
 
   // Fecha seleccionada formateada en estilo editorial largo: "Miércoles, 18 de Noviembre"
   const formattedLongDate = useMemo(() => {
-    const [year, month, day] = selectedDate.split("-").map(Number);
-    const dateObj = new Date(year, month - 1, day, 12, 0, 0);
-
-    // Formato largo en español
-    const rawFormatted = new Intl.DateTimeFormat("es-MX", {
+    // La clave es civil; formatearla en UTC evita desfases de navegador y servidor.
+    const rawFormatted = formatAgendaDate(selectedDate, {
       weekday: "long",
       day: "numeric",
       month: "long",
-    }).format(dateObj);
+    });
 
     // Capitalizar la primera letra del día de la semana y del mes (estilo editorial)
     const parts = rawFormatted.split(" ");
@@ -142,43 +137,34 @@ export default function AgendaClient({
       .join(" ");
   }, [selectedDate]);
 
-  // Citas para la fecha seleccionada (clave local del navegador, no UTC)
+  // La fecha y la hora de cada cita se muestran en la zona del estudio.
   const dayAppointments = useMemo(() => {
     return appointments.filter((apt) => {
       const d = new Date(apt.date);
-      if (Number.isNaN(d.getTime())) return false;
-      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      return key === selectedDate;
+      return !Number.isNaN(d.getTime()) && getEditorialAgendaDateKey(d) === selectedDate;
     });
   }, [appointments, selectedDate]);
 
-  // Mapeo de hora a cita
-  const appointmentsByHour = useMemo(() => {
-    const map = new Map<number, AppointmentItem>();
-    dayAppointments.forEach((apt) => {
-      const hour = new Date(apt.date).getHours();
-      map.set(hour, apt);
-    });
-    return map;
-  }, [dayAppointments]);
+  // Un bloque puede contener varias citas de terapeutas distintos.
+  const { byHour: appointmentsByHour, freeCount: freeSlots } = useMemo(
+    () => getEditorialAgendaSlots(dayAppointments, TIME_SLOTS.map((slot) => slot.hour)),
+    [dayAppointments],
+  );
 
   // Navegación de días
   const changeDay = (offset: number) => {
-    const [year, month, day] = selectedDate.split("-").map(Number);
-    const dateObj = new Date(year, month - 1, day + offset, 12, 0, 0);
-    const y = dateObj.getFullYear();
-    const m = String(dateObj.getMonth() + 1).padStart(2, "0");
-    const d = String(dateObj.getDate()).padStart(2, "0");
-    setSelectedDate(`${y}-${m}-${d}`);
+    const date = dateFromKey(selectedDate);
+    date.setUTCDate(date.getUTCDate() + offset);
+    setSelectedDate(keyFromDate(date));
   };
 
   const goToToday = () => {
-    const now = new Date();
-    setSelectedDate(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`);
+    setSelectedDate(getEditorialAgendaDateKey());
   };
 
   // Abrir modal con hora preseleccionada
   const openNewAppointmentModal = (hour?: number) => {
+    if (!canCreate) return;
     if (hour !== undefined) {
       setModalHour(String(hour));
     }
@@ -207,7 +193,7 @@ export default function AgendaClient({
     }
 
     const hourPadded = modalHour.padStart(2, "0");
-    const dateTime = new Date(`${selectedDate}T${hourPadded}:00:00`);
+    const dateTime = new Date(getEditorialAgendaSlotISO(selectedDate, `${hourPadded}:00`));
     if (Number.isNaN(dateTime.getTime()) || dateTime.getTime() <= Date.now()) {
       setModalError("Selecciona una fecha y hora futuras.");
       return;
@@ -335,13 +321,11 @@ export default function AgendaClient({
   }, [appointments]);
 
   const selectFullCalendarSlot = (selection: DateSelectArg) => {
-    const start = new Date(selection.startStr);
+    if (!canCreate) return;
+    const start = selection.start;
     if (Number.isNaN(start.getTime())) return;
-    const y = start.getFullYear();
-    const m = String(start.getMonth() + 1).padStart(2, "0");
-    const d = String(start.getDate()).padStart(2, "0");
-    setSelectedDate(`${y}-${m}-${d}`);
-    setModalHour(String(start.getHours()));
+    setSelectedDate(getEditorialAgendaDateKey(start));
+    setModalHour(String(getEditorialAgendaHour(start)));
     setModalClientName("");
     setModalClientPhone("");
     setModalService(SERVICES_LIST[0]);
@@ -419,13 +403,15 @@ export default function AgendaClient({
             )}
 
             {/* Botón para crear nueva cita */}
-            <Button
-              onClick={() => openNewAppointmentModal()}
-              variant="gold"
-              className="shadow-md hover:shadow-lg"
-            >
-              <Plus size={16} /> Nueva Cita
-            </Button>
+            {canCreate && (
+              <Button
+                onClick={() => openNewAppointmentModal()}
+                variant="gold"
+                className="shadow-md hover:shadow-lg"
+              >
+                <Plus size={16} /> Nueva Cita
+              </Button>
+            )}
           </div>
         </div>
 
@@ -459,12 +445,8 @@ export default function AgendaClient({
 
           <div className="flex flex-wrap items-center gap-4 text-xs">
             <span className="flex items-center gap-2 rounded-full border border-dk-oro/40 bg-white px-3 py-1 text-dk-humo">
-              <span className="size-2 rounded-full bg-dk-oro" />
-              <strong>{dayAppointments.length}</strong> Citas para este día
-            </span>
-            <span className="flex items-center gap-2 rounded-full border border-dk-oro/40 bg-white px-3 py-1 text-dk-humo">
               <span className="size-2 rounded-full bg-[#2f7a4f]" />
-              <strong>{TIME_SLOTS.length - dayAppointments.length}</strong> Espacios disponibles
+              <strong>{freeSlots}</strong> Espacios disponibles
             </span>
             <span className="flex items-center gap-2 rounded-full border border-dk-oro/40 bg-white px-3 py-1 text-dk-humo">
               <ShieldCheck size={14} className="text-dk-oro-tinta" />
@@ -549,13 +531,13 @@ export default function AgendaClient({
             {isLoading ? (
               Array.from({ length: 6 }).map((_, index) => <AgendaSlotSkeleton key={index} />)
             ) : TIME_SLOTS.map((slot) => {
-              const appointment = appointmentsByHour.get(slot.hour);
+              const slotAppointments = appointmentsByHour.get(slot.hour) ?? [];
 
-              if (appointment) {
-                // SLOT CON CITA: Borde izquierdo dorado grueso + Nombre en Playfair Display + Glassmorphism
-                return (
+              if (slotAppointments.length > 0) {
+                // SLOT CON CITA: se muestran todas las citas, incluso de distintos terapeutas.
+                return slotAppointments.map((appointment) => (
                   <article
-                    key={slot.hour}
+                    key={`appointment-${appointment.id}`}
                     className="relative flex flex-col md:flex-row md:items-center justify-between gap-5 p-5 sm:p-6 bg-white backdrop-blur-md rounded-xl border border-dk-oro/40 border-l-4 border-l-dk-oro shadow-sm transition-all duration-300 hover:shadow-md hover:bg-dk-arena/60"
                   >
                     {/* Sección Izquierda: Hora, Nombre (Playfair Display) y Servicio */}
@@ -660,13 +642,13 @@ export default function AgendaClient({
                       </button>
                     </div>
                   </article>
-                );
+                ));
               }
 
               // SLOT LIBRE: Tarjeta de cristal limpia con botón de agendar
               return (
                 <div
-                  key={slot.hour}
+                  key={`slot-${slot.hour}`}
                   className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 bg-white backdrop-blur-md rounded-xl border border-dk-oro/40 transition-all duration-300 hover:bg-dk-arena/60 hover:border-dk-oro/60 group"
                 >
                   <div className="flex items-center gap-4">
@@ -683,13 +665,15 @@ export default function AgendaClient({
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => openNewAppointmentModal(slot.hour)}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-dk-oro/40 bg-dk-oro/10 px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-dk-oro-tinta transition hover:bg-dk-oro hover:text-dk-cafe"
-                  >
-                    <Plus size={14} /> Agendar en esta hora
-                  </button>
+                  {canCreate && (
+                    <button
+                      type="button"
+                      onClick={() => openNewAppointmentModal(slot.hour)}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-dk-oro/40 bg-dk-oro/10 px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-dk-oro-tinta transition hover:bg-dk-oro hover:text-dk-cafe"
+                    >
+                      <Plus size={14} /> Agendar en esta hora
+                    </button>
+                  )}
                 </div>
               );
             })}
@@ -737,10 +721,11 @@ export default function AgendaClient({
                 plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
                 initialView={calendarView}
                 initialDate={selectedDate}
+                timeZone={EDITORIAL_AGENDA_TIME_ZONE}
                 headerToolbar={{ left: "prev,next today", center: "title", right: "" }}
                 events={fullCalendarEvents}
-                selectable
-                selectMirror
+                selectable={canCreate}
+                selectMirror={canCreate}
                 select={selectFullCalendarSlot}
                 eventClick={clickFullCalendarEvent}
                 height="auto"

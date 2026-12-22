@@ -53,12 +53,14 @@ export default async function VideoPage() {
             El video inmersivo del Tour de marca, con sus capítulos sincronizados.
           </p>
         </div>
-        <Link
-          href="/dashboard/tour"
-          className="inline-flex items-center gap-2 rounded-full border border-dk-oro/45 bg-white px-4 py-2 text-xs font-medium text-dk-oro-tinta transition hover:bg-dk-arena/60"
-        >
-          <Clapperboard size={14} /> Editar el tour
-        </Link>
+        {isRouteAllowedForRole(staff.role, "/dashboard/tour") && (
+          <Link
+            href="/dashboard/tour"
+            className="inline-flex items-center gap-2 rounded-full border border-dk-oro/45 bg-white px-4 py-2 text-xs font-medium text-dk-oro-tinta transition hover:bg-dk-arena/60"
+          >
+            <Clapperboard size={14} /> Editar el tour
+          </Link>
+        )}
       </header>
 
       {fallo && (
@@ -72,7 +74,7 @@ export default async function VideoPage() {
           <CardHeader>
             <CardTitle>Sin video publicado</CardTitle>
             <CardDescription>
-              Todavía no hay un video del tour en la base. Súbelo desde el editor del tour y aparecerá aquí.
+              Todavía no hay un video del tour en la base. {isRouteAllowedForRole(staff.role, "/dashboard/tour") ? "Súbelo desde el editor del tour y aparecerá aquí." : "El equipo autorizado podrá subirlo desde el editor del tour."}
             </CardDescription>
           </CardHeader>
         </Card>

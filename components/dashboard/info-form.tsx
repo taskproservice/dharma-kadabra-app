@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Check, Mail, MapPin, Phone, Sparkles } from "lucide-react";
 import { Button } from "../ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Input } from "../ui/input";
 import type { InfoGeneral } from "../../app/dashboard/info/actions";
 import { guardarInfoGeneral } from "../../app/dashboard/info/actions";

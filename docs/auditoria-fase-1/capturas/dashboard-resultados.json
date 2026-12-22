@@ -1,0 +1,79 @@
+{
+  "environment": "Sesiones locales cifradas y Prisma simulado mediante fixture externo; no es una base de datos real.",
+  "checks": [
+    {
+      "check": "agenda por rol",
+      "role": "ADMIN",
+      "status": 200,
+      "newAppointment": true,
+      "cozy": true,
+      "appointments": [
+        "Cliente Uno",
+        "Cliente Dos",
+        "Cliente Tres"
+      ],
+      "freeSlots": "9 Espacios disponibles",
+      "overflow": false
+    },
+    {
+      "check": "agenda por rol",
+      "role": "ENGINEER",
+      "status": 200,
+      "newAppointment": false,
+      "cozy": true,
+      "appointments": [
+        "Cliente Uno",
+        "Cliente Dos",
+        "Cliente Tres"
+      ],
+      "freeSlots": "9 Espacios disponibles",
+      "overflow": false
+    },
+    {
+      "check": "agenda por rol",
+      "role": "COLLABORATOR",
+      "status": 200,
+      "newAppointment": true,
+      "cozy": false,
+      "appointments": [
+        "Cliente Uno",
+        "Cliente Tres"
+      ],
+      "freeSlots": "9 Espacios disponibles",
+      "overflow": false
+    },
+    {
+      "check": "permisos de video",
+      "role": "MARKETING",
+      "status": 200,
+      "cozy": false,
+      "tour": false,
+      "emptyMessage": true,
+      "overflow": false
+    },
+    {
+      "check": "permisos de video",
+      "role": "ADMIN",
+      "status": 200,
+      "cozy": true,
+      "tour": true
+    },
+    {
+      "check": "perfil propio y restricciones",
+      "role": "MARKETING",
+      "status": 200,
+      "name": "Nombre Editado",
+      "otherUser": 403,
+      "roleChange": 403,
+      "deactivation": 403
+    },
+    {
+      "check": "KPI stock",
+      "role": "ADMIN",
+      "status": 200,
+      "count": "6",
+      "displayed": 3
+    }
+  ],
+  "errors": []
+}

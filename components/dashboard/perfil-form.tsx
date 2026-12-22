@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Camera, Check, Instagram, Save } from "lucide-react";
 import { Button } from "../ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
@@ -9,9 +10,9 @@ import { Input } from "../ui/input";
 /**
  * Perfil del equipo · el nombre sí se guarda.
  *
- * `PATCH /api/users/:id` acepta `name`, `role` y `active`; el resto de datos
- * (biografía, Instagram, sitio) no tiene columna en la base, así que se anuncia
- * como «Próximamente» en lugar de fingir que se guarda.
+ * `PATCH /api/users/:id` acepta el nombre propio de todo el equipo; solo
+ * ADMIN/ENGINEER pueden gestionar otras cuentas. Los demás datos (biografía,
+ * Instagram, sitio) no tienen columna y se anuncian como «Próximamente».
  */
 export function PerfilForm({
   userId,
@@ -24,7 +25,9 @@ export function PerfilForm({
   email: string;
   roleLabel: string;
 }) {
+  const router = useRouter();
   const [name, setName] = useState(initialName);
+  const [savedName, setSavedName] = useState(initialName);
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [message, setMessage] = useState("");
 
@@ -50,8 +53,10 @@ export function PerfilForm({
         const body = (await response.json().catch(() => null)) as { error?: string } | null;
         throw new Error(body?.error ?? "No se pudo guardar el perfil.");
       }
+      setSavedName(trimmed);
       setState("saved");
       setMessage("Nombre actualizado en la base de datos.");
+      router.refresh();
     } catch (error) {
       setState("error");
       setMessage(error instanceof Error ? error.message : "No se pudo guardar el perfil.");
@@ -116,7 +121,7 @@ export function PerfilForm({
                   {message}
                 </span>
               )}
-              <Button type="submit" variant="gold" disabled={state === "saving" || name.trim() === initialName}>
+              <Button type="submit" variant="gold" disabled={state === "saving" || name.trim() === savedName}>
                 <Save size={16} /> {state === "saving" ? "Guardando…" : "Guardar cambios"}
               </Button>
             </div>

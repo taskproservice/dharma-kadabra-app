@@ -56,6 +56,47 @@ export function getCalendarDates(monthKey: string) {
 }
 
 /* -------------------------------------------------------------------------- */
+/* FASE 1 · Agenda editorial del equipo (hora del estudio)                    */
+/* -------------------------------------------------------------------------- */
+
+export const EDITORIAL_AGENDA_TIME_ZONE = "America/Tijuana";
+const editorialDateFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: EDITORIAL_AGENDA_TIME_ZONE,
+  year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+});
+
+function editorialDateParts(date: Date) {
+  const parts = Object.fromEntries(editorialDateFormatter.formatToParts(date).map(({ type, value }) => [type, value]));
+  return { year: Number(parts.year), month: Number(parts.month), day: Number(parts.day), hour: Number(parts.hour), minute: Number(parts.minute) };
+}
+
+/** Fecha civil del estudio; igual en servidor y navegador, aunque estén en zonas distintas. */
+export function getEditorialAgendaDateKey(date: Date = new Date()) {
+  const { year, month, day } = editorialDateParts(date);
+  return `${year}-${pad(month)}-${pad(day)}`;
+}
+
+export function getEditorialAgendaHour(date: Date) {
+  return editorialDateParts(date).hour;
+}
+
+/** Convierte una fecha y hora del estudio a un instante ISO (incluye cambios de UTC offset). */
+export function getEditorialAgendaSlotISO(dateKey: string, time: string) {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  const [hour, minute] = time.split(":").map(Number);
+  const wallTime = Date.UTC(year, month - 1, day, hour, minute || 0);
+  let instant = wallTime;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const parts = editorialDateParts(new Date(instant));
+    const represented = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute);
+    const correction = wallTime - represented;
+    if (correction === 0) break;
+    instant += correction;
+  }
+  return new Date(instant).toISOString();
+}
+
+/* -------------------------------------------------------------------------- */
 /* FASE 1 · Agenda por terapeuta                                               */
 /* -------------------------------------------------------------------------- */
 
@@ -92,6 +133,21 @@ export function toLocalDateKey(date: Date) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+/** Agrupa las citas de un día por hora del estudio y cuenta las franjas editoriales vacías. */
+export function getEditorialAgendaSlots<T extends { date: string }>(appointments: readonly T[], hours: readonly number[]) {
+  const byHour = new Map<number, T[]>();
+  for (const appointment of appointments) {
+    const date = new Date(appointment.date);
+    if (Number.isNaN(date.getTime())) continue;
+    const hour = getEditorialAgendaHour(date);
+    const group = byHour.get(hour) ?? [];
+    group.push(appointment);
+    byHour.set(hour, group);
+  }
+  const freeCount = hours.filter((hour) => !byHour.has(hour)).length;
+  return { byHour, freeCount };
+}
+
 /** Clave de hora local "HH:MM" del navegador. */
 export function toLocalTimeKey(date: Date) {
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
@@ -125,6 +181,13 @@ export function getAvailableSlotsForDate(dateKey: string, blocked: readonly stri
     const slotDate = new Date(year, month - 1, day, hour, minute, 0, 0);
     return slotDate.getTime() > now.getTime();
   });
+}
+
+/** Convierte una fecha y una hora local del navegador a un instante ISO UTC. */
+export function slotToISO(dateKey: string, time: string) {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  const [hour, minute] = time.split(":").map(Number);
+  return new Date(year, month - 1, day, hour, minute, 0, 0).toISOString();
 }
 
 /** ¿El día tiene al menos un horario disponible? (ignora días pasados) */
