@@ -219,6 +219,25 @@
   object-fit: cover;
   display: block;
 }
+/* Cielo cálido con sol tras el cristal: cubre la vegetación verde del video
+   (suelo y esferas de árboles) solo en el área de la ventana. Decorativo. */
+.bq-limpieza-ventana {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.bq-limpieza-ventana img {
+  pointer-events: none;
+}
+/* Personal: ventana izquierda; el recorte sigue el marco del encuadre 4:3. */
+.bq-limpieza-ventana--personal {
+  clip-path: polygon(-0.63% 12.92%, 14.58% 14.86%, 14.58% 55.28%, -0.63% 57.47%);
+}
+/* Hogar: franja del ventanal derecho visible en el encuadre 4:3. */
+.bq-limpieza-ventana--hogar {
+  clip-path: polygon(95.73% 20.6%, 100.63% 18.94%, 100.63% 52.89%, 95.73% 51.29%);
+}
 .bq-limpieza .bq-comprar,
 .bq-tarot .bq-comprar {
   display: flex;

@@ -17,6 +17,8 @@ type Area = {
   video: string;
   poster: string;
   alt: string;
+  /** Muestra cielo cálido con sol tras el cristal (cubre la vegetación verde del video). */
+  ventana?: boolean;
 };
 
 const AREAS: Area[] = [
@@ -32,6 +34,7 @@ const AREAS: Area[] = [
     video: "/media/limpieza/hogar.mp4",
     poster: "/media/limpieza/hogar.jpg",
     alt: "Ambiente cálido para acompañar la limpieza del hogar",
+    ventana: true,
   },
   {
     id: "Empresa",
@@ -58,6 +61,7 @@ const AREAS: Area[] = [
     video: "/media/limpieza/personal.mp4",
     poster: "/media/limpieza/personal.jpg",
     alt: "Velas y cuenco en una sala cálida con humo suave",
+    ventana: true,
   },
 ];
 
@@ -157,6 +161,14 @@ function VideoLimpieza({ area, activo }: { area: Area; activo: boolean }) {
           onError={() => setVideoFallido(true)}
         />
       )}
+      {area.ventana ? (
+        <div
+          className={`bq-limpieza-ventana bq-limpieza-ventana--${area.id.toLowerCase()}`}
+          aria-hidden="true"
+        >
+          <img src="/images/ventana-sol.jpg" alt="" width={1280} height={720} decoding="async" />
+        </div>
+      ) : null}
     </div>
   );
 }
