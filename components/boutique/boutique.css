@@ -230,13 +230,45 @@
 .bq-limpieza-ventana img {
   pointer-events: none;
 }
-/* Personal: ventana izquierda; el recorte sigue el marco del encuadre 4:3. */
+/* Personal: ventana izquierda; el recorte sigue exactamente el borde interior
+   del marco blanco (aristas medidas sobre el frame: inclinaciones reales de
+   la perspectiva, sin invadir cortina ni pared). */
 .bq-limpieza-ventana--personal {
-  clip-path: polygon(-0.63% 12.92%, 14.58% 14.86%, 14.58% 55.28%, -0.63% 57.47%);
+  clip-path: polygon(
+    -0.63% 18.47%,
+    1.04% 18.68%,
+    3.13% 19.51%,
+    8.33% 21.46%,
+    12.59% 22.88%,
+    13.84% 51.28%,
+    -0.63% 56.58%
+  );
 }
-/* Hogar: franja del ventanal derecho visible en el encuadre 4:3. */
+/* Hogar: franja del ventanal derecho visible en el encuadre 4:3; mismo
+   criterio de borde interior del marco. */
 .bq-limpieza-ventana--hogar {
-  clip-path: polygon(95.73% 20.6%, 100.63% 18.94%, 100.63% 52.89%, 95.73% 51.29%);
+  clip-path: polygon(
+    96.66% 20.69%,
+    99.27% 20.56%,
+    100.63% 21.88%,
+    100.63% 51.85%,
+    95.41% 50.29%
+  );
+}
+/* La imagen se dimensiona al área de la ventana (sol encuadrado en el vidrio). */
+.bq-limpieza-ventana--personal img {
+  inset: auto;
+  left: -0.63%;
+  top: 18.47%;
+  width: 14.47%;
+  height: 38.11%;
+}
+.bq-limpieza-ventana--hogar img {
+  inset: auto;
+  left: 95.41%;
+  top: 20.56%;
+  width: 5.22%;
+  height: 31.29%;
 }
 .bq-limpieza .bq-comprar,
 .bq-tarot .bq-comprar {

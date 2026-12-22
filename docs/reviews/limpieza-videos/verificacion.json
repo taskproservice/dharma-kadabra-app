@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-22T04:02:51.532Z",
+  "fecha": "2026-12-22T04:38:04.757Z",
   "base": "http://localhost:3000",
   "capturas": [
     {
@@ -44,7 +44,7 @@
           "poster": "/media/limpieza/hogar.jpg",
           "oculto": false,
           "paused": false,
-          "currentTime": 4.92,
+          "currentTime": 4.4,
           "readyState": 4,
           "dimensiones": "1280x720",
           "muted": true,
@@ -89,7 +89,7 @@
         "tipo": "video",
         "src": "/media/limpieza/hogar.mp4",
         "paused": false,
-        "currentTime": 4.92
+        "currentTime": 4.4
       },
       "postersDistintos": [
         "/media/limpieza/hogar.jpg",
@@ -151,11 +151,11 @@
       "bandaCrema": {
         "izquierda": {
           "cremaPct": 0,
-          "desviacion": 21.6
+          "desviacion": 21.7
         },
         "centro": {
           "cremaPct": 0,
-          "desviacion": 36
+          "desviacion": 35.9
         },
         "detectada": false
       }
@@ -170,7 +170,7 @@
           "poster": "/media/limpieza/hogar.jpg",
           "oculto": true,
           "paused": true,
-          "currentTime": 6.39,
+          "currentTime": 6.34,
           "readyState": 4,
           "dimensiones": "1280x720",
           "muted": true,
@@ -185,7 +185,7 @@
           "poster": "/media/limpieza/empresa.jpg",
           "oculto": false,
           "paused": false,
-          "currentTime": 0.72,
+          "currentTime": 1.28,
           "readyState": 4,
           "dimensiones": "1280x720",
           "muted": true,
@@ -215,7 +215,7 @@
         "tipo": "video",
         "src": "/media/limpieza/empresa.mp4",
         "paused": false,
-        "currentTime": 0.72
+        "currentTime": 1.28
       },
       "postersDistintos": [
         "/media/limpieza/hogar.jpg",
@@ -272,11 +272,11 @@
       "bandaCrema": {
         "izquierda": {
           "cremaPct": 0.5,
-          "desviacion": 42.6
+          "desviacion": 42.1
         },
         "centro": {
-          "cremaPct": 7.8,
-          "desviacion": 49.1
+          "cremaPct": 5.8,
+          "desviacion": 44.2
         },
         "detectada": false
       }
@@ -291,7 +291,7 @@
           "poster": "/media/limpieza/hogar.jpg",
           "oculto": true,
           "paused": true,
-          "currentTime": 6.39,
+          "currentTime": 6.34,
           "readyState": 4,
           "dimensiones": "1280x720",
           "muted": true,
@@ -306,7 +306,7 @@
           "poster": "/media/limpieza/empresa.jpg",
           "oculto": true,
           "paused": true,
-          "currentTime": 3.06,
+          "currentTime": 2.2,
           "readyState": 4,
           "dimensiones": "1280x720",
           "muted": true,
@@ -321,7 +321,7 @@
           "poster": "/media/limpieza/personal.jpg",
           "oculto": false,
           "paused": false,
-          "currentTime": 0.66,
+          "currentTime": 1.72,
           "readyState": 4,
           "dimensiones": "1280x720",
           "muted": true,
@@ -336,7 +336,7 @@
         "tipo": "video",
         "src": "/media/limpieza/personal.mp4",
         "paused": false,
-        "currentTime": 0.66
+        "currentTime": 1.72
       },
       "postersDistintos": [
         "/media/limpieza/hogar.jpg",
@@ -398,11 +398,11 @@
       "bandaCrema": {
         "izquierda": {
           "cremaPct": 0,
-          "desviacion": 30.2
+          "desviacion": 39
         },
         "centro": {
-          "cremaPct": 0.1,
-          "desviacion": 39.5
+          "cremaPct": 0,
+          "desviacion": 40.3
         },
         "detectada": false
       }
@@ -420,7 +420,7 @@
           "poster": "/media/limpieza/hogar.jpg",
           "oculto": false,
           "paused": false,
-          "currentTime": 2.97,
+          "currentTime": 3.31,
           "readyState": 4,
           "dimensiones": "1280x720",
           "muted": true,
@@ -465,7 +465,7 @@
         "tipo": "video",
         "src": "/media/limpieza/hogar.mp4",
         "paused": false,
-        "currentTime": 2.97
+        "currentTime": 3.31
       },
       "postersDistintos": [
         "/media/limpieza/hogar.jpg",
@@ -527,11 +527,11 @@
       "bandaCrema": {
         "izquierda": {
           "cremaPct": 0,
-          "desviacion": 21.2
+          "desviacion": 21.3
         },
         "centro": {
-          "cremaPct": 0.4,
-          "desviacion": 45.1
+          "cremaPct": 0.3,
+          "desviacion": 47.3
         },
         "detectada": false
       }
@@ -546,7 +546,7 @@
           "poster": "/media/limpieza/hogar.jpg",
           "oculto": true,
           "paused": true,
-          "currentTime": 8,
+          "currentTime": 0.41,
           "readyState": 4,
           "dimensiones": "1280x720",
           "muted": true,
@@ -561,7 +561,7 @@
           "poster": "/media/limpieza/empresa.jpg",
           "oculto": false,
           "paused": false,
-          "currentTime": 1.13,
+          "currentTime": 1.14,
           "readyState": 4,
           "dimensiones": "1280x720",
           "muted": true,
@@ -591,7 +591,7 @@
         "tipo": "video",
         "src": "/media/limpieza/empresa.mp4",
         "paused": false,
-        "currentTime": 1.13
+        "currentTime": 1.14
       },
       "postersDistintos": [
         "/media/limpieza/hogar.jpg",
@@ -652,7 +652,7 @@
         },
         "centro": {
           "cremaPct": 1.9,
-          "desviacion": 48.5
+          "desviacion": 48
         },
         "detectada": false
       }
@@ -667,7 +667,7 @@
           "poster": "/media/limpieza/hogar.jpg",
           "oculto": true,
           "paused": true,
-          "currentTime": 8,
+          "currentTime": 0.41,
           "readyState": 4,
           "dimensiones": "1280x720",
           "muted": true,
@@ -682,7 +682,7 @@
           "poster": "/media/limpieza/empresa.jpg",
           "oculto": true,
           "paused": true,
-          "currentTime": 6.49,
+          "currentTime": 8,
           "readyState": 4,
           "dimensiones": "1280x720",
           "muted": true,
@@ -697,7 +697,7 @@
           "poster": "/media/limpieza/personal.jpg",
           "oculto": false,
           "paused": false,
-          "currentTime": 0.71,
+          "currentTime": 0.95,
           "readyState": 4,
           "dimensiones": "1280x720",
           "muted": true,
@@ -712,7 +712,7 @@
         "tipo": "video",
         "src": "/media/limpieza/personal.mp4",
         "paused": false,
-        "currentTime": 0.71
+        "currentTime": 0.95
       },
       "postersDistintos": [
         "/media/limpieza/hogar.jpg",
@@ -774,11 +774,11 @@
       "bandaCrema": {
         "izquierda": {
           "cremaPct": 0,
-          "desviacion": 29.2
+          "desviacion": 38.5
         },
         "centro": {
-          "cremaPct": 0.1,
-          "desviacion": 38
+          "cremaPct": 0.2,
+          "desviacion": 38.1
         },
         "detectada": false
       }
@@ -811,31 +811,17 @@
     "capturas": 6,
     "errores": [],
     "ventanaSol": {
-      "img": "/images/ventana-sol.jpg",
-      "metodo": "clip-path polygon sobre el area de la ventana + img pointer-events:none",
-      "personal": {
-        "verdeEnVentanaPx": 0,
-        "parpadeoDiffPct": 0.012,
-        "sinParpadeo": true
+      "ronda": 4,
+      "detalle": "Recorte exacto del marco blanco: clip-path con vértices medidos píxel a píxel sobre los frames originales + <img> dimensionado al área de la ventana",
+      "bordes1440": {
+        "personal": "superior y143 (teorico 143.3), inferior y395 (394.75), derecha x282 (282.95) en vy200 — transiciones detectadas por diff con el frame original",
+        "hogar": "izquierdo x1079 (1079.4) en vy300, superior y148 (148.5), inferior y367.5 (367.5) en vx1100"
       },
-      "hogar": {
-        "verdeEnVentanaPx": 0,
-        "parpadeoDiffPct": 0,
-        "sinParpadeo": true
-      },
-      "empresa": {
-        "vegetacionDetrasDelCristal": false,
-        "sinCambios": true
-      },
-      "controles": {
-        "plantaIndoorPersonalVerdePx": 1646,
-        "plantaIndoorHogarVerdePx": 1180,
-        "intactos": true
-      },
-      "pruebas": {
-        "verdeRegionVentana": "0 px en capturas 1440 (analisis de pixeles)",
-        "parpadeo": "2 capturas 2.6 s aparte de la region de ventana: personal 0.012 % pixeles distintos (ruido), hogar 0 %"
-      }
+      "bordes390": "6 transiciones dentro de ±0.23% de caja (verif390.mjs): personal sup 19.85/19.9, inf 54.75/54.83, der 12.75/12.98; hogar izq 96.05/96.28, sup 20.55/20.63, inf 51.15/51.04",
+      "verdeEnVidrio": "0px en rejillas interiores (390: personal 232 muestras cielo/0 verdes, hogar 69/0); ventana-check 1440: personal 0px, hogar 0px",
+      "sinInvasion": "pared/riel/marco/cortina conservan el tono del video (borde-exacto.mjs: 12/12 puntos personal OK; en hogar las unicas diferencias son fase de luz del video, no cielo)",
+      "rotateY": "no aplica: el poligono sigue las 4 aristas proyectadas (pendientes reales medidas); perspectiva sin desfase",
+      "parpadeo": "sin cambios temporales relevantes en la ventana (overlay es <img> estatico)"
     }
   }
 }
