@@ -37,7 +37,8 @@ interface AnalyticsSummary {
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const ADMIN_CATEGORIES = [...STORE_CATEGORIES, "Collares", "Veladoras"];
+// Las mismas categorías que admite la tienda pública; evita altas invisibles.
+const ADMIN_CATEGORIES = STORE_CATEGORIES;
 /** Mismo patrón que valida la API: letras, números, punto, guion y guion bajo. */
 const SKU_PATTERN = /^[A-Z0-9][A-Z0-9._-]*$/;
 

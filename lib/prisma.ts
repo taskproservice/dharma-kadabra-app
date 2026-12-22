@@ -1,5 +1,4 @@
 import { PrismaClient } from '../src/generated/prisma';
-import { hashPassword } from "./password";
 import type { Role } from "./rbac-config";
 
 export type AppointmentStatus = "PENDING" | "CONFIRMED" | "COMPLETED";

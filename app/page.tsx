@@ -20,7 +20,7 @@ import "@/components/dk/dk-home.css";
 import "@/components/dk/dk-hero.css";
 import Image from "next/image";
 import Link from "next/link";
-import { DkIcon, SiteHeader } from "@/components/dk/site-header";
+import { SiteHeader } from "@/components/dk/site-header";
 import { SiteFooter } from "@/components/dk/site-footer";
 import {
   ATMOSPHERE,

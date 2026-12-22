@@ -7,6 +7,10 @@ import {
   findFirstAvailableDate,
   isDateAvailable,
   parseAssigneeId,
+  getEditorialAgendaDateKey,
+  getEditorialAgendaHour,
+  getEditorialAgendaSlotISO,
+  getEditorialAgendaSlots,
 } from "../lib/agenda-availability.ts";
 
 /** Instante local "2026-11-22T10:00" en el TZ del proceso, como ISO. */
@@ -80,4 +84,38 @@ test("cada terapeuta calcula su propia parrilla a partir de sus citas", () => {
 
   assert.equal(getAvailableSlotsForDate("2026-11-22", paolaBlocked, new Date(2026, 10, 22, 8, 0, 0)).includes("10:00"), false);
   assert.equal(getAvailableSlotsForDate("2026-11-22", luciaBlocked, new Date(2026, 10, 22, 8, 0, 0)).includes("10:00"), true);
+});
+
+test("la agenda editorial conserva citas simultáneas y cuenta franjas, no citas", () => {
+  const appointments = [
+    { id: "a", date: getEditorialAgendaSlotISO("2026-11-22", "10:00") },
+    { id: "b", date: getEditorialAgendaSlotISO("2026-11-22", "10:30") },
+    { id: "c", date: getEditorialAgendaSlotISO("2026-11-22", "12:00") },
+    { id: "d", date: getEditorialAgendaSlotISO("2026-11-22", "20:00") },
+    { id: "invalid", date: "not-a-date" },
+  ];
+  const { byHour, freeCount } = getEditorialAgendaSlots(appointments, [8, 9, 10, 11, 12]);
+  assert.deepEqual(byHour.get(10)?.map((item) => item.id), ["a", "b"]);
+  assert.deepEqual(byHour.get(12)?.map((item) => item.id), ["c"]);
+  assert.equal(byHour.has(20), true);
+  assert.equal(freeCount, 3);
+});
+
+test("la agenda editorial nunca devuelve huecos negativos", () => {
+  const appointments = Array.from({ length: 12 }, (_, index) => ({ id: String(index), date: getEditorialAgendaSlotISO("2026-11-22", "09:00") }));
+  assert.equal(getEditorialAgendaSlots(appointments, [9]).freeCount, 0);
+  assert.equal(getEditorialAgendaSlots([], [9, 10]).freeCount, 2);
+});
+
+test("la agenda editorial usa Tijuana tanto en servidor como en navegador", () => {
+  assert.equal(getEditorialAgendaDateKey(new Date("2026-12-23T02:15:00Z")), "2026-12-22");
+  assert.equal(getEditorialAgendaHour(new Date("2026-12-23T02:15:00Z")), 18);
+  assert.equal(getEditorialAgendaHour(new Date("2026-12-22T08:00:00Z")), 0);
+  assert.equal(getEditorialAgendaSlotISO("2026-12-22", "12:00"), "2026-12-22T20:00:00.000Z");
+  assert.equal(getEditorialAgendaSlotISO("2026-06-15", "10:00"), "2026-06-15T17:00:00.000Z");
+  assert.equal(getEditorialAgendaSlotISO("2026-01-15", "09:00"), "2026-01-15T17:00:00.000Z");
+  assert.equal(getEditorialAgendaSlotISO("2026-12-22", "18:00"), "2026-12-23T02:00:00.000Z");
+  const { byHour, freeCount } = getEditorialAgendaSlots([{ date: "2026-12-22T20:00:00Z" }], [8, 9, 10, 11, 12]);
+  assert.equal(byHour.get(12)?.length, 1);
+  assert.equal(freeCount, 4);
 });

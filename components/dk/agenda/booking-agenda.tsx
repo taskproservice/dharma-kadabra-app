@@ -24,7 +24,7 @@ import { useCollaborators } from "@/lib/api-hooks";
 import { DK_IMAGES } from "@/components/dk/media";
 import { slotToISO, toLocalDateKey, useAgenda, workTemplateSlots } from "@/lib/use-agenda";
 import { AGENDABLE_SERVICES, type PublicCollaborator, type ServiceId } from "@/types/api";
-import { DkButton, DkPill, Kicker, SectionTitle, cx } from "@/components/dk/ui";
+import { DkButton, Kicker, SectionTitle, cx } from "@/components/dk/ui";
 import { ErrorState, Skeleton } from "@/components/dk/states";
 
 const MONTHS = [

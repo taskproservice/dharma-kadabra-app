@@ -7,9 +7,9 @@ export const dynamic = "force-dynamic";
 
 /**
  * Panel Colaboradores · /dashboard/agenda
- * - COLLABORATOR: solo ve SUS citas (assigneeId = su usuario) y administra su
- *   parrilla semanal de disponibilidad desde el mismo panel.
- * - ADMIN / ENGINEER: ven todas las citas y pueden asignar responsable.
+ * - COLLABORATOR: solo ve SUS citas (assigneeId = su usuario), puede crearlas
+ *   y administra su parrilla semanal de disponibilidad desde el mismo panel.
+ * - ADMIN / ENGINEER: ven todas las citas; ADMIN puede crear y asignar, ENGINEER no.
  */
 export default async function AgendaPage() {
   const staff = await getStaffPrincipal();

@@ -9,12 +9,9 @@ import {
   Eye,
   Facebook,
   Flame,
-  Globe,
   Heart,
-  ImageIcon,
   Instagram,
   MessageCircle,
-  Plus,
   Send,
   Share2,
   Sparkles,
@@ -137,7 +134,7 @@ export default function RedesClient({ metrics }: { metrics: RedesMetrics }) {
     setPosts([newPost, ...posts]);
     setContent("");
     setSuccessBanner(
-      `¡Publicación programada exitosamente para el ${scheduleDate} a las ${scheduleTime} hrs en ${platforms.join(" y ")}!`
+      `Borrador local agregado para el ${scheduleDate} a las ${scheduleTime} hrs en ${platforms.join(" y ")}. No se publicará automáticamente.`
     );
 
     setTimeout(() => {
@@ -245,10 +242,10 @@ export default function RedesClient({ metrics }: { metrics: RedesMetrics }) {
                 <div>
                   <CardTitle className="flex items-center gap-2 text-xl">
                     <Sparkles size={20} className="text-dk-oro-tinta" />
-                    Programar Publicación
+                    Preparar publicación
                   </CardTitle>
                   <CardDescription className="mt-1">
-                    Redacta el mensaje, selecciona plataformas conectadas y asigna fecha/hora de difusión.
+                    Redacta el mensaje y prepara un borrador local con fecha y plataformas. No se publica automáticamente.
                   </CardDescription>
                 </div>
                 <span className="rounded-full bg-dk-oro/20 px-3 py-1 text-xs font-medium text-dk-oro-tinta">
@@ -412,7 +409,7 @@ export default function RedesClient({ metrics }: { metrics: RedesMetrics }) {
                     className="h-11 gap-2 rounded-xl px-6 font-semibold"
                   >
                     <Send size={16} />
-                    Programar Publicación
+                    Guardar borrador local
                   </Button>
                 </div>
               </form>
@@ -421,11 +418,11 @@ export default function RedesClient({ metrics }: { metrics: RedesMetrics }) {
 
           {/* Cola de Publicaciones Programadas */}
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-semibold text-dk-cafe">
-                Cola de Publicaciones Programadas ({posts.length})
+                Cola de publicaciones de ejemplo ({posts.length})
               </h2>
-              <span className="text-xs text-dk-humo">Sincronización automática activa</span>
+              <span className="text-xs text-dk-humo">Borradores locales · sin publicación automática</span>
             </div>
 
             <div className="space-y-3">
@@ -467,7 +464,7 @@ export default function RedesClient({ metrics }: { metrics: RedesMetrics }) {
                       </span>
 
                       <span className="ml-auto rounded-full bg-[#f7ecd3] px-2 py-0.5 text-[10px] font-bold text-[#72520f]">
-                        En cola
+                        Borrador local
                       </span>
                     </div>
 

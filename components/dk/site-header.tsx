@@ -138,7 +138,7 @@ export function DkBrand({ compact = false }: { compact?: boolean }) {
         alt=""
         width={52}
         height={42}
-        className="h-[42px] w-[52px] object-contain"
+        className="h-[42px] w-[52px] shrink-0 object-contain"
         priority
       />
       <span className="leading-none">

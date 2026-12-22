@@ -221,7 +221,8 @@ export const API_PERMISSIONS: Record<ApiResource, Partial<Record<ApiAction, read
     // Gestión de usuarios del equipo (crear, asignar rol, activar/desactivar):
     // solo Administración e Ingeniería. La interfaz vive en el Panel Admin
     // (/dashboard/admin) y en el Panel Ingeniería (/dashboard/ingenieria).
-    // Ningún otro rol puede crear ni modificar cuentas.
+    // Ningún otro rol puede crear ni modificar cuentas ajenas. El nombre
+    // propio del equipo se permite por separado en PATCH /api/users/:id.
     GET: ["ADMIN", "ENGINEER"],
     POST: ["ADMIN", "ENGINEER"],
     PUT: ["ADMIN", "ENGINEER"],
@@ -250,6 +251,18 @@ export const API_PERMISSIONS: Record<ApiResource, Partial<Record<ApiAction, read
 
 export function canPerform(role: Role, resource: ApiResource, action: ApiAction): boolean {
   return API_PERMISSIONS[resource]?.[action]?.includes(role) ?? false;
+}
+
+/** Solo el equipo puede editar su propio nombre; nunca rol, estado ni otra cuenta. */
+export function canEditOwnStaffName(
+  principal: { kind: "staff" | "customer"; id: string; role: Role } | null,
+  targetId: string,
+  fields: unknown,
+): boolean {
+  if (!principal || principal.kind !== "staff" || principal.role === "CLIENT" || principal.id !== targetId) return false;
+  if (typeof fields !== "object" || fields === null || Array.isArray(fields)) return false;
+  const data = fields as Record<string, unknown>;
+  return Object.keys(data).length === 1 && typeof data.name === "string";
 }
 
 /** Cookie (solo UI) con la que una ADMIN previsualiza el dashboard como otro rol. */

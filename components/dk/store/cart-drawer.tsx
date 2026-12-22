@@ -96,7 +96,7 @@ export function DkCartDrawer() {
                   sigues mirando.
                 </p>
                 <Link
-                  href="/tienda#piezas"
+                  href="/tienda#coleccion"
                   onClick={() => setOpen(false)}
                   className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full border border-dk-tinta bg-dk-tinta px-6 text-[10px] font-semibold uppercase tracking-[.2em] text-dk-crema transition hover:bg-[#3a2d27]"
                 >

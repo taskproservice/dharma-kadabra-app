@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Flame } from "lucide-react";
 import { DashboardSidebar } from "./dashboard-sidebar";
 import { DashboardTopbar } from "./dashboard-topbar";
-import type { Role } from "../../lib/rbac-config";
+import { isRouteAllowedForRole, type Role } from "../../lib/rbac-config";
 import { usePathname } from "next/navigation";
 
 /**
@@ -77,7 +77,7 @@ export function DashboardShell({
       </div>
 
       {/* Acceso flotante al asistente Cozy del Dashboard (oculto si ya estamos en /dashboard/cozy) */}
-      {pathname !== "/dashboard/cozy" && (
+      {pathname !== "/dashboard/cozy" && isRouteAllowedForRole(currentRole, "/dashboard/cozy") && (
         <Link
           href="/dashboard/cozy"
           aria-label="Abrir asistente Cozy"

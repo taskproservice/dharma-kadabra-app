@@ -19,7 +19,7 @@ async function loadAdminData(): Promise<{ kpis: AdminKpis; users: StaffUser[] }>
     const monthStart = new Date(now.getTime() - 29 * 24 * 60 * 60 * 1000);
     const weekEnd = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
 
-    const [monthPurchases, weekAppointments, lowStockRows, userRows] = await Promise.all([
+    const [monthPurchases, weekAppointments, lowStockRows, lowStockCount, userRows] = await Promise.all([
       prisma.purchase.findMany({ where: { purchasedAt: { gte: monthStart } }, include: { product: true } }),
       prisma.appointment.count({ where: { date: { gte: now, lte: weekEnd } } }),
       prisma.product.findMany({
@@ -28,6 +28,7 @@ async function loadAdminData(): Promise<{ kpis: AdminKpis; users: StaffUser[] }>
         select: { id: true, name: true, stock: true },
         take: 5,
       }),
+      prisma.product.count({ where: { stock: { lte: 5 } } }),
       prisma.user.findMany({
         orderBy: [{ active: "desc" }, { createdAt: "desc" }],
         select: { id: true, name: true, email: true, role: true, active: true, createdAt: true },
@@ -40,7 +41,7 @@ async function loadAdminData(): Promise<{ kpis: AdminKpis; users: StaffUser[] }>
       kpis: {
         monthRevenue,
         weekAppointments,
-        lowStockCount: lowStockRows.length,
+        lowStockCount,
         lowStock: lowStockRows.map((row) => ({ id: row.id, name: row.name, stock: row.stock })),
       },
       users: userRows.map((row) => ({

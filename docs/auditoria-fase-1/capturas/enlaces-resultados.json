@@ -1,0 +1,81 @@
+{
+  "routes": [
+    {
+      "route": "/lecturas",
+      "status": 200,
+      "location": null
+    },
+    {
+      "route": "/lecturas/akashicos",
+      "status": 200,
+      "location": null
+    },
+    {
+      "route": "/lecturas/runas",
+      "status": 200,
+      "location": null
+    },
+    {
+      "route": "/servicios/runas",
+      "status": 200,
+      "location": null
+    },
+    {
+      "route": "/registros-akashicos",
+      "status": 200,
+      "location": null
+    },
+    {
+      "route": "/equipo",
+      "status": 200,
+      "location": null
+    },
+    {
+      "route": "/mi-cuenta",
+      "status": 200,
+      "location": null
+    },
+    {
+      "route": "/aviso-de-privacidad",
+      "status": 200,
+      "location": null
+    },
+    {
+      "route": "/terminos-y-condiciones",
+      "status": 200,
+      "location": null
+    },
+    {
+      "route": "/politica-de-envios",
+      "status": 200,
+      "location": null
+    }
+  ],
+  "actions": [
+    {
+      "check": "anclas home",
+      "anchors": [
+        {
+          "href": "#paola",
+          "text": "Quiénes somos",
+          "exists": true
+        },
+        {
+          "href": "#rituales",
+          "text": "Ver próximos rituales",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "check": "clic Ver próximos rituales",
+      "hash": "#rituales"
+    },
+    {
+      "check": "carrito vacío → colección",
+      "href": "/tienda#coleccion",
+      "destinationExists": true,
+      "closed": true
+    }
+  ]
+}
