@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-22T02:23:40.503Z",
+  "fecha": "2026-12-22T02:55:46.706Z",
   "base": "http://localhost:3000",
   "capturas": [
     {
@@ -44,7 +44,7 @@
           "poster": "/media/limpieza/hogar.jpg",
           "oculto": false,
           "paused": false,
-          "currentTime": 5.25,
+          "currentTime": 4.72,
           "readyState": 4,
           "dimensiones": "1280x720",
           "muted": true,
@@ -89,7 +89,7 @@
         "tipo": "video",
         "src": "/media/limpieza/hogar.mp4",
         "paused": false,
-        "currentTime": 5.25
+        "currentTime": 4.72
       },
       "postersDistintos": [
         "/media/limpieza/hogar.jpg",
@@ -104,6 +104,10 @@
       "imgsFallback": [],
       "canvasEnSeccion": 0,
       "pseudoBeforeContenido": "none",
+      "pseudoAfterContenido": "none",
+      "pseudoBeforeMedia": "none",
+      "pseudoAfterMedia": "none",
+      "transformOriginMedia": "295.109px 221.328px",
       "estiloContenedor": {
         "position": "relative",
         "overflow": "hidden",
@@ -138,7 +142,18 @@
         "Armonizamos la energía del hogar",
         "Soltamos lo que ya pesa",
         "Recupera una sensación de calma"
-      ]
+      ],
+      "bandaCrema": {
+        "izquierda": {
+          "cremaPct": 0,
+          "desviacion": 21.7
+        },
+        "centro": {
+          "cremaPct": 0,
+          "desviacion": 35.9
+        },
+        "detectada": false
+      }
     },
     "Empresa-1440": {
       "tab": "Empresa",
@@ -150,7 +165,7 @@
           "poster": "/media/limpieza/hogar.jpg",
           "oculto": true,
           "paused": true,
-          "currentTime": 1.99,
+          "currentTime": 5.61,
           "readyState": 4,
           "dimensiones": "1280x720",
           "muted": true,
@@ -165,7 +180,7 @@
           "poster": "/media/limpieza/empresa.jpg",
           "oculto": false,
           "paused": false,
-          "currentTime": 0.67,
+          "currentTime": 0.7,
           "readyState": 4,
           "dimensiones": "1280x720",
           "muted": true,
@@ -195,7 +210,7 @@
         "tipo": "video",
         "src": "/media/limpieza/empresa.mp4",
         "paused": false,
-        "currentTime": 0.67
+        "currentTime": 0.7
       },
       "postersDistintos": [
         "/media/limpieza/hogar.jpg",
@@ -210,6 +225,10 @@
       "imgsFallback": [],
       "canvasEnSeccion": 0,
       "pseudoBeforeContenido": "none",
+      "pseudoAfterContenido": "none",
+      "pseudoBeforeMedia": "none",
+      "pseudoAfterMedia": "none",
+      "transformOriginMedia": "295.109px 221.328px",
       "estiloContenedor": {
         "position": "relative",
         "overflow": "hidden",
@@ -244,7 +263,18 @@
         "Para oficinas, locales y equipos",
         "Armonizamos el espacio de trabajo",
         "Acompañamos un nuevo comienzo"
-      ]
+      ],
+      "bandaCrema": {
+        "izquierda": {
+          "cremaPct": 0.5,
+          "desviacion": 42.1
+        },
+        "centro": {
+          "cremaPct": 6.2,
+          "desviacion": 45.1
+        },
+        "detectada": false
+      }
     },
     "Personal-1440": {
       "tab": "Personal",
@@ -256,7 +286,7 @@
           "poster": "/media/limpieza/hogar.jpg",
           "oculto": true,
           "paused": true,
-          "currentTime": 1.99,
+          "currentTime": 5.61,
           "readyState": 4,
           "dimensiones": "1280x720",
           "muted": true,
@@ -271,7 +301,7 @@
           "poster": "/media/limpieza/empresa.jpg",
           "oculto": true,
           "paused": true,
-          "currentTime": 5.75,
+          "currentTime": 2.54,
           "readyState": 4,
           "dimensiones": "1280x720",
           "muted": true,
@@ -286,7 +316,7 @@
           "poster": "/media/limpieza/personal.jpg",
           "oculto": false,
           "paused": false,
-          "currentTime": 1.06,
+          "currentTime": 0.73,
           "readyState": 4,
           "dimensiones": "1280x720",
           "muted": true,
@@ -301,7 +331,7 @@
         "tipo": "video",
         "src": "/media/limpieza/personal.mp4",
         "paused": false,
-        "currentTime": 1.06
+        "currentTime": 0.73
       },
       "postersDistintos": [
         "/media/limpieza/hogar.jpg",
@@ -316,6 +346,10 @@
       "imgsFallback": [],
       "canvasEnSeccion": 0,
       "pseudoBeforeContenido": "none",
+      "pseudoAfterContenido": "none",
+      "pseudoBeforeMedia": "none",
+      "pseudoAfterMedia": "none",
+      "transformOriginMedia": "295.109px 221.328px",
       "estiloContenedor": {
         "position": "relative",
         "overflow": "hidden",
@@ -350,7 +384,18 @@
         "Acompañamiento para una limpieza personal",
         "Un momento para soltar cargas",
         "Una pauta sencilla para sostener la calma"
-      ]
+      ],
+      "bandaCrema": {
+        "izquierda": {
+          "cremaPct": 0.1,
+          "desviacion": 44.3
+        },
+        "centro": {
+          "cremaPct": 0,
+          "desviacion": 39.2
+        },
+        "detectada": false
+      }
     },
     "pausa-fuera-pantalla-1440": {
       "paused": true
@@ -365,7 +410,7 @@
           "poster": "/media/limpieza/hogar.jpg",
           "oculto": false,
           "paused": false,
-          "currentTime": 2.83,
+          "currentTime": 2.85,
           "readyState": 4,
           "dimensiones": "1280x720",
           "muted": true,
@@ -410,7 +455,7 @@
         "tipo": "video",
         "src": "/media/limpieza/hogar.mp4",
         "paused": false,
-        "currentTime": 2.83
+        "currentTime": 2.85
       },
       "postersDistintos": [
         "/media/limpieza/hogar.jpg",
@@ -425,6 +470,10 @@
       "imgsFallback": [],
       "canvasEnSeccion": 0,
       "pseudoBeforeContenido": "none",
+      "pseudoAfterContenido": "none",
+      "pseudoBeforeMedia": "none",
+      "pseudoAfterMedia": "none",
+      "transformOriginMedia": "170px 127.5px",
       "estiloContenedor": {
         "position": "relative",
         "overflow": "hidden",
@@ -459,7 +508,18 @@
         "Armonizamos la energía del hogar",
         "Soltamos lo que ya pesa",
         "Recupera una sensación de calma"
-      ]
+      ],
+      "bandaCrema": {
+        "izquierda": {
+          "cremaPct": 0,
+          "desviacion": 21.1
+        },
+        "centro": {
+          "cremaPct": 0.3,
+          "desviacion": 45
+        },
+        "detectada": false
+      }
     },
     "Empresa-390": {
       "tab": "Empresa",
@@ -471,7 +531,7 @@
           "poster": "/media/limpieza/hogar.jpg",
           "oculto": true,
           "paused": true,
-          "currentTime": 4.86,
+          "currentTime": 7.47,
           "readyState": 4,
           "dimensiones": "1280x720",
           "muted": true,
@@ -486,7 +546,7 @@
           "poster": "/media/limpieza/empresa.jpg",
           "oculto": false,
           "paused": false,
-          "currentTime": 0.69,
+          "currentTime": 0.7,
           "readyState": 4,
           "dimensiones": "1280x720",
           "muted": true,
@@ -516,7 +576,7 @@
         "tipo": "video",
         "src": "/media/limpieza/empresa.mp4",
         "paused": false,
-        "currentTime": 0.69
+        "currentTime": 0.7
       },
       "postersDistintos": [
         "/media/limpieza/hogar.jpg",
@@ -531,6 +591,10 @@
       "imgsFallback": [],
       "canvasEnSeccion": 0,
       "pseudoBeforeContenido": "none",
+      "pseudoAfterContenido": "none",
+      "pseudoBeforeMedia": "none",
+      "pseudoAfterMedia": "none",
+      "transformOriginMedia": "170px 127.5px",
       "estiloContenedor": {
         "position": "relative",
         "overflow": "hidden",
@@ -565,7 +629,18 @@
         "Para oficinas, locales y equipos",
         "Armonizamos el espacio de trabajo",
         "Acompañamos un nuevo comienzo"
-      ]
+      ],
+      "bandaCrema": {
+        "izquierda": {
+          "cremaPct": 0.6,
+          "desviacion": 42.6
+        },
+        "centro": {
+          "cremaPct": 1.9,
+          "desviacion": 48.4
+        },
+        "detectada": false
+      }
     },
     "Personal-390": {
       "tab": "Personal",
@@ -577,7 +652,7 @@
           "poster": "/media/limpieza/hogar.jpg",
           "oculto": true,
           "paused": true,
-          "currentTime": 4.86,
+          "currentTime": 7.47,
           "readyState": 4,
           "dimensiones": "1280x720",
           "muted": true,
@@ -592,7 +667,7 @@
           "poster": "/media/limpieza/empresa.jpg",
           "oculto": true,
           "paused": true,
-          "currentTime": 3.78,
+          "currentTime": 7.75,
           "readyState": 4,
           "dimensiones": "1280x720",
           "muted": true,
@@ -607,7 +682,7 @@
           "poster": "/media/limpieza/personal.jpg",
           "oculto": false,
           "paused": false,
-          "currentTime": 0.66,
+          "currentTime": 0.7,
           "readyState": 4,
           "dimensiones": "1280x720",
           "muted": true,
@@ -622,7 +697,7 @@
         "tipo": "video",
         "src": "/media/limpieza/personal.mp4",
         "paused": false,
-        "currentTime": 0.66
+        "currentTime": 0.7
       },
       "postersDistintos": [
         "/media/limpieza/hogar.jpg",
@@ -637,6 +712,10 @@
       "imgsFallback": [],
       "canvasEnSeccion": 0,
       "pseudoBeforeContenido": "none",
+      "pseudoAfterContenido": "none",
+      "pseudoBeforeMedia": "none",
+      "pseudoAfterMedia": "none",
+      "transformOriginMedia": "170px 127.5px",
       "estiloContenedor": {
         "position": "relative",
         "overflow": "hidden",
@@ -671,7 +750,18 @@
         "Acompañamiento para una limpieza personal",
         "Un momento para soltar cargas",
         "Una pauta sencilla para sostener la calma"
-      ]
+      ],
+      "bandaCrema": {
+        "izquierda": {
+          "cremaPct": 0.2,
+          "desviacion": 45.5
+        },
+        "centro": {
+          "cremaPct": 0.2,
+          "desviacion": 35
+        },
+        "detectada": false
+      }
     },
     "pausa-fuera-pantalla-390": {
       "paused": true
@@ -697,6 +787,7 @@
     },
     "tresVideosDistintos": true,
     "tresPostersDistintos": true,
+    "bandasCremaDetectadas": 0,
     "capturas": 6,
     "errores": []
   }
