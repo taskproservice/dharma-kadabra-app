@@ -5,3 +5,9 @@
 `tienda-360-preview.html` es el previo de la Tienda 360, archivado como referencia de diseño para los percheros, el probador WebGL y las secciones «A medida» y «Amuletos».
 
 Es solo documentación de referencia; no forma parte de la tienda ni del código de producción.
+
+## Colaboradores · Danilo Contreras
+
+**Fecha de incorporación:** 2026-12-22
+
+`colaboradores/danilo-contreras.md` es el documento que entregó el cliente para la landing del ingeniero Danilo Contreras: configuración, textos, el componente de página y su `landing.css`. La página publicada en `/colaboradores/danilo-contreras` toma de ahí los textos; los tokens, las rutas y la cabecera del documento se ajustaron a los del sitio.

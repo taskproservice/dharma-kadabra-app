@@ -46,6 +46,7 @@ import { FadeToBlackLink } from "@/components/home/fade-to-black-link";
 import { ChakrasSection } from "@/components/home/chakras-section";
 import { CicloLunar } from "@/components/home/ciclo-lunar";
 import { collaborators as fallbackTeam } from "@/lib/data/collaborators";
+import { danilo } from "@/lib/data/danilo-contreras";
 import { lecturaHref, services } from "@/lib/data/services";
 
 /* -------------------------------------------------------------------------- */
@@ -121,6 +122,7 @@ export default function HomePage() {
           <Rituals />
           <Services />
           <Team />
+          <Colaboradores />
           <Pillars />
           <Benefits />
           <Closing />
@@ -413,6 +415,55 @@ function avatarFor(name: string): string {
     paola: DK_IMAGES.paola,
   };
   return map[key] ?? DK_IMAGES.paola;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Colaboradores con landing propia                                          */
+/* -------------------------------------------------------------------------- */
+
+/** Sin margen superior: se lee como continuación del equipo. */
+function Colaboradores() {
+  return (
+    <DkSection id="espacios" className="pt-0">
+      <DkContainer>
+        <h2 data-dk="aparece" className="font-serif text-[clamp(22px,2.8vw,32px)]">
+          Colaboradores
+        </h2>
+        <article
+          data-dk="aparece tarjeta"
+          className="mt-6 grid overflow-hidden rounded-[28px] border border-dk-linea bg-white/60 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]"
+        >
+          {/* La foto es de cuerpo entero: se acerca para que se le vea la cara. */}
+          <div className="relative aspect-square overflow-hidden md:aspect-auto md:min-h-[420px]">
+            <Image
+              {...danilo.foto}
+              alt={danilo.foto.alt}
+              sizes="(max-width: 767px) 170vw, 760px"
+              className="absolute inset-0 h-full w-full origin-[54%_0] object-cover object-top [transform:scale(1.7)] md:[transform:scale(1.4)]"
+            />
+          </div>
+          <div className="self-center p-[clamp(24px,4vw,60px)]">
+            <h3 className="font-serif text-[clamp(30px,3.6vw,48px)] leading-[1.08] text-dk-oro-tinta">
+              {danilo.nombre}
+            </h3>
+            <p className="mt-3 font-serif text-[clamp(17px,1.6vw,21px)] italic leading-snug text-dk-oro-tinta">
+              {danilo.especialidad}
+            </p>
+            <p className="mt-4 max-w-[46ch] text-[15px] leading-relaxed text-dk-humo">{danilo.entrada}</p>
+            <DkButtonLink
+              href={danilo.ruta}
+              variant="gold"
+              dataDk="iman"
+              className="mt-7 focus-visible:outline-dk-oro-tinta!"
+            >
+              Ver su espacio<span className="sr-only"> de {danilo.nombre}</span>{" "}
+              <span aria-hidden="true">→</span>
+            </DkButtonLink>
+          </div>
+        </article>
+      </DkContainer>
+    </DkSection>
+  );
 }
 
 /* -------------------------------------------------------------------------- */
