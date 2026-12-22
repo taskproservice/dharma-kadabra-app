@@ -1,0 +1,703 @@
+{
+  "fecha": "2026-12-22T02:23:40.503Z",
+  "base": "http://localhost:3000",
+  "capturas": [
+    {
+      "tab": "Hogar",
+      "width": 1440,
+      "archivo": "docs/reviews/limpieza-videos/hogar-1440.png"
+    },
+    {
+      "tab": "Empresa",
+      "width": 1440,
+      "archivo": "docs/reviews/limpieza-videos/empresa-1440.png"
+    },
+    {
+      "tab": "Personal",
+      "width": 1440,
+      "archivo": "docs/reviews/limpieza-videos/personal-1440.png"
+    },
+    {
+      "tab": "Hogar",
+      "width": 390,
+      "archivo": "docs/reviews/limpieza-videos/hogar-390.png"
+    },
+    {
+      "tab": "Empresa",
+      "width": 390,
+      "archivo": "docs/reviews/limpieza-videos/empresa-390.png"
+    },
+    {
+      "tab": "Personal",
+      "width": 390,
+      "archivo": "docs/reviews/limpieza-videos/personal-390.png"
+    }
+  ],
+  "verificaciones": {
+    "Hogar-1440": {
+      "tab": "Hogar",
+      "tabSeleccionado": "Hogar",
+      "panelLabelledBy": "limpieza-tab-0",
+      "videosEnSeccion": [
+        {
+          "src": "/media/limpieza/hogar.mp4",
+          "poster": "/media/limpieza/hogar.jpg",
+          "oculto": false,
+          "paused": false,
+          "currentTime": 5.25,
+          "readyState": 4,
+          "dimensiones": "1280x720",
+          "muted": true,
+          "loop": true,
+          "playsInline": true,
+          "preload": "metadata",
+          "posterAtributo": true,
+          "error": null
+        },
+        {
+          "src": "/media/limpieza/empresa.mp4",
+          "poster": "/media/limpieza/empresa.jpg",
+          "oculto": true,
+          "paused": true,
+          "currentTime": 0,
+          "readyState": 4,
+          "dimensiones": "1280x720",
+          "muted": true,
+          "loop": true,
+          "playsInline": true,
+          "preload": "metadata",
+          "posterAtributo": true,
+          "error": null
+        },
+        {
+          "src": "/media/limpieza/personal.mp4",
+          "poster": "/media/limpieza/personal.jpg",
+          "oculto": true,
+          "paused": true,
+          "currentTime": 0,
+          "readyState": 4,
+          "dimensiones": "1280x720",
+          "muted": true,
+          "loop": true,
+          "playsInline": true,
+          "preload": "metadata",
+          "posterAtributo": true,
+          "error": null
+        }
+      ],
+      "mediaActiva": {
+        "tipo": "video",
+        "src": "/media/limpieza/hogar.mp4",
+        "paused": false,
+        "currentTime": 5.25
+      },
+      "postersDistintos": [
+        "/media/limpieza/hogar.jpg",
+        "/media/limpieza/empresa.jpg",
+        "/media/limpieza/personal.jpg"
+      ],
+      "srcsDistintos": [
+        "/media/limpieza/hogar.mp4",
+        "/media/limpieza/empresa.mp4",
+        "/media/limpieza/personal.mp4"
+      ],
+      "imgsFallback": [],
+      "canvasEnSeccion": 0,
+      "pseudoBeforeContenido": "none",
+      "estiloContenedor": {
+        "position": "relative",
+        "overflow": "hidden",
+        "overflowX": "hidden",
+        "overflowY": "hidden",
+        "aspectRatio": "4 / 3",
+        "borderRadius": "20px",
+        "background": "rgb(38, 27, 20)",
+        "width": "590.219px",
+        "transform": "none"
+      },
+      "estiloMedia": {
+        "position": "absolute",
+        "inset": "0px 0px 0px 0px",
+        "width": "590.219px",
+        "height": "442.656px",
+        "objectFit": "cover",
+        "display": "block",
+        "transform": "none"
+      },
+      "scrollHorizontal": false,
+      "anchoVentana": 1440,
+      "tituloPanel": "Que vuelva a sentirse tuyo",
+      "cta": "CONTÁCTAME",
+      "aviso": true,
+      "proceso": [
+        "Escuchamos",
+        "Limpiamos",
+        "Cerramos"
+      ],
+      "bullets": [
+        "Armonizamos la energía del hogar",
+        "Soltamos lo que ya pesa",
+        "Recupera una sensación de calma"
+      ]
+    },
+    "Empresa-1440": {
+      "tab": "Empresa",
+      "tabSeleccionado": "Empresa",
+      "panelLabelledBy": "limpieza-tab-1",
+      "videosEnSeccion": [
+        {
+          "src": "/media/limpieza/hogar.mp4",
+          "poster": "/media/limpieza/hogar.jpg",
+          "oculto": true,
+          "paused": true,
+          "currentTime": 1.99,
+          "readyState": 4,
+          "dimensiones": "1280x720",
+          "muted": true,
+          "loop": true,
+          "playsInline": true,
+          "preload": "metadata",
+          "posterAtributo": true,
+          "error": null
+        },
+        {
+          "src": "/media/limpieza/empresa.mp4",
+          "poster": "/media/limpieza/empresa.jpg",
+          "oculto": false,
+          "paused": false,
+          "currentTime": 0.67,
+          "readyState": 4,
+          "dimensiones": "1280x720",
+          "muted": true,
+          "loop": true,
+          "playsInline": true,
+          "preload": "metadata",
+          "posterAtributo": true,
+          "error": null
+        },
+        {
+          "src": "/media/limpieza/personal.mp4",
+          "poster": "/media/limpieza/personal.jpg",
+          "oculto": true,
+          "paused": true,
+          "currentTime": 0,
+          "readyState": 4,
+          "dimensiones": "1280x720",
+          "muted": true,
+          "loop": true,
+          "playsInline": true,
+          "preload": "metadata",
+          "posterAtributo": true,
+          "error": null
+        }
+      ],
+      "mediaActiva": {
+        "tipo": "video",
+        "src": "/media/limpieza/empresa.mp4",
+        "paused": false,
+        "currentTime": 0.67
+      },
+      "postersDistintos": [
+        "/media/limpieza/hogar.jpg",
+        "/media/limpieza/empresa.jpg",
+        "/media/limpieza/personal.jpg"
+      ],
+      "srcsDistintos": [
+        "/media/limpieza/hogar.mp4",
+        "/media/limpieza/empresa.mp4",
+        "/media/limpieza/personal.mp4"
+      ],
+      "imgsFallback": [],
+      "canvasEnSeccion": 0,
+      "pseudoBeforeContenido": "none",
+      "estiloContenedor": {
+        "position": "relative",
+        "overflow": "hidden",
+        "overflowX": "hidden",
+        "overflowY": "hidden",
+        "aspectRatio": "4 / 3",
+        "borderRadius": "20px",
+        "background": "rgb(38, 27, 20)",
+        "width": "590.219px",
+        "transform": "none"
+      },
+      "estiloMedia": {
+        "position": "absolute",
+        "inset": "0px 0px 0px 0px",
+        "width": "590.219px",
+        "height": "442.656px",
+        "objectFit": "cover",
+        "display": "block",
+        "transform": "none"
+      },
+      "scrollHorizontal": false,
+      "anchoVentana": 1440,
+      "tituloPanel": "Calma y foco en tu espacio",
+      "cta": "CONTÁCTAME",
+      "aviso": true,
+      "proceso": [
+        "Escuchamos",
+        "Limpiamos",
+        "Cerramos"
+      ],
+      "bullets": [
+        "Para oficinas, locales y equipos",
+        "Armonizamos el espacio de trabajo",
+        "Acompañamos un nuevo comienzo"
+      ]
+    },
+    "Personal-1440": {
+      "tab": "Personal",
+      "tabSeleccionado": "Personal",
+      "panelLabelledBy": "limpieza-tab-2",
+      "videosEnSeccion": [
+        {
+          "src": "/media/limpieza/hogar.mp4",
+          "poster": "/media/limpieza/hogar.jpg",
+          "oculto": true,
+          "paused": true,
+          "currentTime": 1.99,
+          "readyState": 4,
+          "dimensiones": "1280x720",
+          "muted": true,
+          "loop": true,
+          "playsInline": true,
+          "preload": "metadata",
+          "posterAtributo": true,
+          "error": null
+        },
+        {
+          "src": "/media/limpieza/empresa.mp4",
+          "poster": "/media/limpieza/empresa.jpg",
+          "oculto": true,
+          "paused": true,
+          "currentTime": 5.75,
+          "readyState": 4,
+          "dimensiones": "1280x720",
+          "muted": true,
+          "loop": true,
+          "playsInline": true,
+          "preload": "metadata",
+          "posterAtributo": true,
+          "error": null
+        },
+        {
+          "src": "/media/limpieza/personal.mp4",
+          "poster": "/media/limpieza/personal.jpg",
+          "oculto": false,
+          "paused": false,
+          "currentTime": 1.06,
+          "readyState": 4,
+          "dimensiones": "1280x720",
+          "muted": true,
+          "loop": true,
+          "playsInline": true,
+          "preload": "metadata",
+          "posterAtributo": true,
+          "error": null
+        }
+      ],
+      "mediaActiva": {
+        "tipo": "video",
+        "src": "/media/limpieza/personal.mp4",
+        "paused": false,
+        "currentTime": 1.06
+      },
+      "postersDistintos": [
+        "/media/limpieza/hogar.jpg",
+        "/media/limpieza/empresa.jpg",
+        "/media/limpieza/personal.jpg"
+      ],
+      "srcsDistintos": [
+        "/media/limpieza/hogar.mp4",
+        "/media/limpieza/empresa.mp4",
+        "/media/limpieza/personal.mp4"
+      ],
+      "imgsFallback": [],
+      "canvasEnSeccion": 0,
+      "pseudoBeforeContenido": "none",
+      "estiloContenedor": {
+        "position": "relative",
+        "overflow": "hidden",
+        "overflowX": "hidden",
+        "overflowY": "hidden",
+        "aspectRatio": "4 / 3",
+        "borderRadius": "20px",
+        "background": "rgb(38, 27, 20)",
+        "width": "590.219px",
+        "transform": "none"
+      },
+      "estiloMedia": {
+        "position": "absolute",
+        "inset": "0px 0px 0px 0px",
+        "width": "590.219px",
+        "height": "442.656px",
+        "objectFit": "cover",
+        "display": "block",
+        "transform": "none"
+      },
+      "scrollHorizontal": false,
+      "anchoVentana": 1440,
+      "tituloPanel": "Volver a empezar contigo",
+      "cta": "CONTÁCTAME",
+      "aviso": true,
+      "proceso": [
+        "Escuchamos",
+        "Limpiamos",
+        "Cerramos"
+      ],
+      "bullets": [
+        "Acompañamiento para una limpieza personal",
+        "Un momento para soltar cargas",
+        "Una pauta sencilla para sostener la calma"
+      ]
+    },
+    "pausa-fuera-pantalla-1440": {
+      "paused": true
+    },
+    "Hogar-390": {
+      "tab": "Hogar",
+      "tabSeleccionado": "Hogar",
+      "panelLabelledBy": "limpieza-tab-0",
+      "videosEnSeccion": [
+        {
+          "src": "/media/limpieza/hogar.mp4",
+          "poster": "/media/limpieza/hogar.jpg",
+          "oculto": false,
+          "paused": false,
+          "currentTime": 2.83,
+          "readyState": 4,
+          "dimensiones": "1280x720",
+          "muted": true,
+          "loop": true,
+          "playsInline": true,
+          "preload": "metadata",
+          "posterAtributo": true,
+          "error": null
+        },
+        {
+          "src": "/media/limpieza/empresa.mp4",
+          "poster": "/media/limpieza/empresa.jpg",
+          "oculto": true,
+          "paused": true,
+          "currentTime": 0,
+          "readyState": 4,
+          "dimensiones": "1280x720",
+          "muted": true,
+          "loop": true,
+          "playsInline": true,
+          "preload": "metadata",
+          "posterAtributo": true,
+          "error": null
+        },
+        {
+          "src": "/media/limpieza/personal.mp4",
+          "poster": "/media/limpieza/personal.jpg",
+          "oculto": true,
+          "paused": true,
+          "currentTime": 0,
+          "readyState": 4,
+          "dimensiones": "1280x720",
+          "muted": true,
+          "loop": true,
+          "playsInline": true,
+          "preload": "metadata",
+          "posterAtributo": true,
+          "error": null
+        }
+      ],
+      "mediaActiva": {
+        "tipo": "video",
+        "src": "/media/limpieza/hogar.mp4",
+        "paused": false,
+        "currentTime": 2.83
+      },
+      "postersDistintos": [
+        "/media/limpieza/hogar.jpg",
+        "/media/limpieza/empresa.jpg",
+        "/media/limpieza/personal.jpg"
+      ],
+      "srcsDistintos": [
+        "/media/limpieza/hogar.mp4",
+        "/media/limpieza/empresa.mp4",
+        "/media/limpieza/personal.mp4"
+      ],
+      "imgsFallback": [],
+      "canvasEnSeccion": 0,
+      "pseudoBeforeContenido": "none",
+      "estiloContenedor": {
+        "position": "relative",
+        "overflow": "hidden",
+        "overflowX": "hidden",
+        "overflowY": "hidden",
+        "aspectRatio": "4 / 3",
+        "borderRadius": "20px",
+        "background": "rgb(38, 27, 20)",
+        "width": "340px",
+        "transform": "none"
+      },
+      "estiloMedia": {
+        "position": "absolute",
+        "inset": "0px 0px 0px 0px",
+        "width": "340px",
+        "height": "255px",
+        "objectFit": "cover",
+        "display": "block",
+        "transform": "none"
+      },
+      "scrollHorizontal": false,
+      "anchoVentana": 390,
+      "tituloPanel": "Que vuelva a sentirse tuyo",
+      "cta": "CONTÁCTAME",
+      "aviso": true,
+      "proceso": [
+        "Escuchamos",
+        "Limpiamos",
+        "Cerramos"
+      ],
+      "bullets": [
+        "Armonizamos la energía del hogar",
+        "Soltamos lo que ya pesa",
+        "Recupera una sensación de calma"
+      ]
+    },
+    "Empresa-390": {
+      "tab": "Empresa",
+      "tabSeleccionado": "Empresa",
+      "panelLabelledBy": "limpieza-tab-1",
+      "videosEnSeccion": [
+        {
+          "src": "/media/limpieza/hogar.mp4",
+          "poster": "/media/limpieza/hogar.jpg",
+          "oculto": true,
+          "paused": true,
+          "currentTime": 4.86,
+          "readyState": 4,
+          "dimensiones": "1280x720",
+          "muted": true,
+          "loop": true,
+          "playsInline": true,
+          "preload": "metadata",
+          "posterAtributo": true,
+          "error": null
+        },
+        {
+          "src": "/media/limpieza/empresa.mp4",
+          "poster": "/media/limpieza/empresa.jpg",
+          "oculto": false,
+          "paused": false,
+          "currentTime": 0.69,
+          "readyState": 4,
+          "dimensiones": "1280x720",
+          "muted": true,
+          "loop": true,
+          "playsInline": true,
+          "preload": "metadata",
+          "posterAtributo": true,
+          "error": null
+        },
+        {
+          "src": "/media/limpieza/personal.mp4",
+          "poster": "/media/limpieza/personal.jpg",
+          "oculto": true,
+          "paused": true,
+          "currentTime": 0,
+          "readyState": 4,
+          "dimensiones": "1280x720",
+          "muted": true,
+          "loop": true,
+          "playsInline": true,
+          "preload": "metadata",
+          "posterAtributo": true,
+          "error": null
+        }
+      ],
+      "mediaActiva": {
+        "tipo": "video",
+        "src": "/media/limpieza/empresa.mp4",
+        "paused": false,
+        "currentTime": 0.69
+      },
+      "postersDistintos": [
+        "/media/limpieza/hogar.jpg",
+        "/media/limpieza/empresa.jpg",
+        "/media/limpieza/personal.jpg"
+      ],
+      "srcsDistintos": [
+        "/media/limpieza/hogar.mp4",
+        "/media/limpieza/empresa.mp4",
+        "/media/limpieza/personal.mp4"
+      ],
+      "imgsFallback": [],
+      "canvasEnSeccion": 0,
+      "pseudoBeforeContenido": "none",
+      "estiloContenedor": {
+        "position": "relative",
+        "overflow": "hidden",
+        "overflowX": "hidden",
+        "overflowY": "hidden",
+        "aspectRatio": "4 / 3",
+        "borderRadius": "20px",
+        "background": "rgb(38, 27, 20)",
+        "width": "340px",
+        "transform": "none"
+      },
+      "estiloMedia": {
+        "position": "absolute",
+        "inset": "0px 0px 0px 0px",
+        "width": "340px",
+        "height": "255px",
+        "objectFit": "cover",
+        "display": "block",
+        "transform": "none"
+      },
+      "scrollHorizontal": false,
+      "anchoVentana": 390,
+      "tituloPanel": "Calma y foco en tu espacio",
+      "cta": "CONTÁCTAME",
+      "aviso": true,
+      "proceso": [
+        "Escuchamos",
+        "Limpiamos",
+        "Cerramos"
+      ],
+      "bullets": [
+        "Para oficinas, locales y equipos",
+        "Armonizamos el espacio de trabajo",
+        "Acompañamos un nuevo comienzo"
+      ]
+    },
+    "Personal-390": {
+      "tab": "Personal",
+      "tabSeleccionado": "Personal",
+      "panelLabelledBy": "limpieza-tab-2",
+      "videosEnSeccion": [
+        {
+          "src": "/media/limpieza/hogar.mp4",
+          "poster": "/media/limpieza/hogar.jpg",
+          "oculto": true,
+          "paused": true,
+          "currentTime": 4.86,
+          "readyState": 4,
+          "dimensiones": "1280x720",
+          "muted": true,
+          "loop": true,
+          "playsInline": true,
+          "preload": "metadata",
+          "posterAtributo": true,
+          "error": null
+        },
+        {
+          "src": "/media/limpieza/empresa.mp4",
+          "poster": "/media/limpieza/empresa.jpg",
+          "oculto": true,
+          "paused": true,
+          "currentTime": 3.78,
+          "readyState": 4,
+          "dimensiones": "1280x720",
+          "muted": true,
+          "loop": true,
+          "playsInline": true,
+          "preload": "metadata",
+          "posterAtributo": true,
+          "error": null
+        },
+        {
+          "src": "/media/limpieza/personal.mp4",
+          "poster": "/media/limpieza/personal.jpg",
+          "oculto": false,
+          "paused": false,
+          "currentTime": 0.66,
+          "readyState": 4,
+          "dimensiones": "1280x720",
+          "muted": true,
+          "loop": true,
+          "playsInline": true,
+          "preload": "metadata",
+          "posterAtributo": true,
+          "error": null
+        }
+      ],
+      "mediaActiva": {
+        "tipo": "video",
+        "src": "/media/limpieza/personal.mp4",
+        "paused": false,
+        "currentTime": 0.66
+      },
+      "postersDistintos": [
+        "/media/limpieza/hogar.jpg",
+        "/media/limpieza/empresa.jpg",
+        "/media/limpieza/personal.jpg"
+      ],
+      "srcsDistintos": [
+        "/media/limpieza/hogar.mp4",
+        "/media/limpieza/empresa.mp4",
+        "/media/limpieza/personal.mp4"
+      ],
+      "imgsFallback": [],
+      "canvasEnSeccion": 0,
+      "pseudoBeforeContenido": "none",
+      "estiloContenedor": {
+        "position": "relative",
+        "overflow": "hidden",
+        "overflowX": "hidden",
+        "overflowY": "hidden",
+        "aspectRatio": "4 / 3",
+        "borderRadius": "20px",
+        "background": "rgb(38, 27, 20)",
+        "width": "340px",
+        "transform": "none"
+      },
+      "estiloMedia": {
+        "position": "absolute",
+        "inset": "0px 0px 0px 0px",
+        "width": "340px",
+        "height": "255px",
+        "objectFit": "cover",
+        "display": "block",
+        "transform": "none"
+      },
+      "scrollHorizontal": false,
+      "anchoVentana": 390,
+      "tituloPanel": "Volver a empezar contigo",
+      "cta": "CONTÁCTAME",
+      "aviso": true,
+      "proceso": [
+        "Escuchamos",
+        "Limpiamos",
+        "Cerramos"
+      ],
+      "bullets": [
+        "Acompañamiento para una limpieza personal",
+        "Un momento para soltar cargas",
+        "Una pauta sencilla para sostener la calma"
+      ]
+    },
+    "pausa-fuera-pantalla-390": {
+      "paused": true
+    },
+    "movimiento-reducido": {
+      "tieneVideo": false,
+      "tieneImg": true,
+      "srcImg": "/media/limpieza/hogar.jpg",
+      "videosReproduciendo": 0
+    }
+  },
+  "errores": [],
+  "resumen": {
+    "srcsPorPestana": {
+      "Hogar-1440": "/media/limpieza/hogar.mp4",
+      "Empresa-1440": "/media/limpieza/empresa.mp4",
+      "Personal-1440": "/media/limpieza/personal.mp4"
+    },
+    "postersPorPestana": {
+      "Hogar-1440": "/media/limpieza/hogar.jpg",
+      "Empresa-1440": "/media/limpieza/empresa.jpg",
+      "Personal-1440": "/media/limpieza/personal.jpg"
+    },
+    "tresVideosDistintos": true,
+    "tresPostersDistintos": true,
+    "capturas": 6,
+    "errores": []
+  }
+}
