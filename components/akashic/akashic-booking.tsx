@@ -25,6 +25,7 @@ export function AkashicBooking() {
         fill
         sizes="100vw"
         quality={90}
+        loading="eager"
         className="object-cover opacity-[0.14] mix-blend-multiply"
       />
       <span
