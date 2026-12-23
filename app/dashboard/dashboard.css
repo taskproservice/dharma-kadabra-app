@@ -182,3 +182,28 @@
 .dkd .cozy-flame-live {
   filter: drop-shadow(0 6px 14px rgba(255, 122, 26, 0.35));
 }
+
+/* Fase 3 · responsive, keyboard and motion safeguards. */
+.dkd :focus-visible {
+  outline: 3px solid var(--dkd-oro-tinta);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px #fff;
+}
+.dkd img, .dkd svg { max-width: 100%; }
+.dkd :where(main, section, article, header, nav, aside) { min-width: 0; }
+@media (max-width: 767px) {
+  .dkd main { padding-inline: clamp(12px, 4vw, 24px); }
+  .dkd h1, .dkd h2, .dkd h3 { overflow-wrap: anywhere; }
+}
+@media (max-width: 380px) {
+  .dkd main { padding-inline: 12px; }
+  .dkd .glass-panel { border-radius: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dkd *, .dkd *::before, .dkd *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
