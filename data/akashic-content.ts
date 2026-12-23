@@ -15,7 +15,6 @@ export const akashicServiceId = "registros-akashicos" as const;
 const ANTICIPO_PCT = 20;
 
 const lectura = services.find((service) => service.id === akashicServiceId)!;
-const runas = services.find((service) => service.id === "lectura-de-runas")!;
 const mxn = (monto: number) => `$${monto.toLocaleString("es-MX")} MXN`;
 
 const duracion = lectura.duration;
@@ -201,13 +200,5 @@ export const akashicContent = {
     text: `${precio} · ${duracion} · presencial o por videollamada`,
     cta: "Reserva tu sesión",
     modalCta: "Reservar sin salir de aquí",
-  },
-
-  other: {
-    eyebrow: "También puede acompañarte",
-    name: runas.name,
-    text: `${runas.essence} · ${runas.duration}`,
-    cta: "Ver esta lectura",
-    href: "/lecturas/runas",
   },
 };

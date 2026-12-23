@@ -50,6 +50,7 @@ export function BookingDialog({ service, close, initialDate = "", initialTime = 
   const [conflict, setConflict] = useState("");
   const { register, handleSubmit, setValue, formState: { errors } } = useForm<BookingValues>({ resolver: zodResolver(bookingSchema), defaultValues: { date: initialDate, time: initialTime, modality: "IN_PERSON" } });
   const deposit = Math.round(service.price * 0.2);
+  const material = service.id === "registros-akashicos" ? "tus preguntas" : "tus registros o runas";
   const papyrus = appearance === "papyrus";
   const mutedText = papyrus ? "text-ink-muted" : "text-papyrus/55";
   const accentText = papyrus ? "text-bronze" : "text-gold-light";
@@ -208,8 +209,8 @@ export function BookingDialog({ service, close, initialDate = "", initialTime = 
         <p className="flex items-center gap-2 font-semibold"><Sparkles size={16} className={accentText} /> Prepara tu espacio</p>
         <p className={`mt-2 text-sm leading-6 ${papyrus ? "text-ink-muted" : "text-papyrus/70"}`}>
           {bookingInfo?.modality === "VIDEO_CALL"
-            ? "Busca un lugar sin ruido, usa audífonos y ten a la mano tus registros o runas. Recibirás el link de la videollamada por correo y WhatsApp."
-            : "Llega con unos minutos de anticipación y ten a la mano tus registros o runas. Te esperamos en el estudio. Confirmaremos tu cita por correo y WhatsApp."}
+            ? `Busca un lugar sin ruido, usa audífonos y ten a la mano ${material}. Recibirás el link de la videollamada por correo y WhatsApp.`
+            : `Llega con unos minutos de anticipación y ten a la mano ${material}. Te esperamos en el estudio. Confirmaremos tu cita por correo y WhatsApp.`}
         </p>
       </div>
       <p className={`flex items-center gap-2 text-xs ${papyrus ? "text-ink-muted" : "text-papyrus/50"}`}><CalendarDays size={14} className="shrink-0" /> Estado de la cita: pendiente de pago del anticipo. Te confirmaremos en cuanto se acredite.</p>

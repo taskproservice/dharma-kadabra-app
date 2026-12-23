@@ -48,3 +48,10 @@ test("registros respeta movimiento reducido e impresión, sin HTML serializado n
     assert.doesNotMatch(await readFile(file, "utf8"), /dangerouslySetInnerHTML|base64,/, file);
   }
 });
+
+test("registros akáshicos no menciona ni enlaza runas", async () => {
+  assert.doesNotMatch(JSON.stringify(akashicContent), /\bruna|[\u16A0-\u16FF]/i);
+  const page = await readFile("app/registros-akashicos/page.tsx", "utf8");
+  assert.match(page, /<SiteHeader sinRunas \/>/);
+  assert.match(page, /<SiteFooter sinRunas \/>/);
+});

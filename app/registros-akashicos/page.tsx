@@ -32,7 +32,7 @@ export const metadata: Metadata = pageMetadata({
 export default function RegistrosAkashicosPage() {
   return (
     <DkToastProvider>
-      <SiteHeader />
+      <SiteHeader sinRunas />
       <main className="ak">
         <Progreso />
         <AkashicHero />
@@ -45,7 +45,7 @@ export default function RegistrosAkashicosPage() {
         <AkashicFAQ />
         <AkashicBooking />
       </main>
-      <SiteFooter />
+      <SiteFooter sinRunas />
     </DkToastProvider>
   );
 }

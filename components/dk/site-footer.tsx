@@ -45,7 +45,8 @@ const LEGAL = [
 /** Clases repetidas: enlace de navegación sobre fondo claro. */
 const LINK = "rounded-sm transition-colors hover:text-dk-oro-tinta hover:underline underline-offset-4";
 
-export function SiteFooter() {
+/** `sinRunas`: para páginas dedicadas a otra lectura, que no enlazan a las runas. */
+export function SiteFooter({ sinRunas = false }: { sinRunas?: boolean } = {}) {
   const notify = useComingSoon();
 
   return (
@@ -139,11 +140,13 @@ export function SiteFooter() {
                 Agenda digital
               </Link>
             </li>
-            <li>
-              <Link href="/servicios/runas" className={LINK}>
-                Lectura de runas
-              </Link>
-            </li>
+            {sinRunas ? null : (
+              <li>
+                <Link href="/servicios/runas" className={LINK}>
+                  Lectura de runas
+                </Link>
+              </li>
+            )}
             <li>
               <Link href="/registros-akashicos" className={LINK}>
                 REGISTROS AKÁSHICOS
