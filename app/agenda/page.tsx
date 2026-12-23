@@ -3,7 +3,9 @@
  *
  * Página que envuelve el flujo de reserva. El servicio puede venir
  * preseleccionado desde la landing (`/agenda?servicio=lectura-de-runas`) y la
- * fecha desde el calendario de Paola (`&fecha=YYYY-MM-DD`).
+ * fecha desde el calendario de Paola (`&fecha=YYYY-MM-DD`). `/lecturas/runas`
+ * añade `&acompanante=<slug>&runa=<id>`: la guía elegida y la runa que se guarda
+ * con la reserva.
  */
 
 import type { Metadata } from "next";
@@ -13,6 +15,9 @@ import { AgendaHero } from "@/components/dk/agenda/agenda-hero";
 import { BookingAgenda } from "@/components/dk/agenda/booking-agenda";
 import { DkToastProvider } from "@/components/dk/ui";
 import { AGENDABLE_SERVICES, type ServiceId } from "@/types/api";
+import runas from "@/data/runas.json";
+import { ACOMPANANTES_RUNAS } from "@/lib/data/acompanantes-runas";
+import { ACOMPANANTE_CUALQUIERA, leerAcompanante, leerRuna } from "@/lib/runas-pedido";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -38,12 +43,29 @@ export default async function AgendaPage({
   const initialServiceId = safeService(params.servicio);
   const initialDate = typeof params.fecha === "string" ? params.fecha : undefined;
 
+  const slug = leerAcompanante(params.acompanante, ACOMPANANTES_RUNAS);
+  const acompanante = ACOMPANANTES_RUNAS.find((persona) => persona.slug === slug);
+  const runaId = leerRuna(params.runa, runas);
+  const runa = runas.find((item) => item.id === runaId);
+
   return (
     <DkToastProvider>
       <SiteHeader />
       <main className="bg-dk-crema pt-[92px] text-dk-cafe md:pt-[86px]">
         <AgendaHero />
-        <BookingAgenda initialServiceId={initialServiceId} initialDate={initialDate} />
+        <BookingAgenda
+          initialServiceId={initialServiceId}
+          initialDate={initialDate}
+          runeRequest={{
+            guide: acompanante ? { slug: acompanante.slug, name: acompanante.nombre } : null,
+            rune: runaId
+              ? { id: runaId, label: runa ? `${runa.nombre} · ${runa.palabra}` : "La elige tu guía" }
+              : null,
+            guideSlugs: ACOMPANANTES_RUNAS.map((persona) => persona.slug).filter(
+              (item) => item !== ACOMPANANTE_CUALQUIERA,
+            ),
+          }}
+        />
       </main>
       <SiteFooter />
     </DkToastProvider>

@@ -819,7 +819,7 @@ html {
 /* -------------------------------------------------------------------------- */
 
 /* Entrada del disco lunar al cambiar de fase y de la runa al sacarla.
-   Se usa en la home (`CicloLunar`) y en `/lecturas/runas` (`TirarRuna`). */
+   Se usa en la home (`CicloLunar`). */
 @keyframes dk-sale {
   from {
     opacity: 0;

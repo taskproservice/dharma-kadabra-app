@@ -14,8 +14,10 @@
  */
 
 import { useMemo } from "react";
-import { useAvailability } from "@/lib/api-hooks";
+import { useApi } from "@/lib/api-hooks";
+import { agendaApi } from "@/lib/api-client";
 import { getAvailableSlotsForDate, getDaysInMonth, pad } from "./agenda-availability";
+import { sharedBlocked, type GuideAgenda } from "./agenda-booking";
 
 // La implementación única vive en el módulo puro; se conservan los nombres
 // públicos del hook para no cambiar sus consumidores.
@@ -32,11 +34,27 @@ export {
  * Hook principal de la Agenda Digital.
  *
  * @param month    `YYYY-MM` (mes visible en el calendario)
- * @param assigneeId  terapeuta elegido; `null`/`undefined` = toda la casa
+ * @param assigneeId  terapeuta elegido; `null`/`undefined` = toda la casa. Con
+ *   varios ids un horario está libre si al menos una de esas personas lo tiene.
  */
-export function useAgenda(month: string, assigneeId?: string | null) {
-  const { data, error, loading, refetch } = useAvailability(month, assigneeId);
-  const blocked = useMemo(() => data?.blocked ?? [], [data]);
+export function useAgenda(month: string, assigneeId?: string | readonly string[] | null) {
+  const list = typeof assigneeId === "string" ? [assigneeId] : assigneeId ?? [];
+  const ids: readonly (string | null)[] = list.length > 0 ? list : [null];
+  const { data, error, loading, refetch } = useApi<GuideAgenda[]>(
+    async () => {
+      const agendas: GuideAgenda[] = [];
+      const results = await Promise.all(ids.map((id) => agendaApi.availability(month, id)));
+      for (const result of results) {
+        // Si falla una agenda no se sabe qué está ocupado: no se ofrece nada.
+        if (!result.ok) return result;
+        agendas.push(result.data);
+      }
+      return { ok: true, data: agendas };
+    },
+    [month, ids.join()],
+    { enabled: Boolean(month) },
+  );
+  const blocked = useMemo(() => sharedBlocked(data ?? []), [data]);
 
   /** Slots libres por día, listo para pintar la parrilla. */
   const slotsByDate = useMemo(() => {
@@ -52,6 +70,8 @@ export function useAgenda(month: string, assigneeId?: string | null) {
   }, [month, blocked]);
 
   return {
+    /** Agenda de cada persona consultada, para saber quién tiene lugar. */
+    agendas: data ?? [],
     /** Horarios ocupados crudos (ISO UTC), por si la UI los necesita. */
     blocked,
     /** `Map<"YYYY-MM-DD", ["09:00", "10:00", …]>` con los horarios libres. */

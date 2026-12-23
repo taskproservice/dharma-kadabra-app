@@ -24,7 +24,10 @@ import { DkToastProvider } from "@/components/dk/ui";
 import { ClimaRespaldo, ClimaTienda } from "@/components/store/clima-tienda";
 import { TiendaReal } from "@/components/store/tienda-real";
 import type { EscenaId } from "@/components/store/escenas";
+import runas from "@/data/runas.json";
+import { ACOMPANANTES_RUNAS } from "@/lib/data/acompanantes-runas";
 import { isMaintenanceMode } from "@/lib/maintenance";
+import { ACOMPANANTE_CUALQUIERA, RUNA_ELIGE_POR_MI, leerAcompanante, leerRuna } from "@/lib/runas-pedido";
 import { getStorefrontCatalog, recordStoreVisit } from "@/modules/holistic-store/data";
 import "../fase3.css";
 // Rediseño 2027: hero ritual, rejilla editorial y tarjetas. Paleta cerrada.
@@ -41,7 +44,26 @@ export const metadata: Metadata = pageMetadata({
   image: "tienda",
 });
 
-export default async function TiendaPage() {
+export default async function TiendaPage({
+  searchParams,
+}: {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  // `/lecturas/runas` enlaza con `?runa=<id>&acompanante=<slug>#personalizado`:
+  // el configurador se abre con ambos elegidos. Sin parámetros válidos no cambia.
+  const params = searchParams ? await searchParams : {};
+  const runa = leerRuna(params.runa, runas);
+  const acompanante = leerAcompanante(params.acompanante, ACOMPANANTES_RUNAS);
+  const pedidoRuna =
+    runa || acompanante
+      ? {
+          runa: runa ?? RUNA_ELIGE_POR_MI,
+          acompanante: acompanante ?? ACOMPANANTE_CUALQUIERA,
+          runas,
+          acompanantes: ACOMPANANTES_RUNAS,
+        }
+      : undefined;
+
   // Analítica de Marketing: registra la visita sin poder romper la página.
   await recordStoreVisit("/tienda").catch(() => false);
 
@@ -89,6 +111,8 @@ export default async function TiendaPage() {
               </a>
             </section>
             <AMedida
+              key={pedidoRuna ? `${pedidoRuna.runa}|${pedidoRuna.acompanante}` : "base"}
+              pedidoRuna={pedidoRuna}
               runasHref="/servicios/runas"
               whatsapp={process.env.NEXT_PUBLIC_STORE_WHATSAPP?.trim()}
             />

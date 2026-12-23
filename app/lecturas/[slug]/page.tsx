@@ -1,5 +1,8 @@
 /**
- * Landing de lectura · una por servicio agendable.
+ * Landing de lectura · hoy solo `/lecturas/akashicos`.
+ *
+ * `/lecturas/runas` tiene su propia página (`app/lecturas/runas`), que gana a
+ * esta ruta dinámica; aquí se conserva como «la otra lectura» del cierre.
  *
  * Diseño del prototipo de la Fase 2, alimentado
  * con la fuente de verdad del sitio: `lib/data/services.ts`. Los slugs públicos
@@ -16,7 +19,7 @@ import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/dk/site-header";
 import { SiteFooter } from "@/components/dk/site-footer";
 import { DkToastProvider } from "@/components/dk/ui";
-import { PrepararIntencion, TirarRuna } from "@/components/lecturas/juegos";
+import { PrepararIntencion } from "@/components/lecturas/juegos";
 import { formatSessionPrice, services } from "@/lib/data/services";
 import { pageMetadata } from "@/lib/seo";
 
@@ -45,7 +48,7 @@ function lecturaDe(slug: string) {
 }
 
 export function generateStaticParams() {
-  return ORDEN.map((slug) => ({ slug }));
+  return [{ slug: "akashicos" satisfies Slug }];
 }
 
 export async function generateMetadata({
@@ -123,9 +126,9 @@ export default async function LecturaPage({ params }: { params: Promise<{ slug: 
 
             <div className="border-t border-dk-linea pt-9 lg:border-l lg:border-t-0 lg:pl-[clamp(24px,4vw,56px)] lg:pt-0">
               <h2 className="mb-6 text-center font-serif text-[clamp(22px,2.6vw,30px)] text-dk-cafe">
-                {slug === "runas" ? "Saca una runa" : "Prepara tu pregunta"}
+                Prepara tu pregunta
               </h2>
-              {slug === "runas" ? <TirarRuna /> : <PrepararIntencion />}
+              <PrepararIntencion />
             </div>
           </div>
         </section>

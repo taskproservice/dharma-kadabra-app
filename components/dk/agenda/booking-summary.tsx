@@ -19,6 +19,8 @@ export type BookingFeedback =
 type Props = {
   service: { name: string; price: number; duration: string };
   guideName: string | null;
+  /** Runa que la persona eligió en `/lecturas/runas`. */
+  rune: string | null;
   dayLabel: string | null;
   slot: string | null;
   /** Equivalencia en hora del estudio cuando la persona está en otra zona. */
@@ -50,7 +52,7 @@ function Row({ term, children, muted }: { term: string; children: React.ReactNod
 }
 
 export function BookingSummary(props: Props) {
-  const { service, guideName, dayLabel, slot, studioTime, demoMode, submitting, feedback, form } = props;
+  const { service, guideName, rune, dayLabel, slot, studioTime, demoMode, submitting, feedback, form } = props;
   const [errors, setErrors] = useState<ContactErrors>({});
   const formRef = useRef<HTMLFormElement>(null);
   const successRef = useRef<HTMLHeadingElement>(null);
@@ -74,6 +76,7 @@ export function BookingSummary(props: Props) {
         </p>
         <dl className="mt-4 divide-y divide-dk-linea border-y border-dk-linea text-[14px]">
           <Row term="Servicio">{feedback.service}</Row>
+          {rune ? <Row term="Tu runa">{rune}</Row> : null}
           <Row term="Guía">{feedback.guide ?? "Por asignar"}</Row>
           <Row term="Fecha"><span className="inline-block first-letter:uppercase">{feedback.when}</span></Row>
           <Row term="Anticipo pendiente">{formatMXN(feedback.amount)}</Row>
@@ -126,6 +129,7 @@ export function BookingSummary(props: Props) {
 
       <dl className="mt-3 divide-y divide-dk-linea text-[14px]">
         <Row term="Servicio">{service.name}</Row>
+        {rune ? <Row term="Tu runa">{rune}</Row> : null}
         <Row term="Guía" muted={!guideName}>{guideName ?? "Por asignar"}</Row>
         <Row term="Fecha" muted={!dayLabel}>
           <span className="inline-block first-letter:uppercase">{dayLabel ?? "Elige un día"}</span>

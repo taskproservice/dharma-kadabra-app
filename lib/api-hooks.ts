@@ -116,21 +116,12 @@ import type {
   AdminProduct,
   Appointment,
   AppearanceEvent,
-  AvailabilityResponse,
   PublicCollaborator,
 } from "@/types/api";
 
 export function useCollaborators() {
   const state = useApi<{ collaborators: PublicCollaborator[] }>(() => agendaApi.collaborators(), []);
   return { ...state, collaborators: state.data?.collaborators ?? [] };
-}
-
-export function useAvailability(month: string, assigneeId?: string | null) {
-  return useApi<AvailabilityResponse>(
-    () => agendaApi.availability(month, assigneeId),
-    [month, assigneeId],
-    { enabled: Boolean(month) },
-  );
 }
 
 export function useTour() {

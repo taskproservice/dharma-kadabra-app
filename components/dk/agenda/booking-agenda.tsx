@@ -23,7 +23,15 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { appointmentsApi } from "@/lib/api-client";
 import { useCollaborators } from "@/lib/api-hooks";
 import { EDITORIAL_AGENDA_TIME_ZONE, formatAgendaDate } from "@/lib/agenda-availability";
-import { agendaHref, monthKeyOf, parseRequestedDay, type ContactForm } from "@/lib/agenda-booking";
+import {
+  ANY_GUIDE,
+  agendaHref,
+  firstFreeGuide,
+  matchesGuideSlug,
+  monthKeyOf,
+  parseRequestedDay,
+  type ContactForm,
+} from "@/lib/agenda-booking";
 import { slotToISO, toLocalDateKey, useAgenda, workTemplateSlots } from "@/lib/use-agenda";
 import { AGENDABLE_SERVICES, type PublicCollaborator, type ServiceId } from "@/types/api";
 import { DkButton, cx } from "@/components/dk/ui";
@@ -71,9 +79,19 @@ type Props = {
   /** Servicio preseleccionado desde `?servicio=…` de la landing. */
   initialServiceId?: ServiceId;
   initialDate?: string;
+  /** Pedido que llega de `/lecturas/runas` (`?acompanante=…&runa=…`). */
+  runeRequest?: RuneRequest;
 };
 
-export function BookingAgenda({ initialServiceId, initialDate }: Props) {
+export type RuneRequest = {
+  /** Slug del acompañante, `cualquiera`, o `null` si el enlace no lo trae. */
+  guide: { slug: string; name: string } | null;
+  rune: { id: string; label: string } | null;
+  /** Quienes acompañan runas: entre ellos se busca a la primera persona con lugar. */
+  guideSlugs: string[];
+};
+
+export function BookingAgenda({ initialServiceId, initialDate, runeRequest }: Props) {
   const hydrated = useHydrated();
   const today = useMemo(() => new Date(), []);
   const todayKey = toLocalDateKey(today);
@@ -96,8 +114,14 @@ export function BookingAgenda({ initialServiceId, initialDate }: Props) {
   // En modo real se consulta la agenda del terapeuta elegido; los ids de
   // muestra (`muestra-…`) no existen en la base y no deben ir al servidor.
   const realAssigneeId = assigneeId && !assigneeId.startsWith("muestra-") ? assigneeId : null;
-  const { slotsByDate: realSlotsByDate, loading: agendaLoading, error: agendaError, refetch } =
-    useAgenda(month, realAssigneeId);
+  const anyGuide = assigneeId === ANY_GUIDE;
+  // «Quien esté disponible»: las agendas de quienes acompañan runas, a la vez.
+  // Si nadie coincide queda vacío y se consulta la casa completa.
+  const runeGuideIds = collaborators.collaborators
+    .filter((person) => runeRequest?.guideSlugs.some((slug) => matchesGuideSlug(person.name, slug)))
+    .map((person) => person.id);
+  const { slotsByDate: realSlotsByDate, agendas, loading: agendaLoading, error: agendaError, refetch } =
+    useAgenda(month, anyGuide ? runeGuideIds : realAssigneeId);
 
   // Sin base de datos se muestra una agenda de MUESTRA para poder validar el
   // diseño. Es determinista (misma fecha → mismos huecos) y nunca reserva.
@@ -135,17 +159,30 @@ export function BookingAgenda({ initialServiceId, initialDate }: Props) {
     }));
   }, [demoMode, collaborators.collaborators]);
 
-  // Si no hay terapeuta elegido, se usa el primero disponible.
+  // El acompañante del enlace manda; si todavía no tiene agenda se pasa a
+  // «Quien esté disponible» y se avisa. Sin enlace, la primera guía del equipo.
+  const requestedGuide = serviceId === "lectura-de-runas" ? runeRequest?.guide ?? null : null;
+  const requestedSlug = requestedGuide?.slug;
+  const requestedPerson = requestedSlug ? team.find((person) => matchesGuideSlug(person.name, requestedSlug)) : null;
+  const guideWithoutAgenda =
+    requestedGuide && requestedSlug !== ANY_GUIDE && team.length > 0 && !requestedPerson ? requestedGuide.name : null;
   useEffect(() => {
-    if (!assigneeId && team.length > 0) {
-      setAssigneeId(team[0].id);
-    }
-  }, [assigneeId, team]);
+    if (assigneeId || team.length === 0) return;
+    setAssigneeId(requestedSlug ? requestedPerson?.id ?? ANY_GUIDE : team[0].id);
+  }, [assigneeId, team, requestedSlug, requestedPerson]);
 
   const service = AGENDABLE_SERVICES.find((item) => item.id === serviceId) ?? AGENDABLE_SERVICES[0];
   // Con error no se ofrecen horas: sin la respuesta no se sabe cuáles están ocupadas.
   const slotsForDay = selectedDay && !agendaErrorForUi ? slotsByDate.get(selectedDay) ?? [] : [];
-  const therapist = team.find((person) => person.id === assigneeId) ?? null;
+  // Con «Quien esté disponible», al elegir hora queda la primera persona con lugar.
+  const guideId =
+    anyGuide && runeGuideIds.length > 0 && selectedDay && selectedSlot
+      ? firstFreeGuide(agendas, slotToISO(selectedDay, selectedSlot))
+      : realAssigneeId === ANY_GUIDE
+        ? null
+        : realAssigneeId;
+  const therapist = team.find((person) => person.id === (guideId ?? assigneeId)) ?? null;
+  const rune = serviceId === "lectura-de-runas" ? runeRequest?.rune ?? null : null;
 
   /** Cualquier cambio en la selección retira el aviso del intento anterior. */
   const clearFeedback = () =>
@@ -195,7 +232,8 @@ export function BookingAgenda({ initialServiceId, initialDate }: Props) {
       modality: "IN_PERSON",
       dateTime: slotToISO(snapshot.day, snapshot.slot),
       serviceId,
-      assigneeId: assigneeId && !assigneeId.startsWith("muestra-") ? assigneeId : undefined,
+      assigneeId: guideId ?? undefined,
+      runa: rune?.id,
     });
 
     setSubmitting(false);
@@ -290,14 +328,28 @@ export function BookingAgenda({ initialServiceId, initialDate }: Props) {
                 value={serviceId}
                 onChange={(id) => {
                   setServiceId(id);
+                  // «Quien esté disponible» solo existe para la lectura de runas.
+                  if (anyGuide && id !== "lectura-de-runas") {
+                    setAssigneeId(team[0]?.id ?? null);
+                    setSelectedSlot(null);
+                  }
                   clearFeedback();
                 }}
               />
             </BookingStep>
 
             <BookingStep id="paso-guia" number={2} title="¿Con quién deseas tu sesión?" hint="Cada guía tiene su propia agenda.">
+              {guideWithoutAgenda ? (
+                <div className="mb-4">
+                  <Notice>
+                    {guideWithoutAgenda} todavía no tiene agenda en línea. Te asignamos a quien tenga lugar, o
+                    elige a otra persona.
+                  </Notice>
+                </div>
+              ) : null}
               <GuidePicker
                 team={team}
+                anyOption={Boolean(requestedGuide)}
                 value={assigneeId}
                 loading={collaborators.loading && !demoMode}
                 failed={Boolean(collaborators.error) && !demoMode}
@@ -362,7 +414,8 @@ export function BookingAgenda({ initialServiceId, initialDate }: Props) {
           >
             <BookingSummary
               service={service}
-              guideName={therapist?.name ?? null}
+              guideName={therapist?.name ?? (anyGuide ? "Quien esté disponible" : null)}
+              rune={rune?.label ?? null}
               dayLabel={selectedDay ? longDay(selectedDay) : null}
               slot={selectedSlot}
               studioTime={selectedDay && selectedSlot ? studioTimeFor(selectedDay, selectedSlot) : null}
@@ -370,7 +423,7 @@ export function BookingAgenda({ initialServiceId, initialDate }: Props) {
               submitting={submitting}
               feedback={feedback}
               form={form}
-              loginHref={`/mi-cuenta?callbackUrl=${encodeURIComponent(agendaHref(serviceId, selectedDay))}`}
+              loginHref={`/mi-cuenta?callbackUrl=${encodeURIComponent(agendaHref(serviceId, selectedDay, { acompanante: requestedSlug, runa: rune?.id }))}`}
               onFormChange={setForm}
               onSubmit={() => void submit()}
               onMissingSlot={() => goToStep("paso-fecha")}

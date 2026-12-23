@@ -96,6 +96,50 @@ export function validateContact(form: ContactForm): ContactErrors {
 }
 
 /** Enlace a la agenda con los mismos parámetros que ya acepta la página. */
-export function agendaHref(serviceId: string, dateKey: string | null) {
-  return `/agenda?servicio=${serviceId}${dateKey ? `&fecha=${dateKey}` : ""}`;
+export function agendaHref(
+  serviceId: string,
+  dateKey: string | null,
+  extra: { acompanante?: string | null; runa?: string | null } = {},
+) {
+  const { acompanante, runa } = extra;
+  return [
+    `/agenda?servicio=${serviceId}`,
+    dateKey && `fecha=${dateKey}`,
+    acompanante && `acompanante=${acompanante}`,
+    runa && `runa=${runa}`,
+  ]
+    .filter(Boolean)
+    .join("&");
+}
+
+/** Opción «Quien esté disponible» del selector de guía. */
+export const ANY_GUIDE = "cualquiera";
+
+/**
+ * ¿La cuenta `name` corresponde al slug de un acompañante? Tolera cuentas con
+ * nombre corto o segundo apellido («Paola», «Paola Hernández Ruiz»).
+ */
+export function matchesGuideSlug(name: string, slug: string) {
+  const own = name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-");
+  return own !== "" && (own === slug || own.startsWith(`${slug}-`) || slug.startsWith(`${own}-`));
+}
+
+export type GuideAgenda = { assigneeId: string | null; blocked: readonly string[] };
+
+/** Horarios en los que NADIE tiene lugar: los ocupados en todas las agendas a la vez. */
+export function sharedBlocked(agendas: readonly GuideAgenda[]) {
+  const [first, ...rest] = agendas;
+  if (!first) return [];
+  const others = rest.map((agenda) => new Set(agenda.blocked));
+  return first.blocked.filter((instant) => others.every((blocked) => blocked.has(instant)));
+}
+
+/** Primera guía con ese horario libre, en el orden recibido. */
+export function firstFreeGuide(agendas: readonly GuideAgenda[], instant: string) {
+  return agendas.find((agenda) => !agenda.blocked.includes(instant))?.assigneeId ?? null;
 }

@@ -2,7 +2,9 @@ import * as React from "react";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { AppointmentConfirmation } from "../../../emails/AppointmentConfirmation";
+import runas from "../../../data/runas.json";
 import { services } from "../../../lib/data/services";
+import { leerRuna, servicioConRuna } from "../../../lib/runas-pedido";
 import { SlotUnavailableError, findSlotConflict, withSlotLock } from "../../../lib/booking";
 import { prisma, type Appointment, type AppointmentModality, type AppointmentStatus } from "../../../lib/prisma";
 import { authorize } from "../../../lib/rbac";
@@ -25,6 +27,8 @@ const customerBookingSchema = z.object({
   serviceId: z.string().min(1),
   /** FASE 1 · Terapeuta elegido en la Agenda Digital ("¿Con quién deseas tu sesión?"). */
   assigneeId: z.string().trim().min(1).optional(),
+  /** Runa elegida en `/lecturas/runas`; un id desconocido se ignora. */
+  runa: z.string().trim().max(40).optional(),
 });
 
 /**
@@ -111,7 +115,10 @@ export async function POST(request: Request) {
     clientName = parsed.data.clientName;
     clientPhone = parsed.data.clientPhone;
     date = new Date(parsed.data.dateTime);
-    serviceName = service.name;
+    serviceName =
+      service.id === "lectura-de-runas"
+        ? servicioConRuna(service.name, leerRuna(parsed.data.runa, runas), runas)
+        : service.name;
     modality = parsed.data.modality;
     // Se usa el correo dejado en el formulario y se vincula además customerId a la sesión.
     clientEmail = parsed.data.clientEmail.toLowerCase() || principal.email.toLowerCase();

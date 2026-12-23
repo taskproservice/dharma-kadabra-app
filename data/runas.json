@@ -1,0 +1,177 @@
+[
+ {
+  "id": "fehu",
+  "glifo": "ᚠ",
+  "nombre": "Fehu",
+  "palabra": "Abundancia",
+  "significado": "Lo que fluye y se comparte: recursos, tiempo y energía."
+ },
+ {
+  "id": "uruz",
+  "glifo": "ᚢ",
+  "nombre": "Uruz",
+  "palabra": "Fuerza vital",
+  "significado": "Salud, impulso y la energía necesaria para empezar."
+ },
+ {
+  "id": "thurisaz",
+  "glifo": "ᚦ",
+  "nombre": "Thurisaz",
+  "palabra": "Umbral y protección",
+  "significado": "Un límite amoroso: lo que te resguarda y lo que te pone a prueba."
+ },
+ {
+  "id": "ansuz",
+  "glifo": "ᚨ",
+  "nombre": "Ansuz",
+  "palabra": "Mensaje",
+  "significado": "Una palabra que llega: comunicación, inspiración y claridad."
+ },
+ {
+  "id": "raidho",
+  "glifo": "ᚱ",
+  "nombre": "Raidho",
+  "palabra": "Camino",
+  "significado": "El viaje y su ritmo: avanzar con dirección."
+ },
+ {
+  "id": "kenaz",
+  "glifo": "ᚲ",
+  "nombre": "Kenaz",
+  "palabra": "Antorcha",
+  "significado": "Luz que revela: creatividad y claridad para ver."
+ },
+ {
+  "id": "gebo",
+  "glifo": "ᚷ",
+  "nombre": "Gebo",
+  "palabra": "Regalo",
+  "significado": "Dar y recibir en equilibrio; vínculos que nutren."
+ },
+ {
+  "id": "wunjo",
+  "glifo": "ᚹ",
+  "nombre": "Wunjo",
+  "palabra": "Alegría",
+  "significado": "Armonía, pertenencia y la dicha de lo sencillo."
+ },
+ {
+  "id": "hagalaz",
+  "glifo": "ᚺ",
+  "nombre": "Hagalaz",
+  "palabra": "Tormenta",
+  "significado": "Una ruptura que limpia: lo inesperado que transforma."
+ },
+ {
+  "id": "nauthiz",
+  "glifo": "ᚾ",
+  "nombre": "Nauthiz",
+  "palabra": "Necesidad",
+  "significado": "Reconocer el límite para actuar con paciencia."
+ },
+ {
+  "id": "isa",
+  "glifo": "ᛁ",
+  "nombre": "Isa",
+  "palabra": "Hielo",
+  "significado": "Pausa y quietud: esperar antes de moverte."
+ },
+ {
+  "id": "jera",
+  "glifo": "ᛃ",
+  "nombre": "Jera",
+  "palabra": "Cosecha",
+  "significado": "Los ciclos dan fruto: paciencia y recompensa."
+ },
+ {
+  "id": "eihwaz",
+  "glifo": "ᛇ",
+  "nombre": "Eihwaz",
+  "palabra": "Tejo",
+  "significado": "Resistencia y eje entre mundos: sostenerte en el cambio."
+ },
+ {
+  "id": "perthro",
+  "glifo": "ᛈ",
+  "nombre": "Perthro",
+  "palabra": "Misterio",
+  "significado": "Lo oculto y el azar: abrirte a lo que aún no se ve."
+ },
+ {
+  "id": "algiz",
+  "glifo": "ᛉ",
+  "nombre": "Algiz",
+  "palabra": "Resguardo",
+  "significado": "Protección y conexión: una mano levantada hacia lo alto."
+ },
+ {
+  "id": "sowilo",
+  "glifo": "ᛊ",
+  "nombre": "Sowilo",
+  "palabra": "Sol",
+  "significado": "Energía, éxito y claridad en el camino."
+ },
+ {
+  "id": "tiwaz",
+  "glifo": "ᛏ",
+  "nombre": "Tiwaz",
+  "palabra": "Coraje",
+  "significado": "Dirección, justicia y valentía para sostener tu rumbo."
+ },
+ {
+  "id": "berkano",
+  "glifo": "ᛒ",
+  "nombre": "Berkano",
+  "palabra": "Renovación",
+  "significado": "Nacimiento y cuidado: empezar de nuevo con ternura."
+ },
+ {
+  "id": "ehwaz",
+  "glifo": "ᛖ",
+  "nombre": "Ehwaz",
+  "palabra": "Confianza",
+  "significado": "Avance compartido: confiar en el vínculo y en el movimiento."
+ },
+ {
+  "id": "mannaz",
+  "glifo": "ᛗ",
+  "nombre": "Mannaz",
+  "palabra": "Humanidad",
+  "significado": "Tú y los demás: reconocerte en la comunidad."
+ },
+ {
+  "id": "laguz",
+  "glifo": "ᛚ",
+  "nombre": "Laguz",
+  "palabra": "Agua",
+  "significado": "Intuición y flujo: soltar y fluir sin prisa."
+ },
+ {
+  "id": "ingwaz",
+  "glifo": "ᛜ",
+  "nombre": "Ingwaz",
+  "palabra": "Semilla",
+  "significado": "Gestación y potencial: lo que madura en silencio."
+ },
+ {
+  "id": "dagaz",
+  "glifo": "ᛞ",
+  "nombre": "Dagaz",
+  "palabra": "Amanecer",
+  "significado": "Despertar y cambio de conciencia: la luz después de la noche."
+ },
+ {
+  "id": "othala",
+  "glifo": "ᛟ",
+  "nombre": "Othala",
+  "palabra": "Raíces",
+  "significado": "Herencia, hogar y pertenencia."
+ },
+ {
+  "id": "wyrd",
+  "glifo": "○",
+  "nombre": "Wyrd",
+  "palabra": "Lo no escrito",
+  "significado": "La runa en blanco: lo que aún no tiene forma y tú decides."
+ }
+]

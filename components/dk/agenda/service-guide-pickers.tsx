@@ -7,6 +7,7 @@ import { DkIcon } from "@/components/dk/site-header";
 import { Skeleton } from "@/components/dk/states";
 import { cx } from "@/components/dk/ui";
 import { CheckIcon, ChoiceOption, Notice } from "@/components/dk/agenda/booking-ui";
+import { ANY_GUIDE } from "@/lib/agenda-booking";
 import { portraitForGuide, portraitStyle } from "@/components/dk/agenda/guide-portraits";
 import { AGENDABLE_SERVICES, type PublicCollaborator, type ServiceId } from "@/types/api";
 
@@ -81,15 +82,23 @@ function GuideAvatar({ person }: { person: PublicCollaborator }) {
         />
       ) : (
         <span className="grid h-full w-full place-items-center font-serif text-xl text-dk-oro-tinta">
-          {person.name.slice(0, 1)}
+          {person.id === ANY_GUIDE ? "✦" : person.name.slice(0, 1)}
         </span>
       )}
     </span>
   );
 }
 
+const ANY_GUIDE_OPTION: PublicCollaborator = {
+  id: ANY_GUIDE,
+  name: "Quien esté disponible",
+  role: "COLLABORATOR",
+  avatarUrl: null,
+};
+
 export function GuidePicker({
   team,
+  anyOption = false,
   value,
   onChange,
   loading,
@@ -97,6 +106,8 @@ export function GuidePicker({
   onRetry,
 }: {
   team: PublicCollaborator[];
+  /** Añade «Quien esté disponible» al final. */
+  anyOption?: boolean;
   value: string | null;
   onChange: (id: string) => void;
   loading: boolean;
@@ -127,9 +138,10 @@ export function GuidePicker({
   }
   return (
     <div role="radiogroup" aria-labelledby="paso-guia-titulo" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-      {team.map((person) => {
+      {(anyOption ? [...team, ANY_GUIDE_OPTION] : team).map((person) => {
         const active = person.id === value;
-        const specialty = portraitForGuide(person.name)?.specialty;
+        const specialty =
+          person.id === ANY_GUIDE ? "Te asignamos a quien tenga lugar" : portraitForGuide(person.name)?.specialty;
         return (
           <ChoiceOption
             key={person.id}
