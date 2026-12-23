@@ -10,6 +10,10 @@ if (fs.existsSync(googleFontsMock)) {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // La imagen Open Graph de cada pieza lee su foto desde el disco.
+  outputFileTracingIncludes: {
+    "/og/producto/[slug]": ["./public/images/products/**/*", "./public/media/piezas/**/*"],
+  },
   images: {
     // Negocia AVIF primero y WebP como respaldo; el navegador recibe el
     // formato más ligero que soporte (JPEG original solo si no soporta ninguno).

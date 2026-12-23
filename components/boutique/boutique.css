@@ -83,7 +83,7 @@
 .bq-fondo { display: none; }
 @media (max-width: 1023px) {
   .bq-fondo { display: block; position: fixed; inset: 0; z-index: 64; border: 0; background: rgb(44 34 30 / .48); }
-  .bq-probador { position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 65; max-height: 88svh; overflow-y: auto; margin: 0; border-radius: 28px 28px 0 0;
+  .bq-probador { position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 65; max-height: 88svh; overflow-y: auto; overscroll-behavior-y: contain; margin: 0; border-radius: 28px 28px 0 0;
     padding: 14px 16px calc(env(safe-area-inset-bottom, 0px) + 16px); box-shadow: 0 -20px 60px -10px rgb(44 34 30 / .45); translate: 0 105%; visibility: hidden; transition: translate .5s cubic-bezier(.22,1,.36,1), visibility .5s; }
   .bq-probador.bq-abierto { translate: 0 0; visibility: visible; }
   .bq-cerrar { display: block; position: absolute; right: 8px; top: 8px; z-index: 2; width: 44px; height: 44px; font-size: 24px; }

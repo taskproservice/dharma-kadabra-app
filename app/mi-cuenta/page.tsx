@@ -19,13 +19,16 @@ import { DkToastProvider, Kicker, SectionTitle } from "@/components/dk/ui";
 import { getCustomerSession } from "@/lib/customer-auth";
 import { prisma } from "@/lib/prisma";
 import type { Appointment, Modality } from "@/types/api";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Mi Cuenta · Dharma Kadabra",
   description: "Inicia sesión para ver, reagendar o cancelar tus sesiones.",
-};
+  path: "/mi-cuenta",
+  image: "cuenta",
+});
 
 function safeCallback(raw: string | string[] | undefined) {
   const value = Array.isArray(raw) ? raw[0] : raw;

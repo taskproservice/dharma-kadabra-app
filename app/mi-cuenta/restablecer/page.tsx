@@ -11,13 +11,16 @@ import { CustomerResetForm } from "@/components/customer-reset-form";
 import { SiteHeader } from "@/components/dk/site-header";
 import { SiteFooter } from "@/components/dk/site-footer";
 import { DkToastProvider, Kicker, SectionTitle } from "@/components/dk/ui";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Restablecer contraseña · Dharma Kadabra",
   description: "Elige una contraseña nueva para tu cuenta de Dharma Kadabra.",
-};
+  path: "/mi-cuenta/restablecer",
+  image: "cuenta",
+});
 
 export default async function PasswordResetPage({
   searchParams,

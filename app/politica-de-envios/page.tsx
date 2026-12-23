@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { LegalList, LegalPage, LegalSection } from "../../components/landing/legal-page";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Política de Envíos · Dharma Kadabra",
   description:
     "Tiempos, costos y condiciones de envío de pedidos de la tienda Dharma Kadabra en México.",
-};
+  path: "/politica-de-envios",
+  image: "legal",
+});
 
 export default function ShippingPolicyPage() {
   return (

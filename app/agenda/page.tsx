@@ -11,12 +11,15 @@ import { SiteFooter } from "@/components/dk/site-footer";
 import { BookingAgenda } from "@/components/dk/agenda/booking-agenda";
 import { DkToastProvider, Kicker, SectionTitle } from "@/components/dk/ui";
 import { AGENDABLE_SERVICES, type ServiceId } from "@/types/api";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Agenda Digital · Dharma Kadabra",
   description:
     "Reserva tu lectura de Registros Akáshicos o de Runas. Elige a tu guía y un horario libre.",
-};
+  path: "/agenda",
+  image: "agenda",
+});
 
 function safeService(raw: string | string[] | undefined): ServiceId | undefined {
   const input = Array.isArray(raw) ? raw[0] : raw;

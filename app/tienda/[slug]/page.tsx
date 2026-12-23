@@ -31,6 +31,7 @@ import {
 import type { StoreCategory } from "@/modules/holistic-store/types";
 import "../../fase3.css";
 import "../../tienda-2027.css";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -56,17 +57,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const descripcion = product.description.replace(/\s+/g, " ").trim().slice(0, 155);
 
-  return {
+  const sku = product.sku.toLowerCase();
+  return pageMetadata({
     title: `${product.name} · Dharma Kadabra`,
     description: descripcion || `${product.name}, pieza de ${product.category.toLowerCase()} hecha a mano.`,
-    alternates: { canonical: `/tienda/${product.sku.toLowerCase()}` },
-    openGraph: {
-      title: `${product.name} · Dharma Kadabra`,
-      description: descripcion,
-      type: "website",
-      images: product.imageUrl ? [{ url: product.imageUrl, alt: product.name }] : undefined,
-    },
-  };
+    path: `/tienda/${sku}`,
+    image: "tienda",
+    // 1200×630 generada desde la foto real; la ruta cae a /og/tienda.jpg.
+    imageUrl: `/og/producto/${encodeURIComponent(sku)}`,
+  });
 }
 
 /** Copy de la casa por categoría. Sin propiedades curativas ni promesas. */

@@ -1,5 +1,5 @@
 import { create, type StateCreator } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
+import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 
 export type Product = {
   id: string;
@@ -17,6 +17,9 @@ export type CartItem = Product & { quantity: number };
 export type CartState = {
   items: CartItem[];
   isOpen: boolean;
+  /** Aviso cuando un cambio no pudo guardarse y se deshizo. */
+  saveError: string | null;
+  dismissSaveError: () => void;
   add: (product: Product) => void;
   addToCart: (product: Product) => void;
   decrement: (id: string) => void;
@@ -39,6 +42,8 @@ const addItemToList = (items: CartItem[], product: Product): CartItem[] =>
 const createCartSlice: StateCreator<CartState> = (set) => ({
   items: [],
   isOpen: false,
+  saveError: null,
+  dismissSaveError: () => set({ saveError: null }),
   add: (product) => set((state) => ({ items: addItemToList(state.items, product) })),
   addToCart: (product) => set((state) => ({ items: addItemToList(state.items, product) })),
   decrement: (id) =>
@@ -58,6 +63,45 @@ const createCartSlice: StateCreator<CartState> = (set) => ({
   setOpen: (open) => set({ isOpen: open }),
 });
 
+const CART_KEY = "dk-holistic-cart-v1";
+
+/**
+ * Guardado optimista: la bolsa cambia al instante y, si el navegador rechaza la
+ * escritura (cuota llena), vuelve a lo último guardado y avisa.
+ */
+let reverting = false;
+let lastFailed = false;
+
+const cartStorage: StateStorage = {
+  getItem: (name) => localStorage.getItem(name),
+  removeItem: (name) => localStorage.removeItem(name),
+  setItem: (name, value) => {
+    try {
+      localStorage.setItem(name, value);
+      // Un cambio nuevo que sí se guarda retira el aviso anterior.
+      if (lastFailed && !reverting) {
+        lastFailed = false;
+        useCartStore.setState({ saveError: null });
+      }
+    } catch {
+      if (reverting) return;
+      reverting = true;
+      try {
+        const saved = JSON.parse(localStorage.getItem(name) ?? "null") as {
+          state?: { items?: CartItem[] };
+        } | null;
+        lastFailed = true;
+        useCartStore.setState({
+          items: saved?.state?.items ?? [],
+          saveError: "No pudimos guardar tu bolsa y deshicimos el último cambio. Libera espacio e inténtalo de nuevo.",
+        });
+      } finally {
+        reverting = false;
+      }
+    }
+  },
+};
+
 /**
  * Carrito público de Holistic Store (`/tienda` y `PublicHeader`).
  * Persiste únicamente `items` en `localStorage` para conservar la selección
@@ -65,8 +109,12 @@ const createCartSlice: StateCreator<CartState> = (set) => ({
  */
 export const useCartStore = create<CartState>()(
   persist(createCartSlice, {
-    name: "dk-holistic-cart-v1",
-    storage: createJSONStorage(() => localStorage),
+    name: CART_KEY,
+    storage: createJSONStorage(() => {
+      // En el servidor (sin `localStorage`) esto lanza y `persist` se desactiva.
+      void localStorage;
+      return cartStorage;
+    }),
     partialize: (state) => ({ items: state.items }),
   }),
 );

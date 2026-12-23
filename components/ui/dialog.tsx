@@ -28,7 +28,7 @@ export function Dialog({ trigger, title, children, appearance = "claro", trigger
         aria-modal="true"
         aria-label={title}
         style={{ colorScheme: "light" }}
-        className="max-h-[min(90dvh,calc(100dvh-2rem))] w-full max-w-lg overflow-y-auto rounded-[26px] border border-dk-linea bg-white p-5 text-dk-cafe shadow-[0_40px_90px_-40px_rgba(70,48,24,.65)] sm:p-6"
+        className="max-h-[min(90dvh,calc(100dvh-2rem))] w-full max-w-lg overflow-y-auto overscroll-y-contain rounded-[26px] border border-dk-linea bg-white p-5 text-dk-cafe shadow-[0_40px_90px_-40px_rgba(70,48,24,.65)] sm:p-6"
       >
         <div className="mb-5 flex items-center justify-between border-b border-dk-linea pb-3">
           <h2 className="font-display text-xl font-normal text-dk-cafe">{title}</h2>
