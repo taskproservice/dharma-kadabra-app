@@ -37,13 +37,39 @@ export function DashboardShell({
     setSidebarOpen(false);
   }, [pathname]);
 
-  // Bloquear scroll del fondo con el cajón abierto (móvil).
+  // Bloquear scroll del fondo con el cajón abierto (móvil), permitir Escape y
+  // devolver el foco al disparador al cerrar para teclado/tecnologías de apoyo.
   useEffect(() => {
     if (!sidebarOpen) return;
     const previous = document.body.style.overflow;
+    const trigger = document.querySelector<HTMLButtonElement>('[aria-label="Abrir menú"]');
+    const closeButton = document.querySelector<HTMLButtonElement>('[aria-label="Cerrar menú"]');
     document.body.style.overflow = "hidden";
+    closeButton?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setSidebarOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const drawer = document.querySelector<HTMLElement>('aside[aria-label="Navegación del dashboard"]');
+      const focusable = drawer?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])');
+      if (!focusable?.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = previous;
+      document.removeEventListener("keydown", onKeyDown);
+      trigger?.focus();
     };
   }, [sidebarOpen]);
 
