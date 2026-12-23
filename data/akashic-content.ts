@@ -1,73 +1,87 @@
 /**
- * Contenido editorial de la página «Lectura de Registros Akáshicos».
+ * Contenido editorial de `/registros-akashicos`.
  *
- * Los componentes de `components/akashic/` solo presentan estos textos:
- * para ajustar la página se edita este archivo, sin tocar los componentes.
- *
- * NOTA PARA LA AUTORA — secciones 03 (Método) y 07 (FAQ):
- * el documento de especificación técnica no llegó como texto adjunto a esta
- * sesión, así que el método y las 6 preguntas/respuestas de abajo son un
- * borrador editorial fiel al tono de la casa (sereno, humano, sin juicios).
- * Pega aquí el texto exacto del documento (§03 y §07) y la página lo
- * adoptará sin ningún otro cambio.
+ * Los componentes de `components/akashic/` solo presentan estos textos. Precio,
+ * duración y nombre salen de `lib/data/services.ts`, la misma fuente que usa la
+ * agenda, para que la página nunca anuncie algo distinto de lo que se reserva.
  */
+
+import { services } from "../lib/data/services.ts";
 
 /** Id del servicio en la agenda: es el `serviceId` que recibe la API. */
 export const akashicServiceId = "registros-akashicos" as const;
 
-/** Imágenes de la página. Archivos en `public/images/akashic/`. */
-export const akashicImages = {
-  hero: "/images/akashic/meditacion-amanecer.jpg",
-  introduction: "/images/akashic/manuscritos-palma.jpg",
-  method: "/images/akashic/manuscrito-mesa.jpg",
-  benefits: "/images/akashic/altar-cuarzo.jpg",
-  editorial: "/images/akashic/bosque-luz.jpg",
-  process: "/images/akashic/diario-vela.jpg",
-  experience: "/images/akashic/espacio-calma.jpg",
-  experienceDetail: "/images/akashic/mujer-ventana.jpg",
-  faq: "/images/akashic/libro-vela.jpg",
-  booking: "/images/akashic/pergamino-escritura.jpg",
-} as const;
+/** Anticipo que confirma la reserva, en porcentaje. */
+const ANTICIPO_PCT = 20;
+
+const lectura = services.find((service) => service.id === akashicServiceId)!;
+const runas = services.find((service) => service.id === "lectura-de-runas")!;
+const mxn = (monto: number) => `$${monto.toLocaleString("es-MX")} MXN`;
+
+const duracion = lectura.duration;
+const duracionLarga = duracion.replace("min", "minutos");
+const precio = mxn(lectura.price);
+const anticipo = mxn(Math.round((lectura.price * ANTICIPO_PCT) / 100));
+
+export const akashicAgendaHref = `/agenda?servicio=${akashicServiceId}`;
 
 export const akashicContent = {
+  seo: {
+    title: "Lectura de Registros Akáshicos · Dharma Kadabra",
+    description:
+      "La memoria del alma. Una lectura guiada para escuchar sus respuestas, traer luz a tus encrucijadas y reconectar con tu verdad interior.",
+  },
+
   hero: {
-    eyebrow: "Dharma Kadabra · La memoria del alma",
-    titleTop: "REGISTROS",
-    titleBottom: "AKÁSHICOS",
-    subtitle:
-      "Todo lo que tu alma ha vivido y aprendido habita en una memoria sutil. Abrimos ese espacio para escuchar sus respuestas, traer luz a tus encrucijadas y reconectar con tu verdad interior.",
-    primaryCta: "Reservar mi lectura",
-    secondaryCta: "Conocer la tradición",
-    secondaryHref: "#introduccion",
-    meta: ["60 minutos", "Lectura guiada", "Sesión en línea"],
-    glyphs: "✧ ✧ ✧",
+    eyebrow: `Lectura · ${duracion}`,
+    titleLead: "Lectura de Registros",
+    titleAccent: "Akáshicos",
+    subtitle: `${lectura.essence}.`,
+    text: lectura.description,
+    price: precio,
+    duration: duracion,
+    primaryCta: "Reserva tu sesión",
+    secondaryCta: "Conoce el método completo",
+  },
+
+  question: {
+    title: "Prepara tu pregunta",
+    label: "Escribe la pregunta que llevarías a tu sesión",
+    placeholder: "¿Qué necesito comprender?",
+    open: "Abrir el registro",
+    close: "Cerrar el registro",
+    pageLabel: "Tu registro",
+    pageNote: "Respira. Llévala a tu sesión.",
+    privacy: "Tu pregunta no se guarda ni se envía.",
+  },
+
+  /** El párrafo del hero, frase por frase, al ritmo del scroll. */
+  memory: {
+    eyebrow: "La memoria del alma",
+    hint: "Sigue bajando",
+    phrases: [
+      ["Todo lo que tu alma", "ha vivido y aprendido"],
+      ["habita en", "una memoria sutil."],
+      ["Abrimos ese espacio", "para escuchar sus respuestas,"],
+      ["traer luz", "a tus encrucijadas"],
+      ["y reconectar con", "tu verdad interior."],
+    ],
   },
 
   introduction: {
-    eyebrow: "02 · Introducción",
-    titleLead: "Donde tu alma guarda",
-    titleAccent: "su historia.",
+    eyebrow: "Para entender la lectura",
+    titleLead: "¿Qué son los",
+    titleAccent: "Registros Akáshicos?",
     paragraphs: [
-      "En la tradición india, «Akasha» nombra el espacio sutil, el éter del que todo emerge. Los Registros Akáshicos son, en esa mirada, la memoria de lo que el alma ha vivido y aprendido a lo largo de su recorrido: experiencias, vínculos, lecciones y dones que permanecen más allá del tiempo.",
-      "No se trata de un archivo cerrado ni de un destino escrito. Es una memoria viva a la que se accede en silencio, con una pregunta honesta y la disposición de escuchar. La lectura no impone respuestas: acompaña el momento en que decides mirar tu propia historia con otros ojos.",
-    ],
-    editorialNote:
-      "Conocer el origen de una tradición también es una forma de honrar su profundidad",
-    editorialNoteLabel: "Nota editorial",
-    imageCaption: "Manuscritos de hoja de palma · La memoria escrita de una tradición",
-    stats: [
-      { value: "60 min", label: "Duración de la sesión" },
-      { value: "1 : 1", label: "Lectura guiada" },
-      { value: "20 %", label: "Anticipo para reservar" },
+      "Distintas tradiciones espirituales hablan de un campo sutil donde queda registrado todo lo que un alma ha vivido y aprendido. A esa memoria se le conoce como los Registros Akáshicos.",
+      "Esta lectura es una conversación guiada para acercarte a esa memoria con respeto y calma: no para predecir, sino para escuchar lo que ya vive en ti y mirarlo con más claridad.",
     ],
   },
 
   method: {
-    eyebrow: "03 · Método",
+    eyebrow: "Método",
     titleLead: "Un método sereno para",
-    titleAccent: "abrir el registro.",
-    intro:
-      "La sesión sigue un recorrido sencillo y cuidado, pensado para que puedas llegar, respirar y escuchar sin prisa.",
+    titleAccent: "abrir el registro",
     steps: [
       {
         number: "01",
@@ -90,132 +104,110 @@ export const akashicContent = {
         text: "Cerramos traduciendo lo escuchado a tu vida presente: qué mirar, qué soltar y qué paso dar con lo que ahora comprendes.",
       },
     ],
-    note: "El método se adapta a tu ritmo: si necesitas detenerte, respirar o reformular tu pregunta, el espacio lo permite.",
-    imageCaption: "Manuscrito antiguo a la luz de la vela · El registro que se abre",
   },
 
   benefits: {
-    eyebrow: "04 · Beneficios",
-    titleLead: "Lo que una lectura puede",
-    titleAccent: "iluminar.",
-    intro:
-      "Cada lectura es distinta, pero hay frutos que se repiten cuando el alma es escuchada con atención.",
+    eyebrow: "Lo que abre esta sesión",
+    titleLead: "Tres",
+    titleAccent: "intenciones",
+    titleTail: "para tu lectura",
     items: [
       {
-        icon: "compass",
-        title: "Claridad en encrucijadas",
-        text: "Ver con más nitidez las opciones que tienes delante y las que vienes evitando mirar.",
+        number: "I",
+        title: "Escuchar sus respuestas",
+        text: "Abrimos el espacio para que tu memoria sutil responda a lo que hoy necesitas comprender.",
       },
       {
-        icon: "heart",
-        title: "Comprensión de patrones",
-        text: "Reconocer los vínculos y las situaciones que se repiten, y el aprendizaje que guardan.",
+        number: "II",
+        title: "Traer luz a tus encrucijadas",
+        text: "Miramos con claridad esas decisiones y momentos en los que no sabes hacia dónde ir.",
       },
       {
-        icon: "sparkles",
-        title: "Conexión interior",
-        text: "Volver a sentir tu verdad más profunda, esa voz serena que el ruido cotidiano tapa.",
-      },
-      {
-        icon: "shield",
-        title: "Cierre y alivio",
-        text: "Soltar cargas antiguas con compasión y hacer lugar para una etapa más ligera.",
+        number: "III",
+        title: "Reconectar con tu verdad interior",
+        text: "Volvemos al centro: a lo que sabes de ti cuando todo lo demás hace silencio.",
       },
     ],
     disclaimer:
       "La lectura es un espacio de acompañamiento y reflexión. No sustituye el consejo médico, psicológico o legal, ni decide por ti.",
-    imageCaption: "Altar sereno con cuarzo y velas · El espacio de la escucha",
-  },
-
-  editorial: {
-    quote: "La memoria del alma no se borra: se escucha.",
   },
 
   process: {
-    eyebrow: "05 · Proceso",
-    titleLead: "Tu sesión,",
-    titleAccent: "paso a paso.",
-    intro:
-      "Reservar y prepararte es parte del ritual. Así transcurre el encuentro, de principio a fin.",
-    phases: [
+    eyebrow: "El camino",
+    titleLead: "Así es",
+    titleAccent: "tu sesión",
+    steps: [
       {
         number: "01",
-        title: "Antes",
-        text: "Reserva con un anticipo del 20 % y elige fecha y horario. Te confirmaremos por correo y WhatsApp. Busca un lugar sin ruido, con audífonos, agua y algo para escribir.",
+        title: "Prepara tu pregunta",
+        text: "Antes de tu cita, escribe en el registro lo que necesitas comprender. Es tu intención: no se guarda ni se envía.",
       },
       {
         number: "02",
-        title: "Durante · 60 minutos",
-        text: "Nos encontramos por videollamada. Tras una breve conversación, guiamos la meditación y abrimos el registro con tus preguntas.",
+        title: "Aparta tu sesión",
+        text: `Elige guía y horario en la agenda. Apartar no tiene costo ahora; el anticipo (${ANTICIPO_PCT} %) se confirma contigo después.`,
       },
       {
         number: "03",
-        title: "Después",
-        text: "Te llevas lo escuchado para integrarlo a tu ritmo. Si en los días siguientes surge algo, puedes escribirnos y lo conversamos.",
+        title: "Vive tu lectura",
+        text: `${duracionLarga} uno a uno, presencial en el estudio o por videollamada, para escuchar, traer luz y reconectar.`,
       },
     ],
-    imageCaption: "Diario, vela y mala · Preparar el espacio antes de escuchar",
   },
 
-  experience: {
-    eyebrow: "06 · Experiencia",
-    titleLead: "Un espacio para escucharte",
-    titleAccent: "sin juicios.",
-    paragraphs: [
-      "No necesitas llegar con las preguntas perfectas ni con una historia ordenada. Puedes llegar tal como estás: con dudas, con cansancio, con una alegría que aún no sabes nombrar.",
-      "Durante la sesión no hay respuestas correctas ni caminos obligatorios. Lo que emerge se ofrece como una posibilidad para mirar, no como una sentencia. Tú decides qué tomar, qué dejar y cuándo actuar.",
-      "Al salir, la mayoría describe lo mismo: la sensación de haber vuelto a casa dentro de sí.",
-    ],
-    quote: "La memoria no te juzga: te recuerda quién eres.",
-    imageCaption: "Espacio de calma · Donde la escucha se vuelve posible",
-    detailCaption: "Mirar la propia historia con otros ojos",
+  guide: {
+    eyebrow: "Quien te acompaña",
+    name: "Paola Hernández",
+    role: "Fundadora · Canalizadora de energía",
+    text: "Tu lectura se vive uno a uno, en un espacio de escucha y claridad. Puedes elegir a tu guía al apartar tu sesión en la agenda.",
+    photo: "/media/colaboradores/paola-hernandez.webp",
+    focus: "50% 24%",
   },
 
   faq: {
-    eyebrow: "07 · Preguntas frecuentes",
-    titleLead: "Antes de tu",
-    titleAccent: "lectura.",
-    intro:
-      "Las dudas más comunes, respondidas con calma. Si la tuya no está aquí, escríbenos y la conversamos.",
+    eyebrow: "Antes de reservar",
+    titleLead: "Preguntas",
+    titleAccent: "frecuentes",
     items: [
       {
-        question: "¿Qué son los Registros Akáshicos?",
-        answer:
-          "Son, en la tradición india, la memoria sutil de lo que el alma ha vivido y aprendido. En la sesión accedemos a esa memoria en un estado de meditación guiada para escuchar sus respuestas con calma y sin juicios.",
+        question: "¿Cuánto dura la lectura?",
+        answer: `${duracionLarga}, en una sesión uno a uno con tu guía.`,
       },
       {
-        question: "¿Necesito preparar algo antes de la sesión?",
-        answer:
-          "Solo un espacio tranquilo, audífonos y algo para escribir. Puedes traer tus preguntas anotadas, aunque no es obligatorio: muchas veces la pregunta más importante aparece durante la sesión.",
+        question: "¿Cuánto cuesta?",
+        answer: `${precio}. Apartar tu espacio no tiene costo ahora: el anticipo (${ANTICIPO_PCT} %, ${anticipo}) se confirma contigo después.`,
       },
       {
-        question: "¿La sesión es presencial o en línea?",
+        question: "¿Es presencial o en línea?",
         answer:
-          "Es en línea, por videollamada. Al reservar recibirás el enlace por correo y WhatsApp. Busca un lugar sin ruido donde puedas estar a solas durante los 60 minutos.",
+          "Presencial en el estudio (Tijuana, Baja California) o por videollamada, según lo que necesites.",
       },
       {
-        question: "¿Puedo preguntar sobre cualquier tema?",
+        question: "¿Qué hago con mi pregunta?",
         answer:
-          "Sí. Puedes preguntar por vínculos, decisiones, momentos de encrucijada o por patrones que se repiten en tu vida. La lectura ofrece una mirada, no una sentencia: la decisión siempre es tuya.",
+          "Escríbela aquí para aterrizar tu intención y llévala a tu sesión. No se guarda ni se envía: es solo para ti.",
       },
       {
-        question: "¿Y si no sé qué preguntar?",
-        answer:
-          "No hay problema. Empezamos conversando sobre lo que te trae y, si lo deseas, formulamos juntos una pregunta. También puedes simplemente abrir el espacio y escuchar lo que la memoria quiera mostrar.",
+        question: "¿Cómo aparto mi sesión?",
+        answer: "En la agenda digital eliges servicio, guía y horario en un mismo lugar.",
+        link: { label: "Abrir la agenda digital", href: akashicAgendaHref },
       },
-      {
-        question: "¿Cómo reservo y qué pasa con mi anticipo?",
-        answer:
-          "Eliges fecha y horario y apartas tu lugar con un anticipo del 20 %. Tu cita queda pendiente hasta que el pago se acredite; entonces la confirmamos por correo y WhatsApp. Puedes ver tus reservas en Mi Cuenta.",
-      },
-    ],
+    ] as { question: string; answer: string; link?: { label: string; href: string } }[],
   },
 
   booking: {
-    eyebrow: "08 · Reserva",
-    titleLead: "Tu alma ya guarda",
-    titleAccent: "las respuestas.",
-    text: "Reserva tu lectura de 60 minutos y abre el espacio para escuchar tu memoria con calma.",
-    cta: "Reservar mi lectura",
+    titleLead: "Tu alma ya tiene",
+    titleAccent: "las respuestas",
+    text: `${precio} · ${duracion} · presencial o por videollamada`,
+    cta: "Reserva tu sesión",
+    modalCta: "Reservar sin salir de aquí",
   },
-} as const;
+
+  other: {
+    eyebrow: "También puede acompañarte",
+    name: runas.name,
+    text: `${runas.essence} · ${runas.duration}`,
+    cta: "Ver esta lectura",
+    href: "/lecturas/runas",
+  },
+};

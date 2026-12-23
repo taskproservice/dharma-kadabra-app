@@ -11,3 +11,9 @@ Es solo documentación de referencia; no forma parte de la tienda ni del código
 **Fecha de incorporación:** 2026-12-22
 
 `colaboradores/danilo-contreras.md` es el documento que entregó el cliente para la landing del ingeniero Danilo Contreras: configuración, textos, el componente de página y su `landing.css`. La página publicada en `/colaboradores/danilo-contreras` toma de ahí los textos; los tokens, las rutas y la cabecera del documento se ajustaron a los del sitio.
+
+## Registros Akáshicos
+
+**Fecha de incorporación:** 2026-12-23
+
+`akashicos/DK_AKASHICOS_PREVIO.html` es el previo que entregó el cliente para `/registros-akashicos`. La página publicada lo porta a componentes en `components/akashic/`; las fuentes, la cabecera, el pie y la foto de Paola son los del sitio, no los incrustados en el previo.
