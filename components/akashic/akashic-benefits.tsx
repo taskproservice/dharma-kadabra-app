@@ -43,7 +43,7 @@ export function AkashicBenefits() {
           </figure>
         </div>
 
-        <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="akashic-benefits-grid mt-7">
           {benefits.items.map((item, index) => {
             const Icon = ICONS[item.icon];
             return (
@@ -65,7 +65,7 @@ export function AkashicBenefits() {
     </section>
 
     {/* Banda editorial entre Beneficios y Proceso, sobre marfil luminoso. */}
-    <section aria-label="Frase editorial" className="relative flex min-h-[34vh] items-center overflow-hidden border-y border-stone-200 bg-[#FCFAF5]">
+    <section aria-label="Frase editorial" className="akashic-editorial relative flex min-h-[34vh] items-center overflow-hidden border-y border-stone-200 bg-[#FCFAF5]">
       <Image
         src={akashicImages.editorial}
         alt="Bosque con rayos de luz dorada atravesando los árboles al amanecer"
@@ -74,7 +74,7 @@ export function AkashicBenefits() {
         quality={90}
         className="object-cover opacity-20"
       />
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(252,250,245,.88),rgba(244,239,230,.94))]" />
+      <div className="akashic-editorial-overlay absolute inset-0 bg-[linear-gradient(180deg,rgba(252,250,245,.88),rgba(244,239,230,.94))]" />
       <div className="relative z-10 mx-auto max-w-4xl px-5 py-10 text-center sm:px-8">
         <span aria-hidden="true" className="text-2xl text-[#C5A059]">✧</span>
         <p className="akashic-display mt-4 text-2xl font-light italic leading-tight text-[#2C241B] sm:text-4xl">

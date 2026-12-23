@@ -40,7 +40,7 @@ export function AkashicImage({
   className?: string;
 }) {
   return (
-    <div className={`relative overflow-hidden bg-sanctuary-wood ${className}`}>
+    <div className={`akashic-image relative overflow-hidden bg-sanctuary-wood ${className}`}>
       <Image
         src={src}
         alt={alt}

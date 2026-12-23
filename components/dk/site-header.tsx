@@ -60,7 +60,7 @@ type NavItem = {
 /** Mismo orden y mismas rutas que el menú del prototipo de la Fase 3. */
 const NAV: NavItem[] = [
   { href: "/", label: "Inicio", short: "Inicio", icon: "home" },
-  { href: "/lecturas/akashicos", label: "Akáshicos", short: "Akásh.", icon: "akashicos" },
+  { href: "/lecturas/akashicos", label: "REGISTROS AKÁSHICOS", short: "REGISTROS AKÁSHICOS", icon: "akashicos" },
   { href: "/lecturas/runas", label: "Runas", short: "Runas", icon: "runas" },
   { href: "/agenda", label: "Agenda", short: "Agenda", icon: "calendar" },
   { href: "/equipo", label: "Equipo", short: "Equipo", icon: "equipo" },

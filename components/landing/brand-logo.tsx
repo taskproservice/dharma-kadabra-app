@@ -60,10 +60,10 @@ export function BrandLockup({ size = 52, glow = false, tone = "dark" }: { size?:
         <span className={`font-display text-[15px] font-medium tracking-[.2em] sm:text-[17px] ${light ? "text-bronze" : "text-gold-light"}`}>
           KADABRA
         </span>
-        <span className={`mt-1.5 hidden text-[6.5px] font-medium uppercase leading-relaxed tracking-[.22em] sm:block ${light ? "text-ink-muted" : "text-papyrus/45"}`}>
+        <span className={`mt-1.5 hidden text-[8px] font-medium uppercase leading-relaxed tracking-[.12em] sm:block ${light ? "text-ink-muted" : "text-papyrus/45"}`}>
           Talismanes maestros
           <br />
-          Registros akáshicos
+          REGISTROS AKÁSHICOS
         </span>
       </span>
     </span>

@@ -525,3 +525,51 @@
     transition: none !important;
   }
 }
+
+/* Orden de lectura explícito, también al imprimir. */
+.akashic-method-steps,
+.akashic-benefits-grid {
+  display: grid;
+  grid-auto-flow: row;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.akashic-method-steps > *,
+.akashic-benefits-grid > * { min-width: 0; height: auto; overflow: visible; }
+.akashic-experience-gallery { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.akashic-experience-image img { position: static !important; display: block; width: 100%; height: auto !important; object-fit: contain; }
+.akashic-page .mh-sky { background: linear-gradient(rgb(92,134,190), rgb(255,184,112) 38%); }
+@media (min-width: 640px) {
+  .akashic-method-steps, .akashic-benefits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .akashic-benefits-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .akashic-experience-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media print {
+  body:has(.akashic-page) button[aria-label*="chat con Cozy"],
+  body:has(.akashic-page) .cozy-panel { display: none !important; }
+  .akashic-site-header { position: static !important; }
+  .akashic-page { padding-top: 0 !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .akashic-page .mh-track { height: auto !important; --u: 1vh; }
+  .akashic-page .mh-stage { position: relative !important; top: 0 !important; height: 70vh !important; break-after: page; }
+  .akashic-page .mh-plate { transform: none !important; }
+  .akashic-page .mh-plate img { opacity: 1 !important; }
+  .akashic-page .mh-moon, .akashic-page .mh-halo { opacity: 1 !important; }
+  .akashic-page .mh-sun { opacity: 0 !important; }
+  .akashic-page .mh-sky { background: linear-gradient(#101236, #5c467e 38%) !important; }
+  .akashic-page .mh-copy h1, .akashic-page .mh-stones i { animation: none !important; }
+  .akashic-page .akashic-next { overflow: visible !important; margin-top: 0; border-radius: 0; box-shadow: none; }
+  .akashic-page .akashic-next .grid { display: block !important; }
+  .akashic-page .akashic-method-steps, .akashic-page .akashic-benefits-grid { display: block !important; }
+  .akashic-page .akashic-method-steps > *, .akashic-page .akashic-benefits-grid > * { margin-bottom: 1rem; }
+  .akashic-page .sanctuary-card { height: auto !important; overflow: visible !important; transform: none !important; perspective: none !important; break-inside: avoid; page-break-inside: avoid; }
+  .akashic-page .akashic-image { aspect-ratio: auto !important; height: auto !important; overflow: visible !important; }
+  .akashic-page .akashic-image img { position: static !important; width: 100% !important; height: auto !important; object-fit: contain !important; opacity: 1 !important; }
+  .akashic-page figure { break-inside: avoid; page-break-inside: avoid; }
+  .akashic-page .akashic-editorial { display: block !important; min-height: 0 !important; overflow: visible !important; }
+  .akashic-page .akashic-editorial > img { position: static !important; width: 100% !important; height: auto !important; opacity: 1 !important; object-fit: contain !important; }
+  .akashic-page .akashic-editorial-overlay { display: none; }
+  .akashic-page #beneficios figure { display: block !important; }
+  .akashic-page #reserva { overflow: visible !important; }
+}
