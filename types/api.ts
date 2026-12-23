@@ -199,6 +199,8 @@ export type CustomerAppointmentRequest = {
   dateTime: string;
   serviceId: ServiceId;
   assigneeId?: string;
+  /** Solo en `lectura-de-runas`: id de `data/runas.json` o `elige-por-mi`. */
+  runa?: string;
 };
 
 /** Reserva creada por el equipo desde el backoffice (§2.7). */
