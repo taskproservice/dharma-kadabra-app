@@ -105,7 +105,7 @@
 .ak-libro-tapa svg { filter: drop-shadow(0 0 10px rgba(255, 236, 190, .9)); animation: ak-late 3.6s ease-in-out infinite; }
 @keyframes ak-late { 50% { transform: scale(1.14) rotate(45deg); } }
 .ak-libro-on .ak-libro-tapa { transform: rotateY(-158deg); box-shadow: none; }
-.ak-reg-et { display: block; margin-bottom: 12px; font-size: .66rem; font-weight: 600; line-height: 1.6; letter-spacing: .2em; text-transform: uppercase; color: var(--bronce); }
+.ak-reg-et { display: block; margin-bottom: 12px; font-size: .66rem; font-weight: 600; line-height: 1.6; letter-spacing: .2em; text-transform: uppercase; color: var(--tinta); }
 .ak-reg-in { width: 100%; margin-bottom: 16px; padding: 16px 22px; border: 1px solid rgba(122, 90, 40, .75); border-radius: 999px; background: rgba(255, 255, 255, .8); font-size: 1rem; color: var(--tinta); }
 .ak-reg-in::placeholder { color: rgba(43, 33, 28, .72); opacity: 1; }
 .ak-btn-reg { padding: 16px 40px; letter-spacing: .24em; }
@@ -143,7 +143,7 @@
 .ak-tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin: 0; padding: 0; list-style: none; }
 .ak-carta { padding: 40px 30px 36px; border: 1px solid rgba(196, 154, 90, .4); border-radius: 26px; background: #fff; transition: opacity 1s var(--d), transform .5s, box-shadow .5s, border-color .5s; }
 .ak-carta[data-dentro]:hover { transform: translateY(-10px); border-color: var(--oro); box-shadow: 0 30px 60px -30px rgba(122, 90, 40, .6); }
-.ak-carta-n { display: block; margin-bottom: 18px; font-size: 2.6rem; line-height: 1; color: var(--oro); }
+.ak-carta-n { display: block; margin-bottom: 18px; font-size: 2.6rem; line-height: 1; color: var(--bronce); }
 .ak-carta h3 { margin: 0 0 12px; font-size: 1.35rem; line-height: 1.2; }
 .ak-carta p { margin: 0; line-height: 1.75; color: var(--tinta-suave); }
 .ak-aviso { max-width: 46em; margin: 36px auto 0; font-size: .86rem; line-height: 1.7; text-align: center; color: var(--tinta-suave); }
