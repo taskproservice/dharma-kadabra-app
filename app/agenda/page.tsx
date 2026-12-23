@@ -2,14 +2,16 @@
  * Agenda · Dharma Kadabra 2027
  *
  * Página que envuelve el flujo de reserva. El servicio puede venir
- * preseleccionado desde la landing (`/agenda?servicio=lectura-de-runas`).
+ * preseleccionado desde la landing (`/agenda?servicio=lectura-de-runas`) y la
+ * fecha desde el calendario de Paola (`&fecha=YYYY-MM-DD`).
  */
 
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/dk/site-header";
 import { SiteFooter } from "@/components/dk/site-footer";
+import { AgendaHero } from "@/components/dk/agenda/agenda-hero";
 import { BookingAgenda } from "@/components/dk/agenda/booking-agenda";
-import { DkToastProvider, Kicker, SectionTitle } from "@/components/dk/ui";
+import { DkToastProvider } from "@/components/dk/ui";
 import { AGENDABLE_SERVICES, type ServiceId } from "@/types/api";
 import { pageMetadata } from "@/lib/seo";
 
@@ -39,20 +41,8 @@ export default async function AgendaPage({
   return (
     <DkToastProvider>
       <SiteHeader />
-      <main className="bg-dk-crema text-dk-cafe">
-        <section className="px-[clamp(20px,6vw,104px)] pb-2 pt-[118px]">
-          <div className="mx-auto w-full max-w-[1240px]">
-            <Kicker>Encuentros uno a uno</Kicker>
-            <SectionTitle as="h1">
-              Aparta tu<em className="italic text-dk-oro-tinta"> sesión.</em>
-            </SectionTitle>
-            <p className="mt-4 max-w-[52ch] text-[15px] leading-[1.75] text-dk-humo">
-              Un espacio de escucha y claridad, presencial en el estudio o por videollamada según lo
-              que necesites. Elige servicio, guía y horario en un mismo lugar.
-            </p>
-          </div>
-        </section>
-
+      <main className="bg-dk-crema pt-[92px] text-dk-cafe md:pt-[86px]">
+        <AgendaHero />
         <BookingAgenda initialServiceId={initialServiceId} initialDate={initialDate} />
       </main>
       <SiteFooter />
