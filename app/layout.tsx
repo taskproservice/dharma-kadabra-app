@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import { CleanupProvider } from "@/components/cleanup-provider";
 import { CozyGlobalWidget } from "@/components/landing/cozy-global-widget";
 import "./globals.css";
+import { pageMetadata, siteUrl } from "@/lib/seo";
 
 // Fuentes autoalojadas vía next/font: se sirven desde el propio dominio,
 // se precargan, usan `font-display: swap` y generan un fallback métrico
@@ -42,8 +43,15 @@ const montserrat = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Dharma Kadabra · La sabiduría antigua, viva en tu presente",
-  description: "Plataforma digital para acercar la sabiduría espiritual ancestral al mundo moderno.",
+  metadataBase: siteUrl(),
+  ...pageMetadata({
+    title: "Dharma Kadabra · La sabiduría antigua, viva en tu presente",
+    description: "Plataforma digital para acercar la sabiduría espiritual ancestral al mundo moderno.",
+    path: "/",
+    image: "inicio",
+  }),
+  // Sin canónica heredable: cada ruta declara la suya.
+  alternates: undefined,
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

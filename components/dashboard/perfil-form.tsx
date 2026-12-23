@@ -41,8 +41,11 @@ export function PerfilForm({
       setMessage("El nombre necesita al menos 2 caracteres.");
       return;
     }
+    // Optimista: el nombre se da por guardado; si falla, se revierte.
+    const previous = savedName;
+    setSavedName(trimmed);
     setState("saving");
-    setMessage("");
+    setMessage("Nombre actualizado. Sincronizando…");
     try {
       const response = await fetch(`/api/users/${userId}`, {
         method: "PATCH",
@@ -53,13 +56,14 @@ export function PerfilForm({
         const body = (await response.json().catch(() => null)) as { error?: string } | null;
         throw new Error(body?.error ?? "No se pudo guardar el perfil.");
       }
-      setSavedName(trimmed);
       setState("saved");
       setMessage("Nombre actualizado en la base de datos.");
       router.refresh();
     } catch (error) {
+      // Se revierte lo guardado; el texto escrito se conserva para reintentar.
+      setSavedName(previous);
       setState("error");
-      setMessage(error instanceof Error ? error.message : "No se pudo guardar el perfil.");
+      setMessage(`${error instanceof Error ? error.message : "No se pudo guardar el perfil."} Sigue vigente «${previous}».`);
     }
   };
 

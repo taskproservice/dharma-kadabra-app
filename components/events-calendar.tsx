@@ -38,6 +38,7 @@ export function EventsCalendar({ initialEvents, products }: { initialEvents: Cal
   })), [events]);
 
   function openForDate(date = new Date()) {
+    if (saving) return;
     setDraft({ title: "", description: "", date: localDateTime(date) });
     setSelectedProducts([]);
     setError("");
@@ -58,22 +59,32 @@ export function EventsCalendar({ initialEvents, products }: { initialEvents: Cal
     event.preventDefault();
     setSaving(true);
     setError("");
+
+    // Optimista: el evento aparece y el diálogo se cierra al instante.
+    const tempId = `pendiente-${Date.now()}`;
+    const optimistic: CalendarEvent = {
+      id: tempId,
+      title: draft.title,
+      description: draft.description,
+      start: new Date(draft.date).toISOString(),
+      productNames: products.filter((product) => selectedProducts.includes(product.id)).map((product) => product.name),
+    };
+    setEvents((current) => [...current, optimistic].sort((a, b) => a.start.localeCompare(b.start)));
+    setShowForm(false);
+    setNotice("Guardando el evento…");
+
     try {
-      const response = await fetch("/api/events", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...draft, date: new Date(draft.date).toISOString(), productIds: selectedProducts }) });
-      const result = await response.json();
+      const response = await fetch("/api/events", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...draft, date: optimistic.start, productIds: selectedProducts }) });
+      const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "No se pudo guardar el evento.");
-      const saved: CalendarEvent = {
-        id: result.event.id,
-        title: result.event.title,
-        description: result.event.description,
-        start: new Date(result.event.date).toISOString(),
-        productNames: result.event.products.map((product: { name: string }) => product.name),
-      };
-      setEvents((current) => [...current, saved].sort((a, b) => a.start.localeCompare(b.start)));
-      setShowForm(false);
+      setEvents((current) => current.map((item) => (item.id === tempId ? { ...item, id: result.event.id } : item)));
       setNotice("El evento especial se guardó correctamente.");
     } catch (err) {
+      // Revertir y reabrir con el borrador intacto.
+      setEvents((current) => current.filter((item) => item.id !== tempId));
+      setNotice("");
       setError(err instanceof Error ? err.message : "Ocurrió un error al guardar.");
+      setShowForm(true);
     } finally {
       setSaving(false);
     }
@@ -99,7 +110,7 @@ export function EventsCalendar({ initialEvents, products }: { initialEvents: Cal
         />
       </div>
       <aside className="space-y-4">
-        <button type="button" onClick={() => openForDate()} className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-dk-oro px-5 text-sm font-semibold text-dk-cafe shadow-sm transition hover:bg-dk-oro"><Plus size={17} /> Agregar evento</button>
+        <button type="button" onClick={() => openForDate()} disabled={saving} className="flex h-12 w-full cursor-pointer disabled:opacity-60 items-center justify-center gap-2 rounded-xl bg-dk-oro px-5 text-sm font-semibold text-dk-cafe shadow-sm transition hover:bg-dk-oro"><Plus size={17} /> Agregar evento</button>
         {notice && <div role="status" className="relative rounded-xl border border-dk-oro/40 bg-dk-arena p-4 pr-9 text-xs leading-5 text-dk-cafe"><button type="button" onClick={() => setNotice("")} className="absolute right-2 top-2 rounded p-1" aria-label="Cerrar"><X size={14} /></button>{notice}</div>}
         <div className="rounded-2xl border border-dk-oro/40 bg-white p-5">
           <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[.22em] text-[#765421]"><MoonStar size={15} /> Próximos rituales</p>
@@ -117,7 +128,7 @@ export function EventsCalendar({ initialEvents, products }: { initialEvents: Cal
     </section>
 
     {showForm && <div className="fixed inset-0 z-[70] grid place-items-center bg-dk-cafe/35 backdrop-blur-sm p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowForm(false); }}>
-      <section role="dialog" aria-modal="true" aria-labelledby="event-form-title" className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-dk-linea bg-white p-6 text-dk-cafe shadow-2xl sm:p-8">
+      <section role="dialog" aria-modal="true" aria-labelledby="event-form-title" className="max-h-[90vh] w-full max-w-xl overflow-y-auto overscroll-y-contain rounded-2xl border border-dk-linea bg-white p-6 text-dk-cafe shadow-2xl sm:p-8">
         <div className="mb-6 flex items-start justify-between gap-4 border-b border-dk-oro/40 pb-4">
           <div><p className="text-[10px] font-semibold uppercase tracking-[.2em] text-[#765421]">Calendario lunar</p><h2 id="event-form-title" className="mt-1 font-display text-2xl">Nuevo evento especial</h2></div>
           <button type="button" onClick={() => setShowForm(false)} aria-label="Cerrar" className="rounded-lg p-2 hover:bg-white"><X size={18} /></button>

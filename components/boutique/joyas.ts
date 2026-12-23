@@ -1,3 +1,4 @@
+import { densidadLienzo } from './densidad';
 export type Dije = 'medalla' | 'om' | 'pluma' | 'borla' | 'punta' | 'nudo';
 export type Receta = {
   base: string[];                                  // materiales que se repiten
@@ -79,10 +80,11 @@ export function dibujaDije(g: CanvasRenderingContext2D, tipo: Dije, color: strin
 
 /* Silueta colgante para el perchero (170 × 230 lógicos) */
 export function dibujaColgante(c: HTMLCanvasElement, r: Receta, tipo: 'pulsera' | 'cadena') {
-  const d = Math.min(window.devicePixelRatio || 1, 2);
+  const d = densidadLienzo();
   c.width = 170 * d; c.height = 230 * d;
   const g = c.getContext('2d')!;
   g.setTransform(d, 0, 0, d, 0, 0);
+  g.imageSmoothingQuality = 'high';
   const cadena = tipo === 'cadena', n = r.soloHilo ? 7 : cadena ? 46 : 22;
   const punto = (u: number) => { // u: 0 = abajo al centro
     const a = u * Math.PI * 2;

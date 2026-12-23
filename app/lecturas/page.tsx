@@ -13,13 +13,15 @@ import { SiteHeader } from "@/components/dk/site-header";
 import { SiteFooter } from "@/components/dk/site-footer";
 import { DkToastProvider, Kicker } from "@/components/dk/ui";
 import { formatSessionPrice, lecturaHref, services } from "@/lib/data/services";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Lecturas · Dharma Kadabra",
   description:
     "Dos caminos de lectura: los Registros Akáshicos, memoria del alma, y las runas, brújula terrenal. Conoce cada uno y reserva tu sesión.",
-  alternates: { canonical: "/lecturas" },
-};
+  path: "/lecturas",
+  image: "lecturas",
+});
 
 export default function LecturasPage() {
   return (

@@ -16,6 +16,7 @@ import { SiteFooter } from "@/components/dk/site-footer";
 import { DkToastProvider } from "@/components/dk/ui";
 import { collaborators } from "@/lib/data/collaborators";
 import { portraitFor } from "@/lib/data/portraits";
+import { pageMetadata } from "@/lib/seo";
 
 export function generateStaticParams() {
   return collaborators.map((person) => ({ slug: person.id }));
@@ -29,11 +30,12 @@ export async function generateMetadata({
   const { slug } = await params;
   const person = collaborators.find((p) => p.id === slug);
   if (!person) return {};
-  return {
+  return pageMetadata({
     title: `${person.name} · Dharma Kadabra`,
     description: `${person.name}, ${person.specialty.toLowerCase()} en Dharma Kadabra.`,
-    alternates: { canonical: `/equipo/${person.id}` },
-  };
+    path: `/equipo/${person.id}`,
+    image: "equipo",
+  });
 }
 
 export default async function ColaboradorPage({ params }: { params: Promise<{ slug: string }> }) {

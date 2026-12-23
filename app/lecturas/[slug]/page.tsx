@@ -18,6 +18,7 @@ import { SiteFooter } from "@/components/dk/site-footer";
 import { DkToastProvider } from "@/components/dk/ui";
 import { PrepararIntencion, TirarRuna } from "@/components/lecturas/juegos";
 import { formatSessionPrice, services } from "@/lib/data/services";
+import { pageMetadata } from "@/lib/seo";
 
 type Slug = "akashicos" | "runas";
 
@@ -55,11 +56,12 @@ export async function generateMetadata({
   const { slug } = await params;
   const data = lecturaDe(slug);
   if (!data) return {};
-  return {
+  return pageMetadata({
     title: `${data.service.name} · Dharma Kadabra`,
     description: data.service.description.slice(0, 155),
-    alternates: { canonical: `/lecturas/${slug}` },
-  };
+    path: `/lecturas/${slug}`,
+    image: slug.includes("runas") ? "runas" : slug.includes("akashicos") ? "akashicos" : "lecturas",
+  });
 }
 
 export default async function LecturaPage({ params }: { params: Promise<{ slug: string }> }) {

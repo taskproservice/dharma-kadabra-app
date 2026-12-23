@@ -37,6 +37,8 @@ export function DkCartDrawer() {
   const decrement = useCartStore((state) => state.decrement);
   const remove = useCartStore((state) => state.remove);
   const clear = useCartStore((state) => state.clear);
+  const saveError = useCartStore((state) => state.saveError);
+  const dismissSaveError = useCartStore((state) => state.dismissSaveError);
   const [failed, setFailed] = useState<Record<string, string>>({});
   const [browserOrigin, setBrowserOrigin] = useState("");
 
@@ -58,7 +60,20 @@ export function DkCartDrawer() {
     [items, publicBaseUrl],
   );
 
+  const errorNotice = saveError ? (
+    <div role="alert" className="flex items-start gap-3 rounded-xl border border-[#C77B5B] bg-[#fbf1ec] px-4 py-3 text-xs leading-5 text-[#8A4A2F]">
+      <p className="flex-1">{saveError}</p>
+      <button type="button" onClick={dismissSaveError} className="font-semibold underline underline-offset-2">
+        Cerrar
+      </button>
+    </div>
+  ) : null;
+
   return (
+    <>
+    {errorNotice && !isOpen ? (
+      <div className="fixed inset-x-4 top-24 z-[80] mx-auto max-w-md shadow-xl">{errorNotice}</div>
+    ) : null}
     <Drawer direction="right" open={isOpen} onOpenChange={setOpen}>
       <DrawerContent closeLabel="Cerrar carrito">
         <DrawerHeader>
@@ -78,7 +93,8 @@ export function DkCartDrawer() {
           </DrawerDescription>
         </DrawerHeader>
 
-        <div className="flex-1 overflow-y-auto px-6 py-6 sm:px-8">
+        <div className="flex-1 overflow-y-auto overscroll-y-contain px-6 py-6 sm:px-8">
+          {errorNotice ? <div className="mb-4">{errorNotice}</div> : null}
           {items.length === 0 ? (
             <div className="grid h-full min-h-[240px] place-items-center text-center">
               <div className="max-w-xs">
@@ -265,5 +281,6 @@ export function DkCartDrawer() {
         ) : null}
       </DrawerContent>
     </Drawer>
+    </>
   );
 }

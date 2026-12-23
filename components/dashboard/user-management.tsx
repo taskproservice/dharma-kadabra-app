@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { startTransition, useCallback, useEffect, useOptimistic, useState } from "react";
 import {
   Check,
   Loader2,
@@ -43,6 +43,12 @@ export function UserManagement({ initialUsers }: { initialUsers: StaffUser[] }) 
   const [users, setUsers] = useState<StaffUser[]>(initialUsers);
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  // Vista optimista: React vuelve sola a `users` si la petición falla.
+  const [shownUsers, applyChange] = useOptimistic(
+    users,
+    (current, change: { id: string } & Partial<Pick<StaffUser, "role" | "active">>) =>
+      current.map((user) => (user.id === change.id ? { ...user, ...change } : user)),
+  );
   const [toast, setToast] = useState<string | null>(null);
 
   // Formulario de alta
@@ -104,43 +110,47 @@ export function UserManagement({ initialUsers }: { initialUsers: StaffUser[] }) 
     }
   };
 
-  const changeRole = async (user: StaffUser, role: Role) => {
-    if (role === user.role) return;
+  const updateUser = (
+    user: StaffUser,
+    change: Partial<Pick<StaffUser, "role" | "active">>,
+    success: string,
+    failure: string,
+  ) => {
     setBusyId(user.id);
-    try {
-      const response = await fetch(`/api/users/${encodeURIComponent(user.id)}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ role }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data?.error || "No fue posible actualizar el rol.");
-      notify(`${user.name} ahora es ${ROLE_LABELS[role] ?? role}`);
-      await loadUsers();
-    } catch (error) {
-      notify(error instanceof Error ? error.message : "No fue posible actualizar el rol.");
-    } finally {
-      setBusyId(null);
-    }
+    startTransition(async () => {
+      applyChange({ id: user.id, ...change });
+      try {
+        const response = await fetch(`/api/users/${encodeURIComponent(user.id)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(change),
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data?.error || failure);
+        startTransition(() => {
+          setUsers((current) => current.map((item) => (item.id === user.id ? { ...item, ...change } : item)));
+        });
+        notify(success);
+      } catch (error) {
+        notify(`${error instanceof Error ? error.message : failure} Se deshizo el cambio.`);
+      } finally {
+        setBusyId(null);
+      }
+    });
   };
 
-  const toggleActive = async (user: StaffUser) => {
-    setBusyId(user.id);
-    try {
-      const response = await fetch(`/api/users/${encodeURIComponent(user.id)}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ active: !user.active }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data?.error || "No fue posible actualizar la cuenta.");
-      notify(user.active ? `${user.name} dejó de tener acceso` : `${user.name} volvió a tener acceso`);
-      await loadUsers();
-    } catch (error) {
-      notify(error instanceof Error ? error.message : "No fue posible actualizar la cuenta.");
-    } finally {
-      setBusyId(null);
-    }
+  const changeRole = (user: StaffUser, role: Role) => {
+    if (role === user.role) return;
+    updateUser(user, { role }, `${user.name} ahora es ${ROLE_LABELS[role] ?? role}`, "No fue posible actualizar el rol.");
+  };
+
+  const toggleActive = (user: StaffUser) => {
+    updateUser(
+      user,
+      { active: !user.active },
+      user.active ? `${user.name} dejó de tener acceso` : `${user.name} volvió a tener acceso`,
+      "No fue posible actualizar la cuenta.",
+    );
   };
 
   return (
@@ -219,7 +229,7 @@ export function UserManagement({ initialUsers }: { initialUsers: StaffUser[] }) 
             </div>
           ) : (
             <ul className="divide-y divide-dk-linea">
-              {users.map((user) => (
+              {shownUsers.map((user) => (
                 <li key={user.id} className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center">
                   <div className="flex min-w-0 flex-1 items-center gap-3">
                     <span className="grid size-10 shrink-0 place-items-center rounded-full border border-dk-oro/40 bg-dk-oro/10 text-dk-oro-tinta">
@@ -265,8 +275,8 @@ export function UserManagement({ initialUsers }: { initialUsers: StaffUser[] }) 
       </Card>
 
       {toast && (
-        <p role="status" className="fixed bottom-6 left-1/2 z-[70] flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-dk-linea bg-white px-5 py-3 text-sm text-dk-cafe shadow-2xl backdrop-blur-xl">
-          <Check size={15} className="text-[#22603a]" /> {toast}
+        <p role="status" className="fixed bottom-6 left-1/2 z-[70] flex -translate-x-1/2 items-center gap-2 max-w-[calc(100vw-2rem)] rounded-full border border-dk-linea bg-white px-5 py-3 text-sm text-dk-cafe shadow-2xl backdrop-blur-xl">
+          {toast.endsWith("Se deshizo el cambio.") ? null : <Check size={15} className="shrink-0 text-[#22603a]" />} {toast}
         </p>
       )}
     </section>

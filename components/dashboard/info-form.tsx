@@ -24,15 +24,19 @@ export function InfoForm({ initial }: { initial: InfoGeneral }) {
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    // Optimista: se confirma al instante; si falla, se retira la confirmación
+    // y lo escrito se queda en el formulario para reintentar.
     setState("saving");
-    setMessage("");
-    const result = await guardarInfoGeneral(form);
+    setMessage("Información guardada. Sincronizando…");
+    const result = await guardarInfoGeneral(form).catch(
+      () => ({ ok: false as const, error: "Sin conexión con el servidor." }),
+    );
     if (result.ok) {
       setState("saved");
       setMessage("Información guardada en la base de datos.");
     } else {
       setState("error");
-      setMessage(result.error);
+      setMessage(`${result.error} Tus cambios no se guardaron.`);
     }
   };
 

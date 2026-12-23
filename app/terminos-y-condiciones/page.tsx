@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { LegalList, LegalPage, LegalSection } from "../../components/landing/legal-page";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Términos y Condiciones · Dharma Kadabra",
   description:
     "Condiciones de uso del sitio, reservas de sesiones y compras en la tienda Dharma Kadabra.",
-};
+  path: "/terminos-y-condiciones",
+  image: "legal",
+});
 
 export default function TermsPage() {
   return (

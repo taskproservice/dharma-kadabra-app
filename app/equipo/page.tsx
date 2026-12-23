@@ -15,13 +15,15 @@ import { SiteFooter } from "@/components/dk/site-footer";
 import { DkToastProvider, Kicker } from "@/components/dk/ui";
 import { collaborators } from "@/lib/data/collaborators";
 import { portraitFor } from "@/lib/data/portraits";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Equipo · Dharma Kadabra",
   description:
     "Un equipo diverso de profesionales unidos por una vocación: ofrecerte un espacio cálido para crecer. Conoce a quienes acompañan en Dharma Kadabra.",
-  alternates: { canonical: "/equipo" },
-};
+  path: "/equipo",
+  image: "equipo",
+});
 
 export default function EquipoPage() {
   return (
