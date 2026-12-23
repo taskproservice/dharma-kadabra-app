@@ -12,7 +12,8 @@
     "seed": "node scripts/seed-products.mjs",
     "postinstall": "node scripts/db-sync.mjs generate-only",
     "staff:create": "node scripts/create-staff-user.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "clean": "node scripts/clean.mjs"
   },
   "dependencies": {
     "@fullcalendar/core": "^6.1.19",
