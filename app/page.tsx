@@ -239,7 +239,7 @@ function Founder() {
             <DkButtonLink href="/agenda" variant="gold" dataDk="iman">
               Reservar con Paola
             </DkButtonLink>
-            <FadeToBlackLink href="/registros-akashicos" dataDk="iman">
+            <FadeToBlackLink href="/paola" dataDk="iman">
               Conocer los rituales
             </FadeToBlackLink>
           </div>

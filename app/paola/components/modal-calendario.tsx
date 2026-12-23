@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { proximasFases, ZONA } from "@/lib/lunares";
 const services = [
   {
     id: "akashicos",
@@ -10,7 +11,7 @@ const services = [
 ] as const;
 function todayTijuana() {
   const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/Tijuana",
+    timeZone: ZONA,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -21,19 +22,6 @@ function todayTijuana() {
 }
 function dateKey(date: Date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-}
-function moon(key: string) {
-  const epoch = Date.UTC(2000, 0, 6, 18, 14),
-    cycle = 29.530588853,
-    phase =
-      ((((Date.parse(`${key}T12:00:00Z`) - epoch) / 86400000) % cycle) +
-        cycle) %
-      cycle;
-  return phase < 0.5 || phase > cycle - 0.5
-    ? "mnn"
-    : Math.abs(phase - cycle / 2) < 0.5
-      ? "lln"
-      : null;
 }
 export function ModalCalendario({
   open,
@@ -47,7 +35,24 @@ export function ModalCalendario({
     [day, setDay] = useState<string | null>(null),
     [service, setService] = useState(0),
     [error, setError] = useState(false);
+  // Misma fuente que el calendario lunar del sitio, con día civil de Tijuana.
+  // Se comienza antes del mes para no perder una fase cerca de medianoche UTC.
+  const moons = useMemo(() => {
+    const phases = new Map<string, "mnn" | "lln">();
+    if (!month) return phases;
+    const start = new Date(Date.UTC(month.getFullYear(), month.getMonth(), 1) - 86400000);
+    const format = new Intl.DateTimeFormat("en-CA", {
+      timeZone: ZONA, year: "numeric", month: "2-digit", day: "2-digit",
+    });
+    for (const phase of proximasFases(5, start)) {
+      const parts = format.formatToParts(phase.fecha);
+      const get = (type: string) => parts.find(part => part.type === type)?.value;
+      phases.set(`${get("year")}-${get("month")}-${get("day")}`, phase.llena ? "lln" : "mnn");
+    }
+    return phases;
+  }, [month]);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null,
@@ -61,6 +66,17 @@ export function ModalCalendario({
     closeRef.current?.focus();
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
+      if (e.key !== "Tab") return;
+      const items = dialogRef.current?.querySelectorAll<HTMLElement>(
+        'button:not(:disabled), a[href], [tabindex="0"]',
+      );
+      if (!items?.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault(); first.focus();
+      }
     };
     window.addEventListener("keydown", key);
     return () => {
@@ -93,6 +109,7 @@ export function ModalCalendario({
       }}
     >
       <div
+        ref={dialogRef}
         className="cd"
         role="dialog"
         aria-modal="true"
@@ -164,7 +181,7 @@ export function ModalCalendario({
                     i + 1,
                   ),
                   key = dateKey(date),
-                  phase = moon(key);
+                  phase = moons.get(key);
                 return (
                   <button
                     key={key}
