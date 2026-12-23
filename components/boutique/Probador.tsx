@@ -330,7 +330,8 @@ export function Probador({
       try {
         const v = vivo.current, dt = t0 ? Math.min(50, t - t0) : 16; t0 = t;
       v.entrada = quieto ? 1 : Math.min(1, v.entrada + dt / 850);
-      if (arrastre === null) { v.giro += v.inercia; v.inercia *= .93; }
+      if (quieto) v.inercia = 0; // sin deslizamiento con «reducir movimiento»
+      else if (arrastre === null) { v.giro += v.inercia; v.inercia *= .93; }
       const falta = Math.pow(1 - v.entrada, 3), vaiven = quieto ? 0 : Math.sin(t / 1900);
       const recetas = v.puestas.flatMap((p) => (p.receta ? [[p.id, p.receta] as const] : []));
       const asp = (c.clientWidth || 1) / (c.clientHeight || 1), fov = .42, tg = Math.tan(fov / 2);

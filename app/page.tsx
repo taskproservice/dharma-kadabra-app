@@ -16,6 +16,8 @@
  */
 
 import { Fragment } from "react";
+import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import "@/components/dk/dk-home.css";
 import "@/components/dk/dk-hero.css";
 import Image from "next/image";
@@ -49,6 +51,13 @@ import { collaborators as fallbackTeam } from "@/lib/data/collaborators";
 import { danilo } from "@/lib/data/danilo-contreras";
 import { elena } from "@/lib/data/elena-naranjo";
 import { lecturaHref, services } from "@/lib/data/services";
+
+export const metadata: Metadata = pageMetadata({
+  title: "Dharma Kadabra · La sabiduría antigua, viva en tu presente",
+  description: "Plataforma digital para acercar la sabiduría espiritual ancestral al mundo moderno.",
+  path: "/",
+  image: "inicio",
+});
 
 /* -------------------------------------------------------------------------- */
 /*  Datos editoriales                                                         */

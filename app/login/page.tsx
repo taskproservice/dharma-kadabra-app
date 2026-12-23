@@ -1,8 +1,17 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { pageMetadata } from "@/lib/seo";
 import { StaffLoginForm } from "../../components/staff-login-form";
 import { DASHBOARD_HOME_BY_ROLE, getStaffPrincipal, isRouteAllowedForRole } from "../../lib/rbac";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = pageMetadata({
+  title: "Acceso del equipo · Dharma Kadabra",
+  description: "Inicio de sesión para el equipo de Dharma Kadabra.",
+  path: "/login",
+  image: "inicio",
+});
 
 /**
  * Solo acepta rutas internas para evitar redirecciones abiertas.

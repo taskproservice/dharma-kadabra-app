@@ -92,6 +92,7 @@ export function BookingAgenda({ initialServiceId, initialDate }: Props) {
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<
     | { kind: "idle" }
+    | { kind: "pending"; date: string; slot: string }
     | { kind: "success"; date: string; slot: string; amount: number }
     | { kind: "error"; message: string; code?: string }
     | { kind: "auth" }
@@ -154,17 +155,31 @@ export function BookingAgenda({ initialServiceId, initialDate }: Props) {
   const therapist = team.find((person) => person.id === assigneeId) ?? null;
 
   async function submit() {
-    if (!selectedDay || !selectedSlot) return;
+    if (!selectedDay || !selectedSlot || submitting) return;
     if (demoMode) return;
+
+    // Optimista: la selección se libera y el apartado se muestra «en curso» al
+    // instante. Si el servidor lo rechaza, se restaura lo que había.
+    const snapshot = { day: selectedDay, slot: selectedSlot, form };
+    const restore = (restoreSlot: boolean) => {
+      setForm(snapshot.form);
+      if (restoreSlot) {
+        setSelectedDay(snapshot.day);
+        setSelectedSlot(snapshot.slot);
+      }
+    };
+
     setSubmitting(true);
-    setFeedback({ kind: "idle" });
+    setFeedback({ kind: "pending", date: snapshot.day, slot: snapshot.slot });
+    setSelectedSlot(null);
+    setForm({ name: "", email: "", phone: "" });
 
     const result = await appointmentsApi.createAsCustomer({
-      clientName: form.name.trim(),
-      clientEmail: form.email.trim(),
-      clientPhone: form.phone.trim(),
+      clientName: snapshot.form.name.trim(),
+      clientEmail: snapshot.form.email.trim(),
+      clientPhone: snapshot.form.phone.trim(),
       modality: "IN_PERSON",
-      dateTime: slotToISO(selectedDay, selectedSlot),
+      dateTime: slotToISO(snapshot.day, snapshot.slot),
       serviceId,
       assigneeId: assigneeId && !assigneeId.startsWith("muestra-") ? assigneeId : undefined,
     });
@@ -174,22 +189,23 @@ export function BookingAgenda({ initialServiceId, initialDate }: Props) {
     if (result.ok) {
       setFeedback({
         kind: "success",
-        date: selectedDay,
-        slot: selectedSlot,
+        date: snapshot.day,
+        slot: snapshot.slot,
         amount: result.data.payment?.amount ?? Math.round(service.price * 0.2),
       });
-      setSelectedSlot(null);
-      setForm({ name: "", email: "", phone: "" });
       refetch();
       return;
     }
 
     if (result.status === 401) {
+      restore(true);
       setFeedback({ kind: "auth" });
       return;
     }
+    const taken = result.error.code === "SLOT_TAKEN";
+    restore(!taken);
     setFeedback({ kind: "error", message: result.error.error, code: result.error.code });
-    if (result.error.code === "SLOT_TAKEN") refetch();
+    if (taken) refetch();
   }
 
   return (
@@ -525,6 +541,12 @@ export function BookingAgenda({ initialServiceId, initialDate }: Props) {
                     ${new Intl.NumberFormat("es-MX").format(feedback.amount)} MXN.
                   </p>
                 </div>
+              ) : null}
+
+              {feedback.kind === "pending" ? (
+                <p role="status" className="mt-4 rounded-xl border border-dk-linea bg-white/70 px-4 py-3 text-[12px] leading-relaxed text-dk-cafe">
+                  Apartando {feedback.date} · {feedback.slot}… estamos confirmando tu horario.
+                </p>
               ) : null}
 
               {feedback.kind === "auth" ? (

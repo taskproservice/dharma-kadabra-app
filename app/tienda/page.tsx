@@ -14,12 +14,14 @@
 
 import type { Metadata } from "next";
 import Image from "next/image";
+import { Suspense } from "react";
 import { AMedida } from "@/components/boutique/AMedida";
 import { Amuletos } from "@/components/boutique/Amuletos";
 import { LecturaTarot, LimpiezaEnergetica } from "@/components/boutique/LimpiezaTarot";
 import { SiteFooter } from "@/components/dk/site-footer";
 import { SiteHeader } from "@/components/dk/site-header";
 import { DkToastProvider } from "@/components/dk/ui";
+import { ClimaRespaldo, ClimaTienda } from "@/components/store/clima-tienda";
 import { TiendaReal } from "@/components/store/tienda-real";
 import type { EscenaId } from "@/components/store/escenas";
 import { isMaintenanceMode } from "@/lib/maintenance";
@@ -27,15 +29,17 @@ import { getStorefrontCatalog, recordStoreVisit } from "@/modules/holistic-store
 import "../fase3.css";
 // Rediseño 2027: hero ritual, rejilla editorial y tarjetas. Paleta cerrada.
 import "../tienda-2027.css";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "La Tienda Holística · Dharma Kadabra",
   description:
     "Pulseras, cadenas, runas y piedras elegidas con intención. Piezas auténticas para tu bienestar y equilibrio.",
-  alternates: { canonical: "/tienda" },
-};
+  path: "/tienda",
+  image: "tienda",
+});
 
 export default async function TiendaPage() {
   // Analítica de Marketing: registra la visita sin poder romper la página.
@@ -68,6 +72,10 @@ export default async function TiendaPage() {
         ) : (
           <>
             <Tienda videos={videos} />
+
+            <Suspense fallback={<ClimaRespaldo />}>
+              <ClimaTienda />
+            </Suspense>
 
             {/* Umbral: el respiro antes de las runas. La sección de Runas vive
                 en `/servicios/runas` y no se toca: aquí solo se invita a ella. */}

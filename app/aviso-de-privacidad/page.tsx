@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { LegalList, LegalPage, LegalSection } from "../../components/landing/legal-page";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Aviso de Privacidad · Dharma Kadabra",
   description:
     "Cómo Dharma Kadabra trata, protege y utiliza tu información personal conforme a la legislación mexicana.",
-};
+  path: "/aviso-de-privacidad",
+  image: "legal",
+});
 
 export default function PrivacyNoticePage() {
   return (

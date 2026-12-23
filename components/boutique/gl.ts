@@ -1,3 +1,4 @@
+import { densidadLienzo } from './densidad';
 /* Motor WebGL mínimo (sin librerías): matrices, geometrías y materiales */
 export type M4 = number[];
 export const ident = (): M4 => [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];
@@ -181,6 +182,7 @@ export type Malla = { b: WebGLBuffer[]; cuenta: number };
 export function motor(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
   if (!gl) return null;
+  const maximo: number = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
   const shaders: WebGLShader[] = [];
   const programs: WebGLProgram[] = [];
   const prog = (fs: string) => {
@@ -237,7 +239,9 @@ export function motor(canvas: HTMLCanvasElement) {
     sube,
     libera(m: Malla) { m.b.forEach((b) => gl.deleteBuffer(b)); },
     empieza(vista: M4, fov: number) {
-      const d = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d);
+      // Se respeta el límite de la GPU sin deformar: ambos lados se escalan igual.
+      const d = Math.min(densidadLienzo(), maximo / Math.max(canvas.clientWidth, canvas.clientHeight, 1));
+      const w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d);
       if (w && (canvas.width !== w || canvas.height !== h)) { canvas.width = w; canvas.height = h; }
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);

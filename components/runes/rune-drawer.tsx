@@ -57,7 +57,7 @@ export function RuneDrawer({
               </div>
             </DrawerHeader>
 
-            <div className="flex-1 overflow-y-auto px-7 py-8 sm:px-9">
+            <div className="flex-1 overflow-y-auto overscroll-y-contain px-7 py-8 sm:px-9">
               <Detail label="Significado" text={rune.meaning} />
               <Detail label="Interpretación" text={rune.interpretation} />
               <Detail label="Aplicación" text={rune.application} />
