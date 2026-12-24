@@ -47,5 +47,5 @@ Guía para el Ingeniero: qué configurar en **Vercel → Project → Settings �
 2. Verificar el **dominio remitente en Resend** (DNS) y definir `RESEND_FROM_EMAIL`.
 3. Definir `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `AUTH_SECRET`, `CRON_SECRET`, `NEXTAUTH_URL`, `NEXT_PUBLIC_APP_URL`.
 4. Aplicar migraciones fuera del build: `npm run db:push` (incluye `20261124000000_customer_password_reset`).
-5. Crear cuentas staff: `node scripts/create-staff-user.mjs` (Paola ADMIN, Ingeniería, CM, colaboradoras).
+5. Crear cuentas staff: `npm run staff:create` para Paola (ADMIN); Ingeniería, CM y colaboradoras desde `/dashboard/admin`.
 6. **Redeploy** y probar: subir una imagen en Marketing (debe devolver URL `https://…blob.vercel-storage.com`), solicitar recuperación de contraseña y reservar una cita (ambos deben llegar por correo).
