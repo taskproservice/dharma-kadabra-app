@@ -149,7 +149,7 @@ export function SiteFooter({ sinRunas = false, nivelTitulos = 4 }: { sinRunas?: 
               </li>
             )}
             <li>
-              <Link href="/registros-akashicos" className={LINK}>
+              <Link href="/registros-akashicos" className={LINK} prefetch={false}>
                 REGISTROS AKÁSHICOS
               </Link>
             </li>

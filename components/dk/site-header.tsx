@@ -55,12 +55,22 @@ type NavItem = {
   icon: DkIconName;
   /** Solo visible con sesión de equipo. */
   staff?: boolean;
+  /** Desactiva el prefetch del router para no servir la caché al navegar. */
+  prefetch?: boolean;
 };
 
 /** Mismo orden y mismas rutas que el menú del prototipo de la Fase 3. */
 const NAV: NavItem[] = [
   { href: "/", label: "Inicio", short: "Inicio", icon: "home" },
-  { href: "/lecturas/akashicos", label: "REGISTROS AKÁSHICOS", short: "REGISTROS AKÁSHICOS", icon: "akashicos" },
+  {
+    href: "/lecturas/akashicos",
+    label: "REGISTROS AKÁSHICOS",
+    short: "REGISTROS AKÁSHICOS",
+    icon: "akashicos",
+    // El router del cliente debe pedir la landing al servidor; si la prefetcha,
+    // al navegar desde Home sirve la versión anterior (Client-side Router Cache).
+    prefetch: false,
+  },
   { href: "/lecturas/runas", label: "Runas", short: "Runas", icon: "runas" },
   { href: "/planes", label: "Planes", short: "Planes", icon: "spark" },
   { href: "/agenda", label: "Agenda", short: "Agenda", icon: "calendar" },
@@ -226,6 +236,7 @@ export function SiteHeader({ sinRunas = false, marcaAccesible = false }: { sinRu
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={item.prefetch}
                 aria-current={activa ? "page" : undefined}
                 className={cx(
                   "flex flex-col items-center justify-center gap-[3px] rounded-[18px] px-[10px] py-[7px]",
@@ -279,6 +290,7 @@ export function SiteHeader({ sinRunas = false, marcaAccesible = false }: { sinRu
             <Link
               key={item.href}
               href={item.href}
+              prefetch={item.prefetch}
               aria-current={activa ? "page" : undefined}
               className={cx(
                 "flex flex-1 flex-col items-center justify-center gap-[3px] rounded-[14px] px-1.5 py-[7px]",

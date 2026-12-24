@@ -325,6 +325,9 @@ function Services() {
                 <Link
                   href={lecturaHref(service.id)}
                   data-dk="iman"
+                  // Sin prefetch: el router del cliente debe pedir la landing al
+                  // servidor, no servirla desde su caché (versión anterior).
+                  prefetch={false}
                   className="mt-4 inline-flex min-h-[40px] items-center rounded-full border border-dk-oro/45 px-5 text-[10px] font-semibold uppercase tracking-[.2em] text-dk-oro-tinta transition hover:bg-dk-oro/12"
                 >
                   Conocer la lectura →
