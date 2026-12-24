@@ -6,6 +6,8 @@
  * (`LEEME.md` §6): la llena de diciembre cae el 23 local, no el 24 UTC.
  */
 
+import { STUDIO_TIME_ZONE } from "@/lib/format";
+
 const rad = Math.PI / 180;
 
 export type FaseLunar = {
@@ -53,7 +55,7 @@ export function proximasFases(fases: number, desde: Date = new Date()): FaseLuna
 }
 
 /** Zona horaria del sitio (Tijuana). */
-export const ZONA = "America/Tijuana";
+export const ZONA = STUDIO_TIME_ZONE;
 
 export function diaCorto(fecha: Date): string {
   return fecha.toLocaleDateString("es-MX", {

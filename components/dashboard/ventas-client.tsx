@@ -7,6 +7,7 @@ import { Button } from "../ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Input } from "../ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
+import { formatCurrencyMXN } from "@/lib/format";
 
 export type VentaRow = {
   id: string;
@@ -21,8 +22,7 @@ export type VentaRow = {
   channel: "POS" | "Audio";
 };
 
-const money = (value: number) =>
-  new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(value);
+const money = formatCurrencyMXN;
 
 const fecha = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" });

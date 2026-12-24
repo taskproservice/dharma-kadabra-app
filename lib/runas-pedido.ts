@@ -2,8 +2,10 @@
  * Contrato entre `/lecturas/runas`, la tienda y la agenda.
  *
  * La página arma los enlaces y las otras dos leen los mismos parámetros
- * (`runa`, `acompanante`). Módulo puro y sin imports: se prueba con `node --test`.
+ * (`runa`, `acompanante`). Módulo puro: se prueba con `node --test`.
  */
+
+import { mailtoUrl } from "./brand.ts";
 
 export type Runa = {
   id: string;
@@ -61,7 +63,7 @@ export function informesRunaHref(runa: Runa | null, acompanante: Pick<Acompanant
     "Mi nombre:",
     "Mi teléfono:",
   ].join("\n");
-  return `mailto:hola@dharmakadabra.mx?subject=${encodeURIComponent("Quiero mi runa")}&body=${encodeURIComponent(cuerpo)}`;
+  return mailtoUrl("Quiero mi runa", cuerpo);
 }
 
 /**

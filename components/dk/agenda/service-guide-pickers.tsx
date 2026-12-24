@@ -10,8 +10,9 @@ import { CheckIcon, ChoiceOption, Notice } from "@/components/dk/agenda/booking-
 import { ANY_GUIDE } from "@/lib/agenda-booking";
 import { portraitForGuide, portraitStyle } from "@/components/dk/agenda/guide-portraits";
 import { AGENDABLE_SERVICES, type PublicCollaborator, type ServiceId } from "@/types/api";
+import { formatMXN } from "@/lib/format";
 
-export const formatMXN = (amount: number) => `$${new Intl.NumberFormat("es-MX").format(amount)} MXN`;
+export { formatMXN };
 
 const optionTone = (active: boolean) =>
   active

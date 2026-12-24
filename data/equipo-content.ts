@@ -1,4 +1,7 @@
 /** Textos del previo de colaboración de `/equipo`. Los miembros vienen de `lib/data/collaborators.ts`. */
+
+import { BRAND_EMAIL, mailtoUrl } from "../lib/brand.ts";
+
 export const equipoContent = {
   hero: {
     eyebrow: "Invitación · Colabora con nosotros",
@@ -57,7 +60,7 @@ export const equipoContent = {
     accent: "de ti",
     text: "Escríbenos unas líneas sobre quién eres y cómo acompañas. Leemos cada mensaje personalmente.",
     contacto: "O escríbenos a",
-    correo: "hola@dharmakadabra.mx",
+    correo: BRAND_EMAIL,
     especialidades: ["Terapia holística", "Lectura de runas", "Registros Akáshicos", "Meditación y respiración", "Psicoterapia", "Acompañamiento espiritual", "Ceremonias", "Otra"],
     enviar: "Enviar postulación",
     enviando: "Enviando…",
@@ -95,5 +98,5 @@ export type Postulacion = {
 /** La referencia usa mailto cuando no hay un backend de postulaciones. */
 export function postulacionMailto(correo: string, datos: Postulacion) {
   const cuerpo = `Nombre: ${datos.nombre}\nCorreo: ${datos.correo}\nWhatsApp: ${datos.whatsapp}\nEspecialidad: ${datos.especialidad}\n\n${datos.mensaje}`;
-  return `mailto:${correo}?subject=${encodeURIComponent(`Quiero ser colaborador/a · ${datos.nombre}`)}&body=${encodeURIComponent(cuerpo)}`;
+  return mailtoUrl(`Quiero ser colaborador/a · ${datos.nombre}`, cuerpo, correo);
 }

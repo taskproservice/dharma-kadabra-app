@@ -9,6 +9,7 @@
  */
 
 import type { AvailabilitySlot } from "./availability-settings";
+import { STUDIO_TIME_ZONE } from "./format.ts";
 
 export const AGENDA_WEEKDAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"] as const;
 export const WEEKDAYS = AGENDA_WEEKDAYS;
@@ -69,7 +70,7 @@ export function getCalendarDates(monthKey: string) {
 /* FASE 1 · Agenda editorial del equipo (hora del estudio)                    */
 /* -------------------------------------------------------------------------- */
 
-export const EDITORIAL_AGENDA_TIME_ZONE = "America/Tijuana";
+export const EDITORIAL_AGENDA_TIME_ZONE = STUDIO_TIME_ZONE;
 const editorialDateFormatter = new Intl.DateTimeFormat("en-CA", {
   timeZone: EDITORIAL_AGENDA_TIME_ZONE,
   year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",

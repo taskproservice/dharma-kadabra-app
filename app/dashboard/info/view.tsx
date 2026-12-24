@@ -4,6 +4,7 @@ import { InfoForm } from "../../../components/dashboard/info-form";
 import { prisma } from "../../../lib/prisma";
 import { getStaffPrincipal } from "../../../lib/rbac";
 import { isRouteAllowedForRole } from "../../../lib/rbac-config";
+import { BRAND_EMAIL } from "@/lib/brand";
 import type { InfoGeneral } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +20,7 @@ const KEYS: Record<keyof InfoGeneral, string> = {
 const FALLBACK: InfoGeneral = {
   name: "Dharma Kadabra",
   description: "Un espacio de bienestar, sabiduría ancestral y crecimiento consciente.",
-  email: "hola@dharmakadabra.mx",
+  email: BRAND_EMAIL,
   phone: "",
   location: "Tijuana, Baja California, México",
 };

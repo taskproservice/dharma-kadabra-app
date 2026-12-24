@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { RUNA_ELIGE_POR_MI, type Acompanante, type Runa } from "@/lib/runas-pedido";
 import { isWhatsAppReady, normalizeWhatsAppDigits } from "@/lib/whatsapp-order";
+import { mailtoUrl } from "@/lib/brand";
+import { whatsappUrl } from "@/lib/format";
 import "./boutique.css";
 
 const PIEZAS = ["Pulsera", "Collar", "Amuleto", "Aún no sé"];
@@ -10,11 +12,10 @@ const INTENCIONES = ["Protección", "Abundancia", "Amor", "Claridad", "Calma", "
 
 export function enlaceContacto(asunto: string, texto: string, correo: string, whatsapp?: string) {
   if (whatsapp && isWhatsAppReady(whatsapp)) {
-    const telefono = normalizeWhatsAppDigits(whatsapp);
-    return `https://wa.me/${telefono}?text=${encodeURIComponent(texto)}`;
+    return whatsappUrl(normalizeWhatsAppDigits(whatsapp), texto);
   }
 
-  return `mailto:${correo}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(texto)}`;
+  return mailtoUrl(asunto, texto, correo);
 }
 
 type Props = {

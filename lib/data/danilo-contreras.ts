@@ -6,12 +6,15 @@
  * servicios ni precios que no estén en ella.
  */
 
+import { BRAND_EMAIL, mailtoUrl } from "@/lib/brand";
+import { whatsappUrl } from "@/lib/format";
+
 /** Solo dígitos con lada, p. ej. 5216641234567. Vacío: los botones escriben al correo. */
 // TODO: falta el número de Danilo.
 const WHATSAPP: string = "";
 
 // TODO: la documentación lo marca como provisional; hoy es el correo general de la marca.
-const CORREO = "hola@dharmakadabra.mx";
+const CORREO = BRAND_EMAIL;
 
 /**
  * Su acompañamiento no está entre los servicios de `/agenda`
@@ -20,8 +23,8 @@ const CORREO = "hola@dharmakadabra.mx";
 export const contacto = {
   correo: CORREO,
   href: WHATSAPP
-    ? `https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hola, me gustaría agendar un acompañamiento espiritual.")}`
-    : `mailto:${CORREO}?subject=${encodeURIComponent("Acompañamiento espiritual · Danilo Contreras")}`,
+    ? whatsappUrl(WHATSAPP, "Hola, me gustaría agendar un acompañamiento espiritual.")
+    : mailtoUrl("Acompañamiento espiritual · Danilo Contreras"),
   accion: WHATSAPP ? "Escribir por WhatsApp" : "Escribir un correo",
 };
 

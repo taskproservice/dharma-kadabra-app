@@ -16,6 +16,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { DkIcon } from "@/components/dk/site-header";
 import { useComingSoon } from "@/components/dk/ui";
+import { BRAND_EMAIL } from "@/lib/brand";
 
 const SOCIAL = [
   {
@@ -179,8 +180,8 @@ export function SiteFooter({ sinRunas = false, nivelTitulos = 4 }: { sinRunas?: 
           <dl className="text-[13px] text-dk-cafe">
             <dt className="text-[10px] uppercase tracking-[.18em] text-dk-humo">Correo</dt>
             <dd className="mb-[14px]">
-              <a href="mailto:hola@dharmakadabra.mx" className={LINK}>
-                hola@dharmakadabra.mx
+              <a href={`mailto:${BRAND_EMAIL}`} className={LINK}>
+                {BRAND_EMAIL}
               </a>
             </dd>
             <dt className="text-[10px] uppercase tracking-[.18em] text-dk-humo">Estudio</dt>

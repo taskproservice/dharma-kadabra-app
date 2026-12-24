@@ -5,6 +5,7 @@ import { useEffect, useRef, type FocusEvent } from "react";
 import { alScroll } from "@/components/akashic/akashic-motion";
 import { enlaceContacto } from "@/components/boutique/AMedida";
 import { planesContent, type CeremoniaId } from "@/data/planes-content";
+import { BRAND_EMAIL } from "@/lib/brand";
 import { Ceja, Flecha } from "./planes-shared";
 
 const GLIFOS: Record<CeremoniaId, React.ReactNode> = {
@@ -42,7 +43,7 @@ const cotizar = (title: string) =>
   enlaceContacto(
     `Cotización · ${title}`,
     `Hola, quiero cotizar: ${title}. ¿Me cuentan cómo organizarla?`,
-    "hola@dharmakadabra.mx",
+    BRAND_EMAIL,
     process.env.NEXT_PUBLIC_STORE_WHATSAPP,
   );
 

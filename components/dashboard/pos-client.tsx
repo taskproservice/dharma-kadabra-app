@@ -7,6 +7,7 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { ProductCardSkeleton } from "../ui/skeleton";
 import { usePosCartStore, type Product } from "../../stores/cart";
+import { formatCurrencyMXN } from "@/lib/format";
 
 type DbProduct = {
   id: string;
@@ -27,8 +28,7 @@ const CATEGORY_EMOJI: Record<string, string> = {
   Runas: "ᚱ",
 };
 
-const money = (value: number) =>
-  new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(value);
+const money = formatCurrencyMXN;
 
 function toCartProduct(product: DbProduct): Product {
   return {

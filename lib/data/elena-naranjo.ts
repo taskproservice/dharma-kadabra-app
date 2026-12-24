@@ -7,12 +7,15 @@
  * estén ahí.
  */
 
+import { BRAND_EMAIL, mailtoUrl } from "@/lib/brand";
+import { whatsappUrl } from "@/lib/format";
+
 /** Solo dígitos con lada, p. ej. 5216641234567. Vacío: los botones escriben al correo. */
 // TODO: falta el número de la Psic. Elena.
 const WHATSAPP: string = "";
 
 // TODO: la referencia lo marca como provisional; hoy es el correo general de la marca.
-const CORREO = "hola@dharmakadabra.mx";
+const CORREO = BRAND_EMAIL;
 
 /**
  * La cita se pide en `/agenda`, como el resto del sitio. La psicoterapia no está
@@ -25,8 +28,8 @@ export const contacto = {
   accion: "Agendar mi primera cita",
   correoHref:
     WHATSAPP
-      ? `https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hola Psic. Elena, me gustaría agendar una primera cita.")}`
-      : `mailto:${CORREO}?subject=${encodeURIComponent("Primera cita · Psic. Elena Naranjo")}`,
+      ? whatsappUrl(WHATSAPP, "Hola Psic. Elena, me gustaría agendar una primera cita.")
+      : mailtoUrl("Primera cita · Psic. Elena Naranjo"),
 };
 
 export const elena = {
