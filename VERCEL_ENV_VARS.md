@@ -52,15 +52,17 @@ El modo lo deciden las dos claves; no hay que tocar código. Vercel aplica las v
 2. En Vercel (Production) cambia **las dos** claves a la vez: `sk_live_…` y ese `whsec_…`. Si se mezclan modos, se cobra pero el pago no se registra. Deja las de prueba en Preview.
 3. Borra los datos de prueba (abajo) y redespliega.
 
-Lo activado con una tarjeta de prueba queda como pagado en la base. Las sesiones de prueba de Stripe empiezan por `cs_test_`; revisa antes de borrar:
+Lo pagado con una tarjeta de prueba queda como pagado en la base. Localízalo y borra **solo las filas de tus pruebas, por `id`**:
 
 ```sql
-SELECT id, "clientName", date, "depositPaid" FROM "Appointment" WHERE "stripeSessionId" LIKE 'cs_test_%';
-SELECT id, "customerId", status FROM "Membership" WHERE "stripeSessionId" LIKE 'cs_test_%';
+SELECT id, "clientName", "clientEmail", date FROM "Appointment" WHERE "stripeSessionId" LIKE 'cs_test_%' AND "depositPaid";
+SELECT id, "customerId", "paidAt" FROM "Membership" WHERE "stripeSessionId" LIKE 'cs_test_%' AND status = 'ACTIVE';
 
-DELETE FROM "Appointment" WHERE "stripeSessionId" LIKE 'cs_test_%';
-DELETE FROM "Membership" WHERE "stripeSessionId" LIKE 'cs_test_%';
+DELETE FROM "Appointment" WHERE id IN ('…');
+DELETE FROM "Membership" WHERE id IN ('…');
 ```
+
+No borres por `cs_test_%` a secas: una clienta real que abrió el pago sin completarlo también lo tiene. Esas filas se conservan; al pagar en LIVE se les abre un cobro nuevo.
 
 > `npx vercel --prod` sube también el `.env` de tu máquina, y Next lo usa para todo lo que no esté definido en Vercel. No dejes ahí valores de ejemplo como `https://tu-dominio.com`: defínelos en Vercel, que tiene prioridad.
 
