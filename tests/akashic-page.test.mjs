@@ -60,8 +60,10 @@ test("registros respeta movimiento reducido e impresión, sin HTML serializado n
 test("registros akáshicos no menciona ni enlaza runas", async () => {
   assert.doesNotMatch(JSON.stringify(akashicContent), /\bruna|[\u16A0-\u16FF]/i);
   const page = await readFile("app/registros-akashicos/page.tsx", "utf8");
-  assert.match(page, /<SiteHeader sinRunas \/>/);
-  assert.match(page, /<SiteFooter sinRunas \/>/);
+  const landing = await readFile("components/akashic/akashic-landing.tsx", "utf8");
+  assert.match(page, /<AkashicLanding sinRunas \/>/);
+  assert.match(landing, /<SiteHeader sinRunas=\{sinRunas\} \/>/);
+  assert.match(landing, /<SiteFooter sinRunas=\{sinRunas\} \/>/);
 });
 
 test("registros evita ISR y se renderiza por solicitud sin depender de un token", async () => {

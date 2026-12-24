@@ -23,8 +23,10 @@ test("la landing propia de runas no menciona ni enlaza a la otra lectura", async
 });
 
 test("las dos landings de akáshicos no ofrecen runas como cross-sell", async () => {
-  const corta = await readFile("app/lecturas/[slug]/page.tsx", "utf8");
-  assert.doesNotMatch(corta, /también puede acompañarte|ver esta lectura|otra lectura|otraSlug|ORDEN|\brunas\b|\/servicios\/runas/i);
+  for (const file of ["app/lecturas/akashicos/page.tsx", "app/lecturas/[slug]/page.tsx"]) {
+    const source = await readFile(file, "utf8");
+    assert.doesNotMatch(source, /también puede acompañarte|ver esta lectura|otra lectura|otraSlug|ORDEN|\brunas\b|\/servicios\/runas/i, file);
+  }
   const larga = await readFile("app/registros-akashicos/page.tsx", "utf8");
   assert.doesNotMatch(larga, /también puede acompañarte|ver esta lectura|otra lectura|lectura de runas/i);
 });
