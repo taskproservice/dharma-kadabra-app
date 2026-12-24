@@ -1,0 +1,318 @@
+{
+  "equipo": {
+    "360": {
+      "initial": {
+        "title": "Únete a quienes acompañan.",
+        "cards": [
+          "Lucía Moreno",
+          "Mateo Sánchez",
+          "Isabel Vega"
+        ],
+        "header": 71.5,
+        "overflow": 0,
+        "font": "playfair, \"playfair Fallback\", Georgia, \"Times New Roman\", serif, Georgia, serif"
+      },
+      "hero": {
+        "width": 360,
+        "height": 800
+      },
+      "full": {
+        "width": 360,
+        "height": 12013
+      },
+      "historia": {
+        "width": 360,
+        "height": 800
+      },
+      "storyState": {
+        "position": "sticky",
+        "top": 84,
+        "opacity": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "normalAxe": {
+        "violations": [],
+        "passes": 50,
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      "reducedAxe": {
+        "violations": [],
+        "passes": 50,
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      "reduced": {
+        "motion": false,
+        "static": "block",
+        "phrases": "none",
+        "position": "relative"
+      },
+      "errors": []
+    },
+    "768": {
+      "initial": {
+        "title": "Únete a quienes acompañan.",
+        "cards": [
+          "Lucía Moreno",
+          "Mateo Sánchez",
+          "Isabel Vega"
+        ],
+        "header": 61.75,
+        "overflow": 0,
+        "font": "playfair, \"playfair Fallback\", Georgia, \"Times New Roman\", serif, Georgia, serif"
+      },
+      "hero": {
+        "width": 768,
+        "height": 1024
+      },
+      "full": {
+        "width": 768,
+        "height": 10852
+      },
+      "historia": {
+        "width": 768,
+        "height": 1024
+      },
+      "storyState": {
+        "position": "sticky",
+        "top": 76,
+        "opacity": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "normalAxe": {
+        "violations": [],
+        "passes": 51,
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      "reducedAxe": {
+        "violations": [],
+        "passes": 51,
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      "reduced": {
+        "motion": false,
+        "static": "block",
+        "phrases": "none",
+        "position": "relative"
+      },
+      "errors": []
+    },
+    "1440": {
+      "initial": {
+        "title": "Únete a quienes acompañan.",
+        "cards": [
+          "Lucía Moreno",
+          "Mateo Sánchez",
+          "Isabel Vega"
+        ],
+        "header": 64,
+        "overflow": 0,
+        "font": "playfair, \"playfair Fallback\", Georgia, \"Times New Roman\", serif, Georgia, serif"
+      },
+      "hero": {
+        "width": 1440,
+        "height": 900
+      },
+      "full": {
+        "width": 1440,
+        "height": 9676
+      },
+      "historia": {
+        "width": 1440,
+        "height": 900
+      },
+      "storyState": {
+        "position": "sticky",
+        "top": 76,
+        "opacity": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "normalAxe": {
+        "violations": [],
+        "passes": 51,
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      "reducedAxe": {
+        "violations": [],
+        "passes": 51,
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      "reduced": {
+        "motion": false,
+        "static": "block",
+        "phrases": "none",
+        "position": "relative"
+      },
+      "errors": []
+    },
+    "2560": {
+      "initial": {
+        "title": "Únete a quienes acompañan.",
+        "cards": [
+          "Lucía Moreno",
+          "Mateo Sánchez",
+          "Isabel Vega"
+        ],
+        "header": 64,
+        "overflow": 0,
+        "font": "playfair, \"playfair Fallback\", Georgia, \"Times New Roman\", serif, Georgia, serif"
+      },
+      "hero": {
+        "width": 2560,
+        "height": 1440
+      },
+      "full": {
+        "width": 2560,
+        "height": 12484
+      },
+      "historia": {
+        "width": 2560,
+        "height": 1440
+      },
+      "storyState": {
+        "position": "sticky",
+        "top": 76,
+        "opacity": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "normalAxe": {
+        "violations": [],
+        "passes": 51,
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      "reducedAxe": {
+        "violations": [],
+        "passes": 51,
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      "reduced": {
+        "motion": false,
+        "static": "block",
+        "phrases": "none",
+        "position": "relative"
+      },
+      "errors": []
+    }
+  },
+  "registros": {
+    "360": {
+      "headers": {
+        "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "staleTime": null,
+        "prerender": null
+      },
+      "metrics": {
+        "navigation": 34.700000000186265,
+        "lcp": 180,
+        "cls": 0
+      },
+      "full": {
+        "width": 360,
+        "height": 12262
+      },
+      "errors": []
+    },
+    "768": {
+      "headers": {
+        "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "staleTime": null,
+        "prerender": null
+      },
+      "metrics": {
+        "navigation": 26,
+        "lcp": 256,
+        "cls": 0
+      },
+      "full": {
+        "width": 768,
+        "height": 11921
+      },
+      "errors": []
+    },
+    "1440": {
+      "headers": {
+        "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "staleTime": null,
+        "prerender": null
+      },
+      "metrics": {
+        "navigation": 23.799999999813735,
+        "lcp": 228,
+        "cls": 0
+      },
+      "full": {
+        "width": 1440,
+        "height": 10126
+      },
+      "errors": []
+    },
+    "2560": {
+      "headers": {
+        "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "staleTime": null,
+        "prerender": null
+      },
+      "metrics": {
+        "navigation": 23.5,
+        "lcp": 240,
+        "cls": 0
+      },
+      "full": {
+        "width": 2560,
+        "height": 12892
+      },
+      "errors": []
+    }
+  },
+  "links": {
+    "/": 200,
+    "/lecturas/akashicos": 200,
+    "/lecturas/runas": 200,
+    "/planes": 200,
+    "/agenda": 200,
+    "/equipo": 200,
+    "/tienda": 200,
+    "/mi-cuenta": 200,
+    "/equipo/lucia-moreno": 200,
+    "/equipo/mateo-sanchez": 200,
+    "/equipo/isabel-vega": 200,
+    "/#paola": 200,
+    "/lecturas": 200,
+    "/servicios/runas": 200,
+    "/registros-akashicos": 200,
+    "/aviso-de-privacidad": 200,
+    "/terminos-y-condiciones": 200,
+    "/politica-de-envios": 200
+  }
+}

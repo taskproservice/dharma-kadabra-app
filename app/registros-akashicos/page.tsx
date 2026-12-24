@@ -23,6 +23,10 @@ import { akashicContent } from "@/data/akashic-content";
 import { pageMetadata } from "@/lib/seo";
 import "./akashic.css";
 
+// Contenido editorial local: sin ISR ni caché de HTML entre despliegues.
+// Evita servir una versión prerenderizada anterior tras publicar cambios.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = pageMetadata({
   ...akashicContent.seo,
   path: "/registros-akashicos",

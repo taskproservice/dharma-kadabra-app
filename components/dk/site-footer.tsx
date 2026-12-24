@@ -45,9 +45,10 @@ const LEGAL = [
 /** Clases repetidas: enlace de navegación sobre fondo claro. */
 const LINK = "rounded-sm transition-colors hover:text-dk-oro-tinta hover:underline underline-offset-4";
 
-/** `sinRunas`: para páginas dedicadas a otra lectura, que no enlazan a las runas. */
-export function SiteFooter({ sinRunas = false }: { sinRunas?: boolean } = {}) {
+/** `sinRunas`: para páginas dedicadas a otra lectura. `nivelTitulos` conserva el valor legado salvo opt-in. */
+export function SiteFooter({ sinRunas = false, nivelTitulos = 4 }: { sinRunas?: boolean; nivelTitulos?: 2 | 4 } = {}) {
   const notify = useComingSoon();
+  const Titulo = nivelTitulos === 2 ? "h2" : "h4";
 
   return (
     <footer className="dk-footer-claro border-t border-dk-oro/30 px-[clamp(20px,6vw,104px)] pb-[calc(40px+env(safe-area-inset-bottom))] pt-[72px] text-dk-cafe max-sm:pb-[104px]">
@@ -126,9 +127,9 @@ export function SiteFooter({ sinRunas = false }: { sinRunas?: boolean } = {}) {
 
         {/* Explorar */}
         <div>
-          <h4 className="mb-5 text-[10px] font-semibold uppercase tracking-[.3em] text-dk-oro-tinta">
+          <Titulo className="mb-5 text-[10px] font-semibold uppercase tracking-[.3em] text-dk-oro-tinta">
             Explorar
-          </h4>
+          </Titulo>
           <ul className="space-y-3 text-[13px] text-dk-humo">
             <li>
               <Link href="/tienda" className={LINK}>
@@ -172,9 +173,9 @@ export function SiteFooter({ sinRunas = false }: { sinRunas?: boolean } = {}) {
 
         {/* Contacto */}
         <div>
-          <h4 className="mb-5 text-[10px] font-semibold uppercase tracking-[.3em] text-dk-oro-tinta">
+          <Titulo className="mb-5 text-[10px] font-semibold uppercase tracking-[.3em] text-dk-oro-tinta">
             Contacto
-          </h4>
+          </Titulo>
           <dl className="text-[13px] text-dk-cafe">
             <dt className="text-[10px] uppercase tracking-[.18em] text-dk-humo">Correo</dt>
             <dd className="mb-[14px]">
@@ -191,9 +192,9 @@ export function SiteFooter({ sinRunas = false }: { sinRunas?: boolean } = {}) {
 
         {/* Newsletter */}
         <div>
-          <h4 className="mb-5 text-[10px] font-semibold uppercase tracking-[.3em] text-dk-oro-tinta">
+          <Titulo className="mb-5 text-[10px] font-semibold uppercase tracking-[.3em] text-dk-oro-tinta">
             Carta lunar
-          </h4>
+          </Titulo>
           <p className="mb-4 text-[13px] leading-relaxed text-dk-humo">
             Rituales, fases lunares y nuevas piezas. Sin ruido.
           </p>
