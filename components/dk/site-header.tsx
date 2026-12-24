@@ -130,10 +130,10 @@ export function DkIcon({ name, className }: { name: DkIconName; className?: stri
   );
 }
 
-/** Marca: logo + nombre + bajada. */
-export function DkBrand({ compact = false }: { compact?: boolean }) {
+/** Marca: logo + nombre + bajada. `accesible` permite usar el texto visible como nombre del enlace. */
+export function DkBrand({ compact = false, accesible = false }: { compact?: boolean; accesible?: boolean }) {
   return (
-    <Link href="/" className="flex items-center gap-[10px]" aria-label="Dharma Kadabra, ir al inicio">
+    <Link href="/" className="flex items-center gap-[10px]" aria-label={accesible ? undefined : "Dharma Kadabra, ir al inicio"}>
       <Image
         src="/images/dk/logo.webp"
         alt=""
@@ -144,7 +144,7 @@ export function DkBrand({ compact = false }: { compact?: boolean }) {
       />
       <span className="leading-none">
         <b className="block font-serif text-[15px] font-normal tracking-[.2em] text-dk-cafe">
-          DHARMA
+          DHARMA{accesible ? " " : null}
           <span className="block text-dk-oro-tinta">KADABRA</span>
         </b>
         {compact ? null : (
@@ -183,7 +183,7 @@ const esActiva = (pathname: string, href: string) =>
   href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
 /** `sinRunas`: para páginas dedicadas a otra lectura, que no enlazan a las runas. */
-export function SiteHeader({ sinRunas = false }: { sinRunas?: boolean } = {}) {
+export function SiteHeader({ sinRunas = false, marcaAccesible = false }: { sinRunas?: boolean; marcaAccesible?: boolean } = {}) {
   const pathname = usePathname();
   const isStaff = useIsStaff();
   const [scrolled, setScrolled] = useState(false);
@@ -214,7 +214,7 @@ export function SiteHeader({ sinRunas = false }: { sinRunas?: boolean } = {}) {
           scrolled && "bg-white/85 shadow-[0_14px_40px_-20px_rgba(120,84,33,.38)]",
         )}
       >
-        <DkBrand />
+        <DkBrand accesible={marcaAccesible} />
 
         <nav
           aria-label="Navegación principal"

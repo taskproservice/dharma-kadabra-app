@@ -55,3 +55,10 @@ test("registros akáshicos no menciona ni enlaza runas", async () => {
   assert.match(page, /<SiteHeader sinRunas \/>/);
   assert.match(page, /<SiteFooter sinRunas \/>/);
 });
+
+test("registros evita ISR y se renderiza por solicitud sin depender de un token", async () => {
+  const page = await readFile("app/registros-akashicos/page.tsx", "utf8");
+  assert.match(page, /export const dynamic = ["']force-dynamic["']/);
+  assert.doesNotMatch(page, /export const revalidate\s*=|fetch\(|cookies\(|headers\(/);
+  assert.match(page, /from ["']@\/data\/akashic-content["']/);
+});
