@@ -67,6 +67,9 @@ export default function LecturasPage() {
                   </b>
                   <Link
                     href={lecturaHref(service.id)}
+                    // Sin prefetch: evita que la caché del router sirva una
+                    // versión anterior de la lectura tras un deploy.
+                    prefetch={false}
                     className="inline-flex min-h-[44px] items-center rounded-full border border-dk-oro/50 px-5 text-[11px] font-semibold uppercase tracking-[.2em] text-dk-oro-tinta transition hover:bg-dk-oro/12"
                   >
                     Conocer la lectura →

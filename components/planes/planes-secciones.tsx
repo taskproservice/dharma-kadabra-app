@@ -109,7 +109,13 @@ export function PlanesTarjetas() {
                     </li>
                   ))}
                 </ul>
-                <Link className={`pl-btn ${plan.featured ? "" : "pl-btn-linea"}`} href={plan.cta.href}>
+                {/* Sin prefetch: los CTA apuntan a `/lecturas/akashicos`; el router
+                    debe pedir la lectura al servidor, no servir caché previa. */}
+                <Link
+                  className={`pl-btn ${plan.featured ? "" : "pl-btn-linea"}`}
+                  href={plan.cta.href}
+                  prefetch={false}
+                >
                   {plan.cta.label}
                   {plan.featured ? <Flecha /> : <span className="sr-only">: {plan.name}</span>}
                 </Link>
@@ -217,7 +223,7 @@ export function PlanesMas() {
       </div>
       <div className="pl-lateral">
         {mas.map((item, i) => (
-          <Link key={item.title} className="pl-lat" href={item.href}>
+          <Link key={item.title} className="pl-lat" href={item.href} prefetch={false}>
             <span className="pl-lat-n font-serif" aria-hidden="true">0{i + 1}</span>
             <h3 className="font-serif">{item.title}</h3>
             <p>{item.text}</p>
