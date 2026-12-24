@@ -20,16 +20,14 @@ const akashicReading = services.find((service) => service.id === akashicServiceI
 export function AkashicBookingCTA({
   children,
   className,
-  label = "Reservar mi lectura de Registros Akáshicos",
 }: {
   children: ReactNode;
   className?: string;
-  label?: string;
 }) {
   return (
     <Dialog
       trigger={
-        <button type="button" aria-label={label} className={className}>
+        <button type="button" className={className}>
           {children}
         </button>
       }

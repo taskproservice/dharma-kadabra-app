@@ -1,79 +1,57 @@
-"use client";
+import Link from "next/link";
+import { akashicAgendaHref, akashicContent } from "@/data/akashic-content";
+import { Escena } from "./akashic-motion";
+import { AkashicQuestion } from "./akashic-question";
+import { Ceja, Flecha, Polvo, cssVars } from "./akashic-shared";
 
-import Image from "next/image";
-import { useEffect, type CSSProperties } from "react";
-import { initMemoriaHero } from "../../docs/memoria-hero/hero.js";
-import { akashicContent } from "../../data/akashic-content";
+const { hero } = akashicContent;
 
-/** Hero final «La memoria del alma», animado por scroll desde el paquete aprobado. */
 export function AkashicHero() {
-  useEffect(() => initMemoriaHero(), []);
-
   return (
-    <section id="mh-track" className="mh-track" aria-label="La memoria del alma">
-      <div id="mh-stage" className="mh-stage">
-        <div id="mh-sky" className="mh-sky" />
-        <div className="mh-sun" />
-        <div className="mh-moon" />
-        <div className="mh-plate">
-          <Image
-            src="/media/mh-dorada.webp"
-            alt="Mujer de blanco caminando por una playa de agua turquesa"
-            width={2560}
-            height={932}
-            sizes="100vw"
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-            unoptimized
-          />
-          <Image
-            className="mh-n"
-            src="/media/mh-noche.webp"
-            alt=""
-            width={2560}
-            height={932}
-            sizes="100vw"
-            loading="eager"
-            decoding="async"
-            unoptimized
-          />
-        </div>
-        <div className="mh-halo" />
-        <div className="mh-shade" />
-        <div className="mh-stones" aria-hidden="true">
-          <i style={{ "--s": 9, "--d": "0s", left: "7%", "--bt": 15 } as CSSProperties}>ᛞ</i>
-          <i style={{ "--s": 6, "--d": "-3s", left: "16%", "--bt": 7 } as CSSProperties}>ᚨ</i>
-          <i style={{ "--s": 5, "--d": "-5s", left: "2%", "--bt": 5 } as CSSProperties}>ᚲ</i>
-          <i style={{ "--s": 10, "--d": "-1s", right: "6%", "--bt": 13 } as CSSProperties}>ᛚ</i>
-          <i style={{ "--s": 6, "--d": "-4s", right: "17%", "--bt": 6 } as CSSProperties}>ᛟ</i>
-          <i style={{ "--s": 5, "--d": "-2s", right: "2%", "--bt": 4 } as CSSProperties}>ᛗ</i>
-        </div>
-        <div className="mh-grain" aria-hidden="true" />
-        <div className="mh-copy">
-          <p className="mh-k">DHARMA KADABRA · LA MEMORIA DEL ALMA</p>
-          <h1>
-            {akashicContent.hero.titleTop}
-            <br />
-            <span>{akashicContent.hero.titleBottom}</span>
+    <Escena className="ak-hero">
+      <Polvo n={16} />
+      <div className="ak-hero-halo" aria-hidden="true" />
+      <svg className="ak-hero-anillos" viewBox="-200 -200 400 400" fill="none" stroke="currentColor" strokeWidth=".7" aria-hidden="true">
+        <circle r="190" />
+        <circle r="150" strokeDasharray="2 8" />
+        <circle r="110" />
+      </svg>
+
+      <div className="ak-cont ak-hero-grid">
+        <div className="ak-hero-texto">
+          <div className="ak-hi" style={cssVars({ "--i": 0 })}>
+            <Ceja>{hero.eyebrow}</Ceja>
+          </div>
+          <h1 className="ak-serif ak-hi" style={cssVars({ "--i": 1 })}>
+            {hero.titleLead} <span>{hero.titleAccent}</span>
           </h1>
-          <p className="mh-p">
-            Todo lo que tu alma ha vivido y aprendido habita en una memoria sutil. Abrimos ese espacio para escuchar sus respuestas, traer luz a tus encrucijadas y reconectar con tu verdad interior.
+          <p className="ak-serif ak-sub ak-hi" style={cssVars({ "--i": 2 })}>
+            {hero.subtitle}
           </p>
-          <div className="mh-cta">
-            <a className="mh-b1" href="#reservar">
-              Reservar mi lectura <span aria-hidden="true">→</span>
-            </a>
-            <a className="mh-b2" href="#intro">
-              Conocer la tradición <span aria-hidden="true">↓</span>
+          <p className="ak-lead ak-hi" style={cssVars({ "--i": 3 })}>
+            {hero.text}
+          </p>
+          <p className="ak-precio ak-hi" style={cssVars({ "--i": 4 })}>
+            <b className="ak-serif">{hero.price}</b>
+            <span>· {hero.duration}</span>
+          </p>
+          <div className="ak-acc ak-hi" style={cssVars({ "--i": 5 })}>
+            <Link className="ak-btn" href={akashicAgendaHref}>
+              {hero.primaryCta}
+            </Link>
+            <a className="ak-btn ak-btn-linea" href="#metodo">
+              {hero.secondaryCta} <Flecha />
             </a>
           </div>
-          <a className="mh-link" href="/#rituales">
-            Ver próximos rituales <span aria-hidden="true">→</span>
-          </a>
-          <p className="mh-meta">60 MINUTOS · LECTURA GUIADA · SESIÓN EN LÍNEA</p>
+        </div>
+        <div className="ak-hero-reg ak-hi" style={cssVars({ "--i": 3 })}>
+          <AkashicQuestion />
         </div>
       </div>
-    </section>
+
+      <a className="ak-bajar" href="#memoria" aria-label="Seguir bajando">
+        <span />
+      </a>
+    </Escena>
   );
 }

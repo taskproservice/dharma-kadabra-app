@@ -1,11 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import sharp from "sharp";
-import { akashicContent, akashicImages } from "../data/akashic-content.ts";
+import { akashicAgendaHref, akashicContent } from "../data/akashic-content.ts";
+import { services } from "../lib/data/services.ts";
 
 test("el título y los cuatro pasos del método son los aprobados", () => {
-  assert.equal(`${akashicContent.hero.titleTop} ${akashicContent.hero.titleBottom}`, "REGISTROS AKÁSHICOS");
+  assert.equal(akashicContent.seo.title, "Lectura de Registros Akáshicos · Dharma Kadabra");
+  assert.equal(
+    `${akashicContent.hero.titleLead} ${akashicContent.hero.titleAccent}`,
+    "Lectura de Registros Akáshicos",
+  );
   assert.deepEqual(akashicContent.method.steps.map(({ number, title }) => [number, title]), [
     ["01", "Intención"],
     ["02", "Meditación guiada"],
@@ -14,30 +19,39 @@ test("el título y los cuatro pasos del método son los aprobados", () => {
   ]);
 });
 
-test("las imágenes locales de registros son archivos decodificables", async () => {
-  const images = new Set([
-    ...Object.values(akashicImages),
-    "/media/mh-dorada.webp",
-    "/media/mh-noche.webp",
-    "/images/logo.png",
-    "/images/dk/logo.webp",
-  ]);
-  for (const path of images) {
-    const data = await readFile(`public${path}`);
-    const metadata = await sharp(data).metadata();
-    assert.ok(metadata.width && metadata.height, `${path} no es una imagen válida`);
+test("precio, anticipo y reserva de registros coinciden con el servicio de la agenda", () => {
+  const service = services.find((item) => item.id === "registros-akashicos");
+  const price = `$${service.price.toLocaleString("es-MX")} MXN`;
+  const deposit = `$${(service.price * 0.2).toLocaleString("es-MX")} MXN`;
+  assert.equal(akashicContent.hero.price, price);
+  assert.ok(akashicContent.faq.items[1].answer.includes(price));
+  assert.ok(akashicContent.faq.items[1].answer.includes(deposit));
+  assert.equal(akashicAgendaHref, "/agenda?servicio=registros-akashicos");
+});
+
+test("las imágenes de registros son decodificables y la social mide 1200×630", async () => {
+  const photo = await sharp(await readFile(`public${akashicContent.guide.photo}`)).metadata();
+  assert.ok(photo.width && photo.height);
+  const og = await sharp(await readFile("public/og/akashicos.jpg")).metadata();
+  assert.deepEqual([og.width, og.height], [1200, 630]);
+});
+
+test("registros respeta movimiento reducido e impresión, sin HTML serializado ni base64", async () => {
+  const css = await readFile("app/registros-akashicos/akashic.css", "utf8");
+  for (const query of ["prefers-reduced-motion: reduce", "print"]) {
+    const block = css.split(query === "print" ? "@media print" : `@media (${query})`)[1] ?? "";
+    assert.match(block, /\.ak-rv, \.ak-hi \{ opacity: 1/, query);
+    assert.match(block, /\.ak-hist-estatico \{ display: block/, query);
+  }
+  const files = (await readdir("components/akashic")).map((file) => `components/akashic/${file}`);
+  for (const file of [...files, "app/registros-akashicos/page.tsx", "app/registros-akashicos/akashic.css"]) {
+    assert.doesNotMatch(await readFile(file, "utf8"), /dangerouslySetInnerHTML|base64,/, file);
   }
 });
 
-test("el método usa grid por filas y la impresión muestra las tarjetas y el hero", async () => {
-  const [method, css, hero] = await Promise.all([
-    readFile("components/akashic/akashic-method.tsx", "utf8"),
-    readFile("app/registros-akashicos/akashic.css", "utf8"),
-    readFile("components/akashic/akashic-hero.tsx", "utf8"),
-  ]);
-  assert.match(method, /akashic-method-steps/);
-  assert.match(css, /\.akashic-method-steps,\s*\.akashic-benefits-grid\s*\{[^}]*display:\s*grid/s);
-  assert.match(css, /@media print\s*\{[\s\S]*?\.sanctuary-card\s*\{[^}]*overflow:\s*visible/s);
-  assert.match(css, /\.mh-plate img\s*\{\s*opacity:\s*1\s*!important/s);
-  assert.match(hero, /id="mh-track"/);
+test("registros akáshicos no menciona ni enlaza runas", async () => {
+  assert.doesNotMatch(JSON.stringify(akashicContent), /\bruna|[\u16A0-\u16FF]/i);
+  const page = await readFile("app/registros-akashicos/page.tsx", "utf8");
+  assert.match(page, /<SiteHeader sinRunas \/>/);
+  assert.match(page, /<SiteFooter sinRunas \/>/);
 });

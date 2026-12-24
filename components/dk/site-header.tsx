@@ -181,7 +181,8 @@ function useIsStaff() {
 const esActiva = (pathname: string, href: string) =>
   href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
-export function SiteHeader() {
+/** `sinRunas`: para páginas dedicadas a otra lectura, que no enlazan a las runas. */
+export function SiteHeader({ sinRunas = false }: { sinRunas?: boolean } = {}) {
   const pathname = usePathname();
   const isStaff = useIsStaff();
   const [scrolled, setScrolled] = useState(false);
@@ -196,7 +197,9 @@ export function SiteHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const visibles = NAV.filter((item) => !item.staff || isStaff);
+  const visibles = NAV.filter(
+    (item) => (!item.staff || isStaff) && !(sinRunas && item.icon === "runas"),
+  );
 
   return (
     <>

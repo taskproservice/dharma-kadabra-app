@@ -1,89 +1,36 @@
-"use client";
+import { akashicContent } from "@/data/akashic-content";
+import { Reveal } from "./akashic-motion";
+import { Ceja } from "./akashic-shared";
 
-import Image from "next/image";
-import { Compass, HeartHandshake, ShieldCheck, Sparkles } from "lucide-react";
-import { akashicContent, akashicImages } from "../../data/akashic-content";
-import { AkashicImage, Eyebrow } from "./akashic-shared";
+const { benefits } = akashicContent;
 
-const ICONS = {
-  compass: Compass,
-  heart: HeartHandshake,
-  sparkles: Sparkles,
-  shield: ShieldCheck,
-} as const;
-
-/** Sección 04 · Beneficios — cuatro frutos de la lectura. */
 export function AkashicBenefits() {
-  const benefits = akashicContent.benefits;
   return (
-    <>
-    <section id="beneficios" className="relative scroll-mt-20 bg-sanctuary-parchment text-sanctuary-ink">
-      <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8 lg:py-10">
-        <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_.9fr] lg:gap-12">
-          <div className="max-w-3xl">
-            <Eyebrow light>{benefits.eyebrow}</Eyebrow>
-            <h2 className="akashic-display mt-5 text-5xl font-light leading-[1.03] sm:text-6xl">
-              {benefits.titleLead}{" "}
-              <em className="italic text-sanctuary-gold-leaf">{benefits.titleAccent}</em>
+    <section id="beneficios" className="ak-sec ak-arena">
+      <div className="ak-cont">
+        <div className="ak-encab">
+          <Reveal>
+            <Ceja centrada>{benefits.eyebrow}</Ceja>
+          </Reveal>
+          <Reveal retardo={80}>
+            <h2 className="ak-serif ak-h2">
+              {benefits.titleLead} <em>{benefits.titleAccent}</em> {benefits.titleTail}
             </h2>
-            <p className="mt-4 max-w-2xl text-[14px] leading-7 text-sanctuary-ink-soft">
-              {benefits.intro}
-            </p>
-          </div>
-          <figure className="hidden lg:block">
-            <AkashicImage
-              src={akashicImages.benefits}
-              alt="Mesa serena con velas encendidas, cuarzo y un diario abierto junto a la ventana"
-              sizes="40vw"
-              className="aspect-[16/10] border border-sanctuary-gold/30 shadow-[0_30px_60px_-34px_rgba(80,57,31,.55)]"
-            />
-            <figcaption className="mt-3 text-[10px] uppercase tracking-[.24em] text-sanctuary-gold-ink">
-              {benefits.imageCaption}
-            </figcaption>
-          </figure>
+          </Reveal>
         </div>
-
-        <div className="akashic-benefits-grid mt-7">
-          {benefits.items.map((item, index) => {
-            const Icon = ICONS[item.icon];
-            return (
-              <article key={item.title} className="sanctuary-card group p-5 lg:p-6">
-                <div className="flex items-start justify-between">
-                  <Icon size={20} strokeWidth={1.25} className="text-sanctuary-gold-ink" aria-hidden="true" />
-                  <span className="akashic-display text-sm text-sanctuary-ink-muted">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                </div>
-                <h3 className="akashic-display mt-6 text-2xl text-sanctuary-ink">{item.title}</h3>
-                <p className="mt-2 text-[12px] leading-6 text-sanctuary-ink-soft">{item.text}</p>
-              </article>
-            );
-          })}
-        </div>
-        <p className="mt-4 text-[11px] leading-5 text-sanctuary-ink-muted">{benefits.disclaimer}</p>
+        <ul className="ak-tres">
+          {benefits.items.map((item, i) => (
+            <Reveal as="li" key={item.number} retardo={i * 130} className="ak-carta">
+              <span className="ak-serif ak-carta-n" aria-hidden="true">
+                {item.number}
+              </span>
+              <h3 className="ak-serif">{item.title}</h3>
+              <p>{item.text}</p>
+            </Reveal>
+          ))}
+        </ul>
+        <p className="ak-aviso">{benefits.disclaimer}</p>
       </div>
     </section>
-
-    {/* Banda editorial entre Beneficios y Proceso, sobre marfil luminoso. */}
-    <section aria-label="Frase editorial" className="akashic-editorial relative flex min-h-[34vh] items-center overflow-hidden border-y border-stone-200 bg-[#FCFAF5]">
-      <Image
-        src={akashicImages.editorial}
-        alt="Bosque con rayos de luz dorada atravesando los árboles al amanecer"
-        fill
-        sizes="100vw"
-        quality={90}
-        loading="eager"
-        className="object-cover opacity-20"
-      />
-      <div className="akashic-editorial-overlay absolute inset-0 bg-[linear-gradient(180deg,rgba(252,250,245,.88),rgba(244,239,230,.94))]" />
-      <div className="relative z-10 mx-auto max-w-4xl px-5 py-10 text-center sm:px-8">
-        <span aria-hidden="true" className="text-2xl text-[#C5A059]">✧</span>
-        <p className="akashic-display mt-4 text-2xl font-light italic leading-tight text-[#2C241B] sm:text-4xl">
-          &ldquo;{akashicContent.editorial.quote}&rdquo;
-        </p>
-        <div className="akashic-hairline mx-auto mt-5 h-px w-40" />
-      </div>
-    </section>
-    </>
   );
 }
