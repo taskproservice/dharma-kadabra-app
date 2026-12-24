@@ -105,7 +105,7 @@ export function RunasLanding({
             <div>
               <small>TAMBIÉN PUEDE ACOMPAÑARTE</small>
               <h3>Lectura de Registros Akáshicos</h3>
-              <p>La memoria del alma · 60 min</p>
+              <p>La memoria del alma · 77 min</p>
             </div>
             <Link className="btn b2" href="/registros-akashicos">
               Ver esta lectura

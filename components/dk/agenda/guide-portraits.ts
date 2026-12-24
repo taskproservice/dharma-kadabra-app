@@ -26,7 +26,7 @@ export const GUIDE_PORTRAITS: readonly (GuidePortrait & { match: string })[] = [
   {
     match: "paola",
     name: "Paola Hernández",
-    specialty: "Fundadora · Guía",
+    specialty: "CEO y fundadora · Guía",
     src: "/media/colaboradores/paola-hernandez.webp",
     focus: "53% 24%",
     heroZoom: 1,

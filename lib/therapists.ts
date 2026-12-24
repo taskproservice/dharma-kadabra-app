@@ -28,7 +28,7 @@ export const THERAPIST_ROLES: readonly TherapistRole[] = ["ADMIN", "COLLABORATOR
 
 /** Etiqueta editorial del rol mostrada bajo el nombre en el selector. */
 export const THERAPIST_ROLE_LABEL: Record<TherapistRole, string> = {
-  ADMIN: "Fundadora · Guía principal",
+  ADMIN: "CEO y fundadora · Guía principal",
   COLLABORATOR: "Terapeuta",
 };
 

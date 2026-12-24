@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { SlotUnavailableError, findSlotConflict, withSlotLock } from "../../../../lib/booking";
+import { isWithinStudioHours } from "../../../../lib/agenda-availability";
+import { OUTSIDE_HOURS_ERROR, SlotUnavailableError, findSlotConflict, withSlotLock } from "../../../../lib/booking";
 import { prisma, type Appointment } from "../../../../lib/prisma";
 import { authorize } from "../../../../lib/rbac";
 
@@ -202,6 +203,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (!parsed.success) return NextResponse.json({ error: "Selecciona una fecha y hora válidas." }, { status: 400 });
   const date = new Date(parsed.data.dateTime);
   if (Number.isNaN(date.getTime()) || date.getTime() <= Date.now()) return NextResponse.json({ error: "Elige una fecha futura." }, { status: 400 });
+  if (!isWithinStudioHours(date)) return NextResponse.json(OUTSIDE_HOURS_ERROR, { status: 400 });
   const { id } = await params;
 
   const appointment = await prisma.appointment.findUnique({ where: { id } }) as Appointment | null;
@@ -210,8 +212,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (!appointment || !ownsAppointment) return NextResponse.json({ error: "No encontramos esa cita en tu cuenta." }, { status: 404 });
   if (appointment.status === "COMPLETED") return NextResponse.json({ error: "Las sesiones completadas no se pueden reagendar." }, { status: 409 });
 
-  // Lista explícita de conflicto antes de escribir: el horario exacto no lo ha
-  // podido ocupar otro usuario hace apenas unos segundos.
+  // Lista explícita de conflicto antes de escribir: la sesión no puede
+  // encimarse con otra, aunque se haya reservado hace unos segundos.
   try {
     // FASE 1 · El horario solo choca dentro de la agenda de su terapeuta.
     const conflict = await findSlotConflict(date, { assigneeId: appointment.assigneeId, excludeAppointmentId: id });

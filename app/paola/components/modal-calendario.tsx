@@ -5,9 +5,9 @@ const services = [
   {
     id: "akashicos",
     name: "Registros Akáshicos",
-    detail: "60 min · $1,600 MXN",
+    detail: "77 min · $1,333 MXN",
   },
-  { id: "runas", name: "Lectura de Runas", detail: "60 min · $1,200 MXN" },
+  { id: "runas", name: "Lectura de Runas", detail: "77 min · $1,111 MXN" },
 ] as const;
 function todayTijuana() {
   const parts = new Intl.DateTimeFormat("en-US", {

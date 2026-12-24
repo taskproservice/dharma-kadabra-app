@@ -1,10 +1,12 @@
 /**
  * Reglas y utilidades puras del flujo público de reserva (`/agenda`).
  *
- * Sin React, sin red y sin imports: se prueban con `node --test`. La
- * disponibilidad (plantilla − ocupados) sigue viviendo en
- * `lib/agenda-availability.ts`; aquí solo está lo que necesita la vista.
+ * Sin React ni red: se prueban con `node --test`. La parrilla y el cálculo de
+ * horarios encimados viven en `lib/agenda-availability.ts`; aquí solo está lo
+ * que necesita la vista.
  */
+
+import { getAvailableSlotsForDate, overlapsAny } from "./agenda-availability.ts";
 
 export const MONTHS = [
   "enero", "febrero", "marzo", "abril", "mayo", "junio",
@@ -131,15 +133,13 @@ export function matchesGuideSlug(name: string, slug: string) {
 
 export type GuideAgenda = { assigneeId: string | null; blocked: readonly string[] };
 
-/** Horarios en los que NADIE tiene lugar: los ocupados en todas las agendas a la vez. */
-export function sharedBlocked(agendas: readonly GuideAgenda[]) {
-  const [first, ...rest] = agendas;
-  if (!first) return [];
-  const others = rest.map((agenda) => new Set(agenda.blocked));
-  return first.blocked.filter((instant) => others.every((blocked) => blocked.has(instant)));
+/** Horarios del día en los que al menos una de las agendas tiene lugar. */
+export function freeSlotsForDate(dateKey: string, agendas: readonly GuideAgenda[], now: Date = new Date()) {
+  const free = new Set(agendas.flatMap((agenda) => getAvailableSlotsForDate(dateKey, agenda.blocked, now)));
+  return [...free].sort();
 }
 
 /** Primera guía con ese horario libre, en el orden recibido. */
 export function firstFreeGuide(agendas: readonly GuideAgenda[], instant: string) {
-  return agendas.find((agenda) => !agenda.blocked.includes(instant))?.assigneeId ?? null;
+  return agendas.find((agenda) => !overlapsAny(instant, agenda.blocked))?.assigneeId ?? null;
 }

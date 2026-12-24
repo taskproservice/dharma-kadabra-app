@@ -11,7 +11,8 @@ import {
   servicioConRuna,
   tiendaRunaHref,
 } from "../lib/runas-pedido.ts";
-import { agendaHref, firstFreeGuide, matchesGuideSlug, sharedBlocked } from "../lib/agenda-booking.ts";
+import { slotToISO } from "../lib/agenda-availability.ts";
+import { agendaHref, firstFreeGuide, freeSlotsForDate, matchesGuideSlug } from "../lib/agenda-booking.ts";
 
 const runas = JSON.parse(readFileSync(new URL("../data/runas.json", import.meta.url), "utf8"));
 const equipo = [{ slug: "paola-hernandez" }, { slug: "mateo-sanchez" }, { slug: "cualquiera" }];
@@ -64,17 +65,20 @@ test("el slug del acompañante encuentra su cuenta en la agenda", () => {
 });
 
 test("cualquiera = primera persona con lugar", () => {
-  const [a, b, c] = ["2027-01-04T17:00:00.000Z", "2027-01-04T18:00:00.000Z", "2027-01-04T19:00:00.000Z"];
+  const day = "2027-01-04";
+  const now = new Date("2027-01-01T00:00:00Z");
+  const at = (time) => slotToISO(day, time);
   const agendas = [
-    { assigneeId: "paola", blocked: [a, b] },
-    { assigneeId: "mateo", blocked: [b, c] },
+    { assigneeId: "paola", blocked: [at("09:00"), at("10:30")] },
+    // Cita anterior en punto: se encima con 10:30 y con 12:00.
+    { assigneeId: "mateo", blocked: [at("11:30")] },
   ];
-  assert.deepEqual(sharedBlocked(agendas), [b]);
-  assert.deepEqual(sharedBlocked([agendas[0]]), [a, b]);
-  assert.deepEqual(sharedBlocked([]), []);
-  assert.equal(firstFreeGuide(agendas, a), "mateo");
-  assert.equal(firstFreeGuide(agendas, c), "paola");
-  assert.equal(firstFreeGuide(agendas, b), null);
+  assert.deepEqual(freeSlotsForDate(day, agendas, now), ["09:00", "12:00", "13:30", "15:00", "16:30"]);
+  assert.deepEqual(freeSlotsForDate(day, [agendas[0]], now), ["12:00", "13:30", "15:00", "16:30"]);
+  assert.deepEqual(freeSlotsForDate(day, [], now), []);
+  assert.equal(firstFreeGuide(agendas, at("09:00")), "mateo");
+  assert.equal(firstFreeGuide(agendas, at("12:00")), "paola");
+  assert.equal(firstFreeGuide(agendas, at("10:30")), null);
 });
 
 test("iniciar sesión no pierde la runa ni el acompañante", () => {

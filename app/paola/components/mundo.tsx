@@ -5,7 +5,7 @@ import { Orb, Reveal, type OpenCalendar, type Vars } from "./shared";
 const services = [
   {
     title: "Canalización uno a uno",
-    body: "Una sesión íntima, en línea o presencial, con Registros Akáshicos o Runas: 60 minutos para escuchar tus respuestas.",
+    body: "Una sesión íntima, en línea o presencial, con Registros Akáshicos o Runas: 77 minutos para escuchar tus respuestas.",
     href: "/agenda",
     label: "Reservar con Paola",
   },

@@ -21,7 +21,7 @@ export function Cierre({ openCalendar }: { openCalendar: OpenCalendar }) {
           Visitar la tienda
         </a>
       </div>
-      <small>60 MIN · $1,600 MXN · RESERVA CON ANTICIPO DEL 20 %</small>
+      <small>77 MIN · $1,333 MXN · RESERVA CON ANTICIPO DEL 20 %</small>
     </section>
   );
 }

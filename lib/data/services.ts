@@ -23,8 +23,8 @@ export const services: Service[] = [
     essence: "La memoria del alma",
     description:
       "Todo lo que tu alma ha vivido y aprendido habita en una memoria sutil. En esta sesión abrimos ese espacio para escuchar sus respuestas, traer luz a tus encrucijadas y reconectar con tu verdad interior.",
-    duration: "60 min",
-    price: 1600,
+    duration: "77 min",
+    price: 1333,
     symbol: "✧",
   },
   {
@@ -33,13 +33,13 @@ export const services: Service[] = [
     essence: "La brújula terrenal",
     description:
       "Las runas son una brújula terrenal: símbolos antiguos que leen tu momento presente y orientan tus próximos pasos con claridad. Donde los Registros guardan la memoria del alma, las runas iluminan el camino concreto que caminas hoy.",
-    duration: "60 min",
-    price: 1200,
+    duration: "77 min",
+    price: 1111,
     symbol: "ᚱ",
   },
 ];
 
-/** Precio de sesión en MXN: `$1,600 MXN`. */
+/** Precio de sesión en MXN: `$1,333 MXN`. */
 export const formatSessionPrice = (price: number) =>
   `$${new Intl.NumberFormat("es-MX").format(price)} MXN`;
 
