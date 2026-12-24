@@ -35,7 +35,7 @@ export default function TermsPage() {
         <LegalList
           items={[
             "Al reservar una sesión apartas el horario con estado pendiente.",
-            "Para confirmar tu lugar se requiere un anticipo del 20% del precio de la sesión, coordinado con nuestro equipo.",
+            "Para confirmar tu lugar en las lecturas de Runas y Registros Akáshicos puedes pagar un anticipo del 30% y el resto (70%) después, en sesión, o pagar el total por adelantado con 15% de descuento.",
             "La modalidad puede ser presencial en el estudio o videollamada (Zoom / Meet).",
             "Te pedimos llegar o conectarte 5 minutos antes de tu sesión.",
           ]}

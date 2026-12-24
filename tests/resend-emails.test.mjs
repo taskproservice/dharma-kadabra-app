@@ -42,7 +42,9 @@ test("AppointmentConfirmation renderiza HTML Premium (Papiro, Tinta y Oro) para 
       time: "10:00 hrs (hora Tijuana)",
       modality: "IN_PERSON",
       therapistName: "Paola Hernández",
-      depositAmount: 360,
+      depositAmount: 400,
+      paymentOption: "deposit",
+      remainingAmount: 933,
       folio: "A1B2C3D4",
       accountUrl: "https://dharmakadabra.mx/mi-cuenta",
     }),
@@ -58,6 +60,9 @@ test("AppointmentConfirmation renderiza HTML Premium (Papiro, Tinta y Oro) para 
   assert.ok(inPersonHtml.includes("Presencial en el estudio"));
   assert.ok(inPersonHtml.includes("Paola Hernández"));
   assert.ok(inPersonHtml.includes("A1B2C3D4"));
+  assert.ok(inPersonHtml.includes("Anticipo del 30%"));
+  assert.ok(inPersonHtml.includes("$400 MXN"));
+  assert.ok(inPersonHtml.includes("$933 MXN"));
 
   const videoHtml = await render(
     React.createElement(AppointmentConfirmation, {
@@ -66,12 +71,18 @@ test("AppointmentConfirmation renderiza HTML Premium (Papiro, Tinta y Oro) para 
       date: "martes, 2 de diciembre de 2026",
       time: "16:00 hrs (hora Tijuana)",
       modality: "VIDEO_CALL",
+      depositAmount: 944,
+      paymentOption: "full",
+      remainingAmount: 0,
       accountUrl: "https://dharmakadabra.mx/mi-cuenta",
     }),
   );
 
   assert.ok(videoHtml.includes("Videollamada (Zoom / Google Meet)"));
   assert.ok(videoHtml.includes("Oráculo de Runas"));
+  assert.ok(videoHtml.includes("Pago total con 15% de descuento"));
+  assert.ok(videoHtml.includes("$944 MXN"));
+  assert.ok(videoHtml.includes("No queda saldo"));
 });
 
 test("PasswordReset renderiza el botón dorado con el enlace de recuperación", async () => {

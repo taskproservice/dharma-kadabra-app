@@ -10,7 +10,7 @@
  * Reglas que respeta del contrato:
  * - La categoría de error `SLOT_TAKEN` se muestra sin romper la vista.
  * - Sin sesión (401) se ofrece iniciar sesión y volver.
- * - El anticipo se informa como PENDIENTE: el cobro aún no existe.
+ * - El pago elegido queda pendiente hasta la confirmación de Stripe.
  * - Un cliente solo ve sus citas; aquí solo creamos nuevas.
  *
  * Este componente guarda el estado y habla con la API; cada paso es un
@@ -32,6 +32,7 @@ import {
   type ContactForm,
 } from "@/lib/agenda-booking";
 import { useAgenda } from "@/lib/use-agenda";
+import { DEFAULT_READING_PAYMENT_OPTION, readingPayment, type ReadingPaymentOption } from "@/lib/data/services";
 import { AGENDABLE_SERVICES, type PublicCollaborator, type ServiceId } from "@/types/api";
 import { DkButton, cx } from "@/components/dk/ui";
 import { BookingCalendar } from "@/components/dk/agenda/booking-calendar";
@@ -77,6 +78,7 @@ type Props = {
   /** Servicio preseleccionado desde `?servicio=…` de la landing. */
   initialServiceId?: ServiceId;
   initialDate?: string;
+  initialPaymentOption?: ReadingPaymentOption;
   /** Guía preseleccionada (`?guia=…`), válida para cualquier lectura. */
   initialGuide?: { slug: string; name: string } | null;
   /** Pedido que llega de `/lecturas/runas` (`?acompanante=…&runa=…`). */
@@ -91,11 +93,12 @@ export type RuneRequest = {
   guideSlugs: string[];
 };
 
-export function BookingAgenda({ initialServiceId, initialDate, initialGuide, runeRequest }: Props) {
+export function BookingAgenda({ initialServiceId, initialDate, initialPaymentOption, initialGuide, runeRequest }: Props) {
   const hydrated = useHydrated();
   const todayKey = useMemo(() => getEditorialAgendaDateKey(), []);
 
   const [serviceId, setServiceId] = useState<ServiceId>(initialServiceId ?? "registros-akashicos");
+  const [paymentOption, setPaymentOption] = useState<ReadingPaymentOption>(initialPaymentOption ?? DEFAULT_READING_PAYMENT_OPTION);
   const [assigneeId, setAssigneeId] = useState<string | null>(null);
   // A deep link is only a preference: availability is still fetched and checked.
   const requestedDay = useMemo(() => parseRequestedDay(initialDate, todayKey), [initialDate, todayKey]);
@@ -210,7 +213,7 @@ export function BookingAgenda({ initialServiceId, initialDate, initialGuide, run
 
     // Optimista: la selección se libera y el apartado se muestra «en curso» al
     // instante. Si el servidor lo rechaza, se restaura lo que había.
-    const snapshot = { day: selectedDay, slot: selectedSlot, form };
+    const snapshot = { day: selectedDay, slot: selectedSlot, form, paymentOption };
     const when = `${longDay(snapshot.day)}, ${snapshot.slot}`;
     const restore = (restoreSlot: boolean) => {
       setForm(snapshot.form);
@@ -232,6 +235,7 @@ export function BookingAgenda({ initialServiceId, initialDate, initialGuide, run
       modality: "IN_PERSON",
       dateTime: slotToISO(snapshot.day, snapshot.slot),
       serviceId,
+      paymentOption: snapshot.paymentOption,
       assigneeId: guideId ?? undefined,
       runa: rune?.id,
     });
@@ -239,12 +243,15 @@ export function BookingAgenda({ initialServiceId, initialDate, initialGuide, run
     setSubmitting(false);
 
     if (result.ok) {
+      const payment = readingPayment(service.price, snapshot.paymentOption);
       setFeedback({
         kind: "success",
         when,
         service: service.name,
         guide: therapist?.name ?? null,
-        amount: result.data.payment?.amount ?? Math.round(service.price * 0.2),
+        amount: result.data.payment?.amount ?? payment.amount,
+        option: result.data.payment?.option ?? payment.option,
+        remainingAmount: result.data.payment?.remainingAmount ?? payment.remainingAmount,
         payId: result.data.payment?.online ? result.data.appointment.id : null,
       });
       refetch();
@@ -423,7 +430,9 @@ export function BookingAgenda({ initialServiceId, initialDate, initialGuide, run
               submitting={submitting}
               feedback={feedback}
               form={form}
-              loginHref={`/mi-cuenta?callbackUrl=${encodeURIComponent(agendaHref(serviceId, selectedDay, { acompanante: runeGuide?.slug, runa: rune?.id, guia: initialGuide?.slug }))}`}
+              paymentOption={paymentOption}
+              loginHref={`/mi-cuenta?callbackUrl=${encodeURIComponent(agendaHref(serviceId, selectedDay, { acompanante: runeGuide?.slug, runa: rune?.id, guia: initialGuide?.slug, pago: paymentOption }))}`}
+              onPaymentOptionChange={(option) => { setPaymentOption(option); clearFeedback(); }}
               onFormChange={setForm}
               onSubmit={() => void submit()}
               onMissingSlot={() => goToStep("paso-fecha")}

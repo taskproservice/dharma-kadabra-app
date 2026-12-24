@@ -85,9 +85,11 @@
 @keyframes ak-brillo { 0%, 100% { background-position: 0; } 50% { background-position: 100%; } }
 .ak-sub { margin: 0 0 22px; font-size: clamp(1.4rem, 2.4vw, 2rem); font-style: italic; color: var(--bronce); }
 .ak-lead { max-width: 33em; margin: 0 0 26px; font-size: clamp(1.02rem, 1.35vw, 1.14rem); line-height: 1.85; color: var(--tinta-suave); }
-.ak-precio { display: flex; align-items: baseline; gap: 10px; margin: 0 0 28px; }
+.ak-precio { display: flex; align-items: baseline; gap: 10px; margin: 0 0 8px; }
 .ak-precio b { font-size: 2rem; }
 .ak-precio span { font-size: .78rem; letter-spacing: .18em; text-transform: uppercase; color: rgba(43, 33, 28, .76); }
+.ak-pago { max-width: 42em; margin: 0 0 28px; font-size: .82rem; line-height: 1.6; color: var(--tinta-suave); }
+.ak-pago-cta { margin: 0 auto 28px; }
 .ak-hero-reg { padding-left: clamp(0px, 3vw, 48px); border-left: 1px solid rgba(196, 154, 90, .45); }
 .ak-bajar { position: absolute; left: 50%; bottom: 26px; z-index: 3; width: 26px; height: 44px; border: 1.5px solid rgba(122, 90, 40, .6); border-radius: 14px; transform: translateX(-50%); }
 .ak-bajar span { position: absolute; left: 50%; top: 8px; width: 3px; height: 8px; margin-left: -1.5px; border-radius: 2px; background: var(--bronce); animation: ak-rueda 1.8s ease-in-out infinite; }

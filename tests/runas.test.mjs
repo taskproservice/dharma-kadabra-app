@@ -94,5 +94,5 @@ test("los escenarios sticky no tienen ancestros que los rompan", () => {
     const regla = css.match(new RegExp(`\\.${pista} \\{([^}]*)\\}`))[1];
     assert.doesNotMatch(regla, /overflow/);
   }
-  assert.doesNotMatch(css.match(/\.pd, \.xl \{([^}]*)\}/)[1], /overflow: (hidden|auto|scroll)/);
+  assert.doesNotMatch(css.match(/\.pd \{([^}]*)\}/)[1], /overflow: (hidden|auto|scroll)/);
 });

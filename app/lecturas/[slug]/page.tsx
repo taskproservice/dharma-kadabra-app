@@ -1,16 +1,10 @@
 /**
  * Landing de lectura · hoy solo `/lecturas/akashicos`.
  *
- * `/lecturas/runas` tiene su propia página (`app/lecturas/runas`), que gana a
- * esta ruta dinámica; aquí se conserva como «la otra lectura» del cierre.
- *
- * Diseño del prototipo de la Fase 2, alimentado
- * con la fuente de verdad del sitio: `lib/data/services.ts`. Los slugs públicos
- * son los que pide el documento maestro (`/lecturas/akashicos`,
- * `/lecturas/runas`) y el `id` real se usa para reservar en `/agenda`.
- *
- * La experiencia larga que ya existía en el sitio (`/registros-akashicos` y
- * `/servicios/runas`) se conserva y se enlaza desde aquí: nada queda huérfano.
+ * Diseño del prototipo de la Fase 2, alimentado con la fuente de verdad del
+ * sitio: `lib/data/services.ts`. El slug público es `/lecturas/akashicos` y el
+ * `id` real se usa para reservar en `/agenda`. La experiencia larga de esta
+ * misma lectura (`/registros-akashicos`) se conserva y se enlaza desde aquí.
  */
 
 import type { Metadata } from "next";
@@ -20,7 +14,7 @@ import { SiteHeader } from "@/components/dk/site-header";
 import { SiteFooter } from "@/components/dk/site-footer";
 import { DkToastProvider } from "@/components/dk/ui";
 import { PrepararIntencion } from "@/components/lecturas/juegos";
-import { formatSessionPrice, services } from "@/lib/data/services";
+import { formatSessionPrice, readingPaymentNote, services } from "@/lib/data/services";
 import { pageMetadata } from "@/lib/seo";
 
 // Sin prerender estático: esta landing es el destino del enlace «REGISTROS
@@ -33,32 +27,21 @@ import { pageMetadata } from "@/lib/seo";
 // que el costo por solicitud es despreciable y LCP/CLS no cambian.
 // `generateStaticParams` se retiró a propósito: mientras exista, Next marca
 // la ruta como SSG (●) y el `force-dynamic` no evita el prerender. Hoy el
-// único slug de esta ruta es `akashicos` (`/lecturas/runas` tiene su propia
-// página) y los slugs desconocidos siguen respondiendo 404 con `notFound()`.
+// único slug de esta ruta es `akashicos`; los slugs desconocidos siguen
+// respondiendo 404 con `notFound()`.
 export const dynamic = "force-dynamic";
 
-type Slug = "akashicos" | "runas";
-
 /** Ruta pública → servicio del sitio + página larga equivalente. */
-const LECTURAS: Record<Slug, { serviceId: string; detalle: string; detalleLabel: string }> = {
-  akashicos: {
-    serviceId: "registros-akashicos",
-    detalle: "/registros-akashicos",
-    detalleLabel: "Conoce el método completo",
-  },
-  runas: {
-    serviceId: "lectura-de-runas",
-    detalle: "/servicios/runas",
-    detalleLabel: "Explora las veinticinco runas",
-  },
-};
-
-const ORDEN: Slug[] = ["akashicos", "runas"];
+const LECTURA = {
+  serviceId: "registros-akashicos",
+  detalle: "/registros-akashicos",
+  detalleLabel: "Conoce el método completo",
+} as const;
 
 function lecturaDe(slug: string) {
-  const meta = LECTURAS[slug as Slug];
-  const service = meta && services.find((s) => s.id === meta.serviceId);
-  return meta && service ? { meta, service } : null;
+  if (slug !== "akashicos") return null;
+  const service = services.find((s) => s.id === LECTURA.serviceId);
+  return service ? { meta: LECTURA, service } : null;
 }
 
 export async function generateMetadata({
@@ -71,9 +54,9 @@ export async function generateMetadata({
   if (!data) return {};
   return pageMetadata({
     title: `${data.service.name} · Dharma Kadabra`,
-    description: data.service.description.slice(0, 155),
+    description: (data.service.landingDescription ?? data.service.description).slice(0, 155),
     path: `/lecturas/${slug}`,
-    image: slug.includes("runas") ? "runas" : slug.includes("akashicos") ? "akashicos" : "lecturas",
+    image: "akashicos",
   });
 }
 
@@ -83,8 +66,6 @@ export default async function LecturaPage({ params }: { params: Promise<{ slug: 
   if (!data) notFound();
 
   const { meta, service } = data;
-  const otraSlug = ORDEN.find((s) => s !== slug)!;
-  const otra = lecturaDe(otraSlug)!;
 
   return (
     <DkToastProvider>
@@ -108,7 +89,7 @@ export default async function LecturaPage({ params }: { params: Promise<{ slug: 
                 {service.essence}.
               </p>
               <p className="mt-5 max-w-[54ch] text-[15px] leading-[1.78] text-dk-humo">
-                {service.description}
+                {service.landingDescription ?? service.description}
               </p>
 
               <p className="mt-6 font-serif text-[22px] text-dk-cafe">
@@ -116,6 +97,9 @@ export default async function LecturaPage({ params }: { params: Promise<{ slug: 
                 <span className="ml-2 text-[12px] uppercase tracking-[.18em] text-dk-humo">
                   · {service.duration}
                 </span>
+              </p>
+              <p className="mt-2 max-w-[54ch] text-[13px] leading-relaxed text-dk-humo">
+                {readingPaymentNote(service.price)}
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -143,31 +127,6 @@ export default async function LecturaPage({ params }: { params: Promise<{ slug: 
               </h2>
               <PrepararIntencion />
             </div>
-          </div>
-        </section>
-
-        {/* Otra lectura: sin inventar quién la imparte, solo el enlace. */}
-        <section className="px-[clamp(20px,6vw,104px)] py-[clamp(48px,6vw,84px)]">
-          <div className="mx-auto flex w-full max-w-[1180px] flex-col items-start justify-between gap-5 rounded-[28px] border border-dk-linea bg-white/60 px-[clamp(22px,4vw,44px)] py-8 sm:flex-row sm:items-center">
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[.24em] text-dk-humo">
-                También puede acompañarte
-              </p>
-              <p className="mt-1 font-serif text-[clamp(20px,2.4vw,27px)] text-dk-cafe">
-                {otra.service.name}
-              </p>
-              <p className="mt-1 text-[13px] text-dk-humo">
-                {otra.service.essence} · {otra.service.duration}
-              </p>
-            </div>
-            <Link
-              href={`/lecturas/${otraSlug}`}
-              // Sin prefetch: desde Runas este enlace lleva a `/lecturas/akashicos`.
-              prefetch={false}
-              className="inline-flex min-h-[46px] items-center rounded-full border border-dk-oro/50 px-6 text-[11px] font-semibold uppercase tracking-[.2em] text-dk-oro-tinta transition hover:bg-dk-oro/12"
-            >
-              Ver esta lectura →
-            </Link>
           </div>
         </section>
       </main>

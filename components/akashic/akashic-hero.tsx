@@ -31,10 +31,13 @@ export function AkashicHero() {
           <p className="ak-lead ak-hi" style={cssVars({ "--i": 3 })}>
             {hero.text}
           </p>
-          <p className="ak-precio ak-hi" style={cssVars({ "--i": 4 })}>
-            <b className="ak-serif">{hero.price}</b>
-            <span>· {hero.duration}</span>
-          </p>
+          <div className="ak-hi" style={cssVars({ "--i": 4 })}>
+            <p className="ak-precio">
+              <b className="ak-serif">{hero.price}</b>
+              <span>· {hero.duration}</span>
+            </p>
+            <p className="ak-pago">{hero.paymentNote}</p>
+          </div>
           <div className="ak-acc ak-hi" style={cssVars({ "--i": 5 })}>
             <Link className="ak-btn" href={akashicAgendaHref}>
               {hero.primaryCta}

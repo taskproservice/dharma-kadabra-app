@@ -71,8 +71,8 @@ async function sourceFiles(roots) {
   return files;
 }
 
-test("ninguna landing de Akáshicos se prerenderiza", async () => {
-  for (const file of ["app/registros-akashicos/page.tsx", "app/lecturas/[slug]/page.tsx"]) {
+test("ninguna landing de lecturas se prerenderiza", async () => {
+  for (const file of ["app/registros-akashicos/page.tsx", "app/lecturas/[slug]/page.tsx", "app/lecturas/runas/page.tsx", "app/agenda/page.tsx"]) {
     const source = await readFile(file, "utf8");
     assert.match(source, /export const dynamic = ["']force-dynamic["']/, `${file} debe ser dinámica`);
     assert.doesNotMatch(source, /export const revalidate\s*=\s*\d/, `${file} no debe usar ISR`);

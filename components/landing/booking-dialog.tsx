@@ -8,7 +8,9 @@ import { useForm } from "react-hook-form";
 import { ArrowLeft, ArrowRight, CalendarDays, CalendarX2, Check, CreditCard, LoaderCircle, MapPin, Sparkles, Video } from "lucide-react";
 import { getEditorialAgendaDateKey, slotToISO } from "../../lib/agenda-availability";
 import { useDaySlots } from "../../lib/use-agenda";
-import type { Service } from "../../lib/data/services";
+import { DEFAULT_READING_PAYMENT_OPTION, readingPayment, readingPaymentChoices, readingPaymentLabel, type ReadingPaymentOption, type Service } from "../../lib/data/services";
+import { formatMXN } from "../../lib/format";
+import { appointmentsApi } from "../../lib/api-client";
 import type { PublicCollaborator } from "../../lib/therapists";
 import { TherapistAvatar } from "../agenda/therapist-selector";
 
@@ -41,14 +43,17 @@ export function BookingDialog({ service, close, initialDate = "", initialTime = 
   const [isPaying, setIsPaying] = useState(false);
   const [error, setError] = useState("");
   const [bookingId, setBookingId] = useState("");
+  const [checkoutAvailable, setCheckoutAvailable] = useState(false);
+  const [paymentOption, setPaymentOption] = useState<ReadingPaymentOption>(DEFAULT_READING_PAYMENT_OPTION);
   const [needsLogin, setNeedsLogin] = useState(false);
   const [bookingInfo, setBookingInfo] = useState<BookingValues | null>(null);
   // Estado elegante para el 409 ("ese horario acaba de reservarse").
   const [conflict, setConflict] = useState("");
   const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<BookingValues>({ resolver: zodResolver(bookingSchema), defaultValues: { date: initialDate, time: initialTime, modality: "IN_PERSON" } });
   const agenda = useDaySlots(watch("date"), assignee?.id);
-  const deposit = Math.round(service.price * 0.2);
-  const material = service.id === "registros-akashicos" ? "tus preguntas" : "tus registros o runas";
+  const payment = readingPayment(service.price, paymentOption);
+  const paymentChoices = readingPaymentChoices(service.price);
+  const material = service.id === "registros-akashicos" ? "tus preguntas" : "tus runas";
   const papyrus = appearance === "papyrus";
   const mutedText = papyrus ? "text-ink-muted" : "text-papyrus/55";
   const accentText = papyrus ? "text-bronze" : "text-gold-light";
@@ -77,6 +82,7 @@ export function BookingDialog({ service, close, initialDate = "", initialTime = 
         modality: bookingInfo.modality,
         dateTime: slotToISO(bookingInfo.date, bookingInfo.time),
         serviceId: service.id,
+        paymentOption,
         ...(assignee ? { assigneeId: assignee.id } : {}),
       };
       const response = await fetch("/api/appointments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
@@ -92,6 +98,7 @@ export function BookingDialog({ service, close, initialDate = "", initialTime = 
       }
       if (!response.ok) throw new Error(result.error || "No fue posible completar la reserva.");
       setBookingId(result.appointment.id);
+      setCheckoutAvailable(Boolean(result.payment?.online));
       onBooked?.();
       setStep(3);
     } catch (err) {
@@ -101,9 +108,21 @@ export function BookingDialog({ service, close, initialDate = "", initialTime = 
     }
   }
 
+  async function checkout() {
+    setError("");
+    setIsPaying(true);
+    const result = await appointmentsApi.payDeposit(bookingId);
+    if (result.ok) {
+      window.location.assign(result.data.checkoutUrl);
+      return;
+    }
+    setIsPaying(false);
+    setError(result.error.error);
+  }
+
   return <div className="space-y-6">
     <ol aria-label="Pasos de reserva" className="grid grid-cols-3 gap-1.5 sm:gap-2">
-      {["Tus datos", "Anticipo", "Preparación"].map((label, index) => {
+      {["Tus datos", "Pago", "Preparación"].map((label, index) => {
         const number = index + 1;
         const active = number === step;
         const done = number < step;
@@ -162,7 +181,7 @@ export function BookingDialog({ service, close, initialDate = "", initialTime = 
         <Field label="Hora de Tijuana" error={errors.time?.message} papyrus={papyrus}><select {...register("time")} className={`${fieldClasses} px-2 text-xs`}><option value="" disabled>{agenda.placeholder}</option>{agenda.slots.map((time) => <option key={time} value={time}>{time}</option>)}</select></Field>
       </div>
       {agenda.error && <p role="alert" className={`text-xs ${mutedText}`}>No pudimos consultar los horarios. <button type="button" onClick={agenda.refetch} className="underline">Reintentar</button></p>}
-      <button type="submit" className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gold px-5 py-3 text-center text-sm font-semibold leading-5 text-obsidian transition hover:bg-gold-bright">Continuar al anticipo <ArrowRight size={16} className="shrink-0" /></button>
+      <button type="submit" className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gold px-5 py-3 text-center text-sm font-semibold leading-5 text-obsidian transition hover:bg-gold-bright">Continuar al pago <ArrowRight size={16} className="shrink-0" /></button>
       </form>
     </>}
 
@@ -178,27 +197,29 @@ export function BookingDialog({ service, close, initialDate = "", initialTime = 
           </div>
         )}
         <SummaryRow label="Modalidad" value={bookingInfo?.modality === "VIDEO_CALL" ? "Videollamada · Zoom / Meet" : "Presencial · Estudio"} papyrus={papyrus} />
-        <SummaryRow label="Costo del servicio" value={`$${service.price.toLocaleString("es-MX")} MXN`} papyrus={papyrus} />
-        <SummaryRow label="Anticipo para reservar · 20%" value={`$${deposit.toLocaleString("es-MX")} MXN`} emphasis papyrus={papyrus} />
-        <SummaryRow label="Resto el día de tu sesión" value={`$${(service.price - deposit).toLocaleString("es-MX")} MXN`} papyrus={papyrus} />
+        <SummaryRow label="Costo del servicio" value={formatMXN(service.price)} papyrus={papyrus} />
+        <SummaryRow label={readingPaymentLabel(paymentOption)} value={formatMXN(payment.amount)} emphasis papyrus={papyrus} />
+        <SummaryRow label="Resto el día de tu sesión" value={formatMXN(payment.remainingAmount)} papyrus={papyrus} />
       </div>
-      <p className={`flex items-start gap-2 text-xs leading-5 ${mutedText}`}><CreditCard size={15} className="mt-0.5 shrink-0" />Al continuar apartaremos tu horario con estado pendiente. La pasarela de cobro automático está en integración, por lo que no se realiza ningún cargo en este paso.</p>
+      <fieldset disabled={isPaying} className="space-y-2">
+        <legend className={`mb-2 text-xs font-semibold ${papyrus ? "text-ink" : "text-papyrus/80"}`}>Elige cómo pagar</legend>
+        {paymentChoices.map((choice) => (
+          <label key={choice.value} className={`flex cursor-pointer items-start gap-2 rounded-xl border p-3 ${paymentOption === choice.value ? "border-gold bg-gold/10" : papyrus ? "border-gold/30 bg-papyrus-light" : "border-gold/20 bg-obsidian-deep/60"}`}>
+            <input type="radio" name="lectura-pago" value={choice.value} checked={paymentOption === choice.value} onChange={() => setPaymentOption(choice.value)} className="mt-1 accent-[#8B6914]" />
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-baseline justify-between gap-x-2 text-sm"><span className="font-semibold">{choice.label}</span><strong>{formatMXN(choice.amount)}</strong></span>
+              <span className={`mt-1 block text-xs leading-5 ${mutedText}`}>{choice.detail}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      <p className={`flex items-start gap-2 text-xs leading-5 ${mutedText}`}><CreditCard size={15} className="mt-0.5 shrink-0" />Al continuar apartaremos tu horario con estado pendiente. No se realiza ningún cargo en este paso; el monto elegido se paga después.</p>
       {error && <p role="alert" className={`rounded-lg border border-red-500/35 bg-red-500/10 p-3 text-sm ${papyrus ? "text-red-800" : "text-red-200"}`}>{error}{needsLogin && <> <Link href="/mi-cuenta" className="font-semibold underline underline-offset-4">Ir a Mi Cuenta</Link></>}</p>}
       <div className="space-y-2.5">
         <div className="flex flex-col gap-3 sm:flex-row">
           <button type="button" onClick={() => setStep(1)} className={`inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-gold/30 px-4 text-sm sm:w-auto ${papyrus ? "bg-papyrus-light hover:bg-papyrus-warm" : "hover:bg-papyrus/[0.04]"}`}><ArrowLeft size={15} /> Volver</button>
           <button type="button" disabled={isPaying} onClick={payDeposit} className="flex min-h-12 min-w-0 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gold px-4 py-3 text-center text-sm font-bold leading-5 text-obsidian shadow-sm transition hover:bg-gold-bright disabled:cursor-wait disabled:opacity-70 sm:flex-1">{isPaying ? <><LoaderCircle size={16} className="shrink-0 animate-spin" /> Procesando…</> : <>Apartar horario (sin cargo ahora) <ArrowRight size={15} className="shrink-0" /></>}</button>
         </div>
-        <button
-          type="button"
-          disabled
-          aria-disabled="true"
-          title="Próximamente: cobro automático del anticipo (20%) con tarjeta en integración"
-          className={`flex min-h-10 w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-gold/20 px-4 py-2 text-center text-[11px] font-semibold uppercase tracking-[.14em] opacity-70 ${papyrus ? "bg-papyrus-light/70 text-ink-muted" : "bg-papyrus/[0.02] text-papyrus/40"}`}
-        >
-          <CreditCard size={14} className="shrink-0 opacity-70" />
-          <span>Pago en línea con tarjeta (20%) · Próximamente</span>
-        </button>
       </div>
     </div>}
 
@@ -213,7 +234,10 @@ export function BookingDialog({ service, close, initialDate = "", initialTime = 
             : `Llega con unos minutos de anticipación y ten a la mano ${material}. Te esperamos en el estudio. Confirmaremos tu cita por correo y WhatsApp.`}
         </p>
       </div>
-      <p className={`flex items-center gap-2 text-xs ${papyrus ? "text-ink-muted" : "text-papyrus/50"}`}><CalendarDays size={14} className="shrink-0" /> Estado de la cita: pendiente de pago del anticipo. Te confirmaremos en cuanto se acredite.</p>
+      <p className={`flex items-center gap-2 text-xs ${papyrus ? "text-ink-muted" : "text-papyrus/50"}`}><CalendarDays size={14} className="shrink-0" /> {readingPaymentLabel(paymentOption)}: {formatMXN(payment.amount)} pendiente. Te confirmaremos en cuanto se acredite.</p>
+      {paymentOption === "deposit" ? <p className={`text-xs ${mutedText}`}>Resto en sesión: {formatMXN(payment.remainingAmount)}.</p> : <p className={`text-xs ${mutedText}`}>No queda saldo después del pago.</p>}
+      {checkoutAvailable ? <button type="button" disabled={isPaying} onClick={() => void checkout()} className="h-12 w-full cursor-pointer rounded-xl bg-gold text-sm font-semibold text-obsidian disabled:opacity-70">{isPaying ? "Un momento…" : paymentOption === "full" ? "Pagar total con descuento" : "Pagar anticipo"}</button> : <p className={`text-xs ${mutedText}`}>Puedes coordinar el pago con nuestro equipo desde Mi Cuenta.</p>}
+      {error ? <p role="alert" className={`text-sm ${papyrus ? "text-red-800" : "text-red-200"}`}>{error}</p> : null}
       <button type="button" onClick={close} className="h-12 w-full cursor-pointer rounded-xl bg-gold text-sm font-semibold text-obsidian">Listo</button>
     </div>}
   </div>;

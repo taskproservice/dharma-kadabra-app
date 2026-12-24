@@ -7,7 +7,7 @@ import { ArrowDown, ArrowRight, Compass, HeartHandshake, ShieldCheck, Sparkles }
 import { BrandLockup } from "../landing/brand-logo";
 import { PremiumFooter } from "../landing/premium-footer";
 import { runes } from "../../data/runes";
-import { services, formatSessionPrice } from "../../lib/data/services";
+import { services, formatSessionPrice, readingPaymentNote } from "../../lib/data/services";
 import type { Rune } from "../../types/rune";
 import { RuneBookingCTA } from "./booking-cta";
 import { RuneDrawer } from "./rune-drawer";
@@ -427,7 +427,8 @@ function Consultation() {
         </div>
         {service && (
           <p className="mt-3 text-[10px] uppercase tracking-[.24em] text-sanctuary-ink-muted">
-            {service.duration} · {formatSessionPrice(service.price)} · Reserva con anticipo del 20%
+            {service.duration} · {formatSessionPrice(service.price)}
+            <span className="mt-1 block tracking-normal">{readingPaymentNote(service.price)}</span>
           </p>
         )}
         <p className="mt-1.5 text-[11px] text-sanctuary-ink-soft">

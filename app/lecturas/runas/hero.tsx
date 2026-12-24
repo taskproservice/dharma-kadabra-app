@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Runa } from "@/lib/runas-pedido";
 import { claseGlifo, colorDe, movimientoReducido, useEscena, type Vars } from "./escena";
 
-export type Lectura = { esencia: string; descripcion: string; duracion: string; precio: string };
+export type Lectura = { esencia: string; descripcion: string; duracion: string; precio: string; pago: string };
 
 export function Hero({
   runas,
@@ -67,6 +67,7 @@ export function Hero({
             {lectura.precio}
             <small>· {lectura.duracion.toUpperCase()}</small>
           </p>
+          <p className="rh-pago">{lectura.pago}</p>
           <div className="rh-cta">
             <Link className="btn b1" href="/agenda?servicio=runas">
               Reserva tu sesión

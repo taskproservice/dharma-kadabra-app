@@ -8,6 +8,7 @@
 
 import { fitsWeeklyAvailability, getAvailableSlotsForDate, overlapsAny, slotToISO } from "./agenda-availability.ts";
 import type { AvailabilitySlot } from "./availability-settings.ts";
+import type { ReadingPaymentOption } from "./data/services.ts";
 
 export const MONTHS = [
   "enero", "febrero", "marzo", "abril", "mayo", "junio",
@@ -102,15 +103,16 @@ export function validateContact(form: ContactForm): ContactErrors {
 export function agendaHref(
   serviceId: string,
   dateKey: string | null,
-  extra: { acompanante?: string | null; runa?: string | null; guia?: string | null } = {},
+  extra: { acompanante?: string | null; runa?: string | null; guia?: string | null; pago?: ReadingPaymentOption | null } = {},
 ) {
-  const { acompanante, runa, guia } = extra;
+  const { acompanante, runa, guia, pago } = extra;
   return [
     `/agenda?servicio=${serviceId}`,
     dateKey && `fecha=${dateKey}`,
     acompanante && `acompanante=${acompanante}`,
     runa && `runa=${runa}`,
     guia && `guia=${guia}`,
+    pago && `pago=${pago}`,
   ]
     .filter(Boolean)
     .join("&");

@@ -19,6 +19,7 @@ export function AkashicBooking() {
         </Reveal>
         <Reveal retardo={100}>
           <p className="ak-cta-p">{booking.text}</p>
+          <p className="ak-pago ak-pago-cta">{booking.paymentNote}</p>
         </Reveal>
         <Reveal retardo={200}>
           <div className="ak-acc">

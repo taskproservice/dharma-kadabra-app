@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { AppointmentConfirmation } from "../../../emails/AppointmentConfirmation";
 import runas from "../../../data/runas.json";
-import { services } from "../../../lib/data/services";
+import { DEFAULT_READING_PAYMENT_OPTION, readingPayment, services } from "../../../lib/data/services";
 import { leerRuna, servicioConRuna } from "../../../lib/runas-pedido";
 import { fitsWeeklyAvailability, isWithinStudioHours } from "../../../lib/agenda-availability";
 import { normalizeAvailability, type AvailabilitySlot } from "../../../lib/availability-settings";
@@ -17,7 +17,6 @@ import { STUDIO_TIME_ZONE } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-const DEPOSIT_RATE = 0.2;
 const DEPOSIT_CURRENCY = "MXN";
 const STUDIO_TIMEZONE = STUDIO_TIME_ZONE;
 const modalitySchema = z.enum(["IN_PERSON", "VIDEO_CALL"]).default("IN_PERSON");
@@ -30,6 +29,7 @@ const customerBookingSchema = z.object({
   modality: modalitySchema,
   dateTime: z.string().datetime(),
   serviceId: z.string().min(1),
+  paymentOption: z.enum(["deposit", "full"]).default(DEFAULT_READING_PAYMENT_OPTION),
   /** FASE 1 · Terapeuta elegido en la Agenda Digital ("¿Con quién deseas tu sesión?"). */
   assigneeId: z.string().trim().min(1).optional(),
   /** Runa elegida en `/lecturas/runas`; un id desconocido se ignora. */
@@ -114,7 +114,7 @@ export async function POST(request: Request) {
   let modality: AppointmentModality = "IN_PERSON";
   let assigneeId: string | null = null;
   let assigneeName: string | null = null;
-  let depositPrice: number | null = null;
+  let payment: ReturnType<typeof readingPayment> | null = null;
   // Solo limita al público: el equipo puede agendar una excepción a mano.
   let weekly: AvailabilitySlot[] = [];
 
@@ -134,7 +134,7 @@ export async function POST(request: Request) {
     modality = parsed.data.modality;
     // Se usa el correo dejado en el formulario y se vincula además customerId a la sesión.
     clientEmail = parsed.data.clientEmail.toLowerCase() || principal.email.toLowerCase();
-    depositPrice = Math.round(service.price * DEPOSIT_RATE);
+    payment = readingPayment(service.price, parsed.data.paymentOption);
 
     // El cliente elige a su terapeuta; se valida que sea una cuenta agendable activa.
     const resolved = await resolveAssignee(parsed.data.assigneeId);
@@ -186,7 +186,12 @@ export async function POST(request: Request) {
           modality,
           status,
           depositPaid: false,
-          ...(depositPrice ? { depositAmount: depositPrice, depositCurrency: DEPOSIT_CURRENCY } : {}),
+          ...(payment ? {
+            depositAmount: payment.amount,
+            depositCurrency: DEPOSIT_CURRENCY,
+            paymentOption: payment.option,
+            remainingAmount: payment.remainingAmount,
+          } : {}),
           ...(isCustomer ? { customerId: principal.id } : {}),
           ...(assigneeId ? { assigneeId } : {}),
         },
@@ -222,7 +227,9 @@ export async function POST(request: Request) {
             time: timeFormatted,
             modality,
             therapistName: assigneeName,
-            depositAmount: isCustomer ? depositPrice : null,
+            depositAmount: payment?.amount ?? null,
+            paymentOption: payment?.option ?? null,
+            remainingAmount: payment?.remainingAmount ?? null,
             folio: appointment.id.slice(-8).toUpperCase(),
             accountUrl: `${base}/mi-cuenta`,
           }),
@@ -239,10 +246,20 @@ export async function POST(request: Request) {
         modality: appointment.modality,
         status: appointment.status,
         depositPaid: appointment.depositPaid,
+        depositAmount: payment?.amount ?? null,
+        paymentOption: payment?.option ?? null,
+        remainingAmount: payment?.remainingAmount ?? null,
         assigneeId: appointment.assigneeId ?? null,
       },
     };
-    if (isCustomer) payload.payment = { required: true, amount: depositPrice, currency: DEPOSIT_CURRENCY, online: paymentsReady() };
+    if (payment) payload.payment = {
+      required: true,
+      amount: payment.amount,
+      currency: DEPOSIT_CURRENCY,
+      online: paymentsReady(),
+      option: payment.option,
+      remainingAmount: payment.remainingAmount,
+    };
 
     return NextResponse.json(payload, { status: 201 });
   } catch (error) {

@@ -33,6 +33,10 @@ globalThis.__planesPrisma = {
     { id: "a1", depositAmount: 222, depositCurrency: "MXN", depositPaid: false, status: "PENDING" },
     { id: "a2", depositAmount: 267, depositCurrency: "MXN", depositPaid: false, status: "COMPLETED" },
     { id: "a3", depositAmount: null, depositCurrency: null, depositPaid: false, status: "PENDING" },
+    { id: "r-deposit", depositAmount: 333, depositCurrency: "MXN", depositPaid: false, status: "PENDING", paymentOption: "deposit" },
+    { id: "r-full", depositAmount: 944, depositCurrency: "MXN", depositPaid: false, status: "PENDING", paymentOption: "full" },
+    { id: "a-deposit", depositAmount: 400, depositCurrency: "MXN", depositPaid: false, status: "PENDING", paymentOption: "deposit" },
+    { id: "a-full", depositAmount: 1133, depositCurrency: "MXN", depositPaid: false, status: "PENDING", paymentOption: "full" },
   ]),
 };
 const { paymentsReady, readStripeEvent, settleCheckout } = await import("../lib/payments.ts");
@@ -65,6 +69,16 @@ test("el anticipo pagado confirma la cita, sin reabrir una cerrada", async () =>
   assert.deepEqual([appointment.rows[1].depositPaid, appointment.rows[1].status], [true, "COMPLETED"]);
   assert.equal(await settleCheckout(paid("deposit", "a3", 0, "mxn")), "mismatch");
   assert.equal(await settleCheckout(paid("otra", "a1", 22200, "mxn")), "ignored");
+});
+
+test("el webhook confirma exactamente el anticipo del 30% o el total con descuento de ambas lecturas", async () => {
+  for (const [id, amount] of [["r-deposit", 333], ["r-full", 944], ["a-deposit", 400], ["a-full", 1133]]) {
+    assert.equal(await settleCheckout(paid("deposit", id, (amount - 1) * 100, "mxn")), "mismatch");
+    assert.equal(await settleCheckout(paid("deposit", id, amount * 100, "mxn")), "settled");
+    assert.equal(await settleCheckout(paid("deposit", id, amount * 100, "mxn")), "already");
+    const row = appointment.rows.find((item) => item.id === id);
+    assert.deepEqual([row.depositPaid, row.status], [true, "CONFIRMED"]);
+  }
 });
 
 test("Stripe exige las dos claves y rechaza una firma ajena", () => {

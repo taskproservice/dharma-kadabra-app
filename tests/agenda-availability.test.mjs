@@ -17,7 +17,7 @@ import {
   sessionRangeLabel,
   slotToISO,
 } from "../lib/agenda-availability.ts";
-import { services } from "../lib/data/services.ts";
+import { readingPayment, services } from "../lib/data/services.ts";
 import { AGENDABLE_SERVICES } from "../types/api.ts";
 
 const DAY = "2026-11-22";
@@ -36,7 +36,8 @@ test("los dos catálogos anuncian la duración real y los precios vigentes", () 
   for (const catalog of [services, AGENDABLE_SERVICES]) {
     assert.ok(catalog.every((service) => service.duration === `${SESSION_MINUTES} min`));
     assert.deepEqual(catalog.map((service) => service.price), [1333, 1111]);
-    assert.deepEqual(catalog.map((service) => Math.round(service.price * 0.2)), [267, 222]);
+    assert.deepEqual(catalog.map((service) => readingPayment(service.price).depositAmount), [400, 333]);
+    assert.deepEqual(catalog.map((service) => readingPayment(service.price).fullAmount), [1133, 944]);
   }
 });
 

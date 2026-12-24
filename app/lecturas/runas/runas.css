@@ -96,6 +96,7 @@
   .rh-copy .lead { margin: 1.1rem 0; color: #eadfcf; }
   .rh-pr { font: 400 1.7rem/1.4 var(--serif); }
   .rh-pr small { margin-left: .5rem; font: 500 .7rem var(--sans); letter-spacing: .2em; color: #e3cfa6; }
+  .rh-pago { max-width: 32rem; margin-top: .3rem; font-size: .78rem; line-height: 1.5; color: #e3cfa6; }
   .rh-cta { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.3rem; }
 
   .rh-ring {
@@ -262,7 +263,7 @@
   .pr-steps li.on p { opacity: 1; }
 
   /* ---------- 4 · Pide tu runa ---------- */
-  .pd, .xl { position: relative; overflow: clip; }
+  .pd { position: relative; overflow: clip; }
   .pd { padding: 14vh 6vw; background: linear-gradient(#EFE3CF, #F8F4EE); scroll-margin-top: var(--hdr); }
   .pd-w { position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 4vw; align-items: start; max-width: 1180px; margin: 0 auto; }
   .pd-w h2 { margin: 1rem 0; }
@@ -312,20 +313,9 @@
   .sm > div { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: .5rem; border-bottom: 1px solid rgba(196, 154, 90, .25); font-size: .86rem; }
   .sm dt { color: #e3cfa6; }
   .sm dd { margin: 0; font-family: var(--sans), var(--font-runes); font-weight: 500; text-align: right; }
+  .pd-pago { margin: -.3rem 0 1.2rem; font-size: .78rem; line-height: 1.5; color: #e3cfa6; }
   .ac { display: grid; gap: .6rem; }
   .ac small { font-size: .76rem; line-height: 1.5; text-align: center; color: #cdbb9c; }
-
-  /* ---------- 5 · Cierre ---------- */
-  .xl { padding: 12vh 6vw; background: var(--cream); }
-  .xl .rv.in { perspective: 1200px; }
-  .xl-c {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2rem; max-width: 960px; margin: 0 auto; padding: 2rem 2.4rem;
-    border: 1px solid rgba(196, 154, 90, .45); border-radius: 1.6rem; background: linear-gradient(#fffdf8, #f4ecdd); box-shadow: 0 30px 60px rgba(60, 40, 15, .15);
-    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease-out;
-  }
-  .xl-c h3 { font: 400 2rem/1.25 var(--serif); }
-  .xl-c small { font: 500 .68rem var(--sans); letter-spacing: .22em; color: var(--bronze); }
-  .xl-c p { margin-top: .3rem; font-size: .9rem; color: var(--bronze); }
 
   /* ---------- Tamaños ---------- */
   @media (max-width: 1179px) { --nav: calc(76px + env(safe-area-inset-bottom)); }
@@ -473,7 +463,6 @@
     .sb .q, .pd-pv i, .pr-rp i { animation: none !important; }
     .sb, .pr-st, .pr-g, .pr-aura, .pr-tag, .pr-steps li, .pr-steps li::before, .pr-steps p, .rh-card, .gl { transition: none; }
     .rv { opacity: 1; transform: none; transition: none; }
-    .xl-c { transform: none; }
   }
   @media (scripting: none) {
     .rv { opacity: 1; transform: none; }

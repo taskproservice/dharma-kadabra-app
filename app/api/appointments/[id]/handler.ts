@@ -3,6 +3,7 @@ import { z } from "zod";
 import { fitsWeeklyAvailability, isWithinStudioHours } from "../../../../lib/agenda-availability";
 import { getWeeklyAvailability } from "../../../../lib/availability";
 import { OUTSIDE_AVAILABILITY_ERROR, OUTSIDE_HOURS_ERROR, SlotUnavailableError, findSlotConflict, withSlotLock } from "../../../../lib/booking";
+import { parseReadingPaymentOption } from "../../../../lib/data/services";
 import { expireCheckout } from "../../../../lib/payments";
 import { prisma, type Appointment } from "../../../../lib/prisma";
 import { authorize } from "../../../../lib/rbac";
@@ -50,6 +51,8 @@ function serialize(appointment: {
   status: string;
   depositPaid: boolean;
   depositAmount: number | null;
+  paymentOption?: string | null;
+  remainingAmount?: number | null;
   assignee?: { id: string; name: string } | null;
 }) {
   return {
@@ -63,6 +66,8 @@ function serialize(appointment: {
     status: appointment.status,
     depositPaid: appointment.depositPaid,
     depositAmount: appointment.depositAmount,
+    paymentOption: parseReadingPaymentOption(appointment.paymentOption),
+    remainingAmount: appointment.remainingAmount ?? null,
     assigneeId: appointment.assignee?.id ?? null,
     assigneeName: appointment.assignee?.name ?? null,
   };

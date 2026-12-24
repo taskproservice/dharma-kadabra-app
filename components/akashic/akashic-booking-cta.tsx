@@ -12,8 +12,8 @@ import { akashicServiceId } from "../../data/akashic-content";
  * Abre el `BookingDialog` real (React Hook Form + Prisma vía
  * `/api/appointments`), el mismo que usa la landing y la página de Runas,
  * con el servicio `registros-akashicos`: la API valida ese `serviceId`
- * contra `lib/data/services.ts` y crea la cita PENDIENTE con su anticipo
- * del 20 %. No hay reserva simulada.
+ * contra `lib/data/services.ts` y crea la cita PENDIENTE con la opción de
+ * pago elegida. No hay reserva simulada.
  */
 const akashicReading = services.find((service) => service.id === akashicServiceId);
 

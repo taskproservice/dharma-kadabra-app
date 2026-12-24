@@ -13,7 +13,7 @@ import { SiteHeader } from "@/components/dk/site-header";
 import { DkToastProvider } from "@/components/dk/ui";
 import runas from "@/data/runas.json";
 import { ACOMPANANTES_RUNAS } from "@/lib/data/acompanantes-runas";
-import { formatSessionPrice, services } from "@/lib/data/services";
+import { formatSessionPrice, readingPaymentNote, services } from "@/lib/data/services";
 import { pageMetadata } from "@/lib/seo";
 import { RunasLanding } from "./runas-landing";
 import "./runas.css";
@@ -27,9 +27,11 @@ const runica = localFont({
 
 const servicio = services.find((item) => item.id === "lectura-de-runas")!;
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = pageMetadata({
   title: `${servicio.name} · Dharma Kadabra`,
-  description: servicio.description.slice(0, 155),
+  description: (servicio.landingDescription ?? servicio.description).slice(0, 155),
   path: "/lecturas/runas",
   image: "runas",
 });
@@ -45,9 +47,10 @@ export default function LecturaRunasPage() {
             acompanantes={ACOMPANANTES_RUNAS}
             lectura={{
               esencia: servicio.essence,
-              descripcion: servicio.description,
+              descripcion: servicio.landingDescription ?? servicio.description,
               duracion: servicio.duration,
               precio: formatSessionPrice(servicio.price),
+              pago: readingPaymentNote(servicio.price),
             }}
           />
         </main>
