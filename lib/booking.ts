@@ -45,9 +45,14 @@ export type SlotScope = {
 
 const TRANSACTION_OPTIONS = { isolationLevel: "Serializable", maxWait: 5_000, timeout: 10_000 } as const;
 
-/** Prisma: P2034 = conflicto de escritura / deadlock en transacción serializable. */
+/**
+ * Conflicto entre transacciones: P2034, o `TransactionWriteConflict` si Prisma
+ * usa un driver adapter y el choque se detecta al confirmar.
+ */
 function isSerializationFailure(error: unknown) {
-  return typeof error === "object" && error !== null && (error as { code?: string }).code === "P2034";
+  if (typeof error !== "object" || error === null) return false;
+  const { code, message } = error as { code?: string; message?: string };
+  return code === "P2034" || message === "TransactionWriteConflict";
 }
 
 /** Respuesta 400 cuando la sesión completa no cabe en el horario del estudio. */
@@ -79,12 +84,13 @@ function slotConflictWhere(date: Date, { assigneeId, excludeAppointmentId }: Slo
 export const HOUSE_SLOT_LOCK = "agenda-house";
 
 async function acquireAgendaLock(tx: any, assigneeId?: string | null) {
-  // Las reservas de un terapeuta esperan a las de ese terapeuta; las de la
-  // casa completa (sin responsable) excluyen a todas. El orden (compartido y
-  // luego exclusivo) evita deadlocks entre scopes.
+  // Las reservas de un terapeuta comparten el candado de la casa y esperan a las
+  // de ese terapeuta; las de la casa completa (sin responsable) excluyen a todas.
+  // La casa lo pide exclusivo de entrada: pasar de compartido a exclusivo
+  // bloquea entre sí a dos reservas simultáneas (deadlock 40P01).
   // `$executeRaw`: estas funciones devuelven `void` y `$queryRaw` falla al leerlo.
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${HOUSE_SLOT_LOCK})::bigint)`;
   if (assigneeId) {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${HOUSE_SLOT_LOCK})::bigint)`;
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`agenda:${assigneeId}`})::bigint)`;
   } else {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${HOUSE_SLOT_LOCK})::bigint)`;
