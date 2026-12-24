@@ -34,7 +34,9 @@ Hacen falta **las dos**. Sin ellas la web funciona, pero las membresías y los a
 
 El dominio del webhook debe ser el definitivo o el de Vercel que responda sin redirigir: Stripe no sigue redirecciones.
 
-Antes de desplegar esta versión hay que aplicar la migración `20261224000000_membresias_anticipo`.
+**Antes de desplegar esta versión**, aplica el esquema con `npm run db:push` (solo añade la tabla `Membership` y tres columnas opcionales en `Appointment`; equivale a `20261224000000_membresias_anticipo`). Si se despliega antes, la agenda y las citas fallan con `P2022`.
+
+> `npx vercel --prod` sube también el `.env` de tu máquina, y Next lo usa para todo lo que no esté definido en Vercel. No dejes ahí valores de ejemplo como `https://tu-dominio.com`: defínelos en Vercel, que tiene prioridad.
 
 ## Recomendadas (experiencia completa)
 
