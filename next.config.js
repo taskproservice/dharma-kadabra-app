@@ -33,6 +33,16 @@ const nextConfig = {
       { protocol: "http", hostname: "**" },
     ],
   },
+  experimental: {
+    // Client-side Router Cache: por defecto Next conserva las páginas estáticas
+    // hasta 1 h y las dinámicas 0 s. Al navegar desde Home, /registros-akashicos
+    // volvía a la versión anterior prerenderizada. Las dinámicas se piden siempre
+    // frescas y las estáticas solo se reutilizan 30 s.
+    staleTimes: {
+      dynamic: 0,
+      static: 30,
+    },
+  },
 };
 
 module.exports = nextConfig;
