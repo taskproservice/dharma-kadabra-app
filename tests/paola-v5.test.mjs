@@ -29,9 +29,11 @@ test('TSX sin HTML serializado ni imágenes base64', () => {
 
 test('calendario conserva precios, zona, bloqueo de fechas y contrato de agenda', () => {
   const calendar = source('components/modal-calendario.tsx');
-  for (const text of ['civilDateKey(new Date())', '77 min · $1,333 MXN', '77 min · $1,111 MXN', '9:00 a 18:00', 'date < today || date.getDay() === 0', '/agenda?servicio=${services[service].id}&fecha=${day}', ': "/agenda"']) {
+  for (const text of ['civilDateKey(new Date())', 'detalleDeServicio("registros-akashicos")', 'detalleDeServicio("lectura-de-runas")', '9:00 a 18:00', 'date < today || date.getDay() === 0', '/agenda?servicio=${services[service].id}&fecha=${day}', ': "/agenda"']) {
     assert.ok(calendar.includes(text), text);
   }
+  // Los precios NO se escriben a mano: salen del catálogo único.
+  assert.doesNotMatch(calendar, /\$\d[\d,]* MXN/);
   assert.match(calendar, /aria-modal="true"/);
   assert.match(calendar, /e.key !== "Tab"/);
 });

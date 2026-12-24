@@ -88,7 +88,7 @@ function Eyebrow({ children, light = false }: { children: React.ReactNode; light
   );
 }
 
-function SiteHeader() {
+function RunasHeader() {
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-stone-200 bg-[#FCFAF5] text-[#2C241B]">
       <div className="mx-auto flex h-[74px] max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
@@ -449,7 +449,7 @@ export function RuneExperience({ fontClassName }: { fontClassName?: string }) {
 
   return (
     <>
-      <SiteHeader />
+      <RunasHeader />
       <main className="bg-sanctuary-parchment text-sanctuary-ink">
         <Hero />
         <Knowledge />

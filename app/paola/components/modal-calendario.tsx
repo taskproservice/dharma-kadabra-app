@@ -2,14 +2,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { proximasFases } from "@/lib/lunares";
 import { civilDateKey } from "@/lib/format";
+import { formatSessionPrice, services as serviciosCasa } from "@/lib/data/services";
+
+/** Duración y precio salen del catálogo único (`lib/data/services.ts`), no de texto escrito a mano. */
+function detalleDeServicio(id: string): string {
+  const servicio = serviciosCasa.find((s) => s.id === id);
+  return servicio ? `${servicio.duration} · ${formatSessionPrice(servicio.price)}` : "";
+}
+
 const services = [
-  {
-    id: "akashicos",
-    name: "Registros Akáshicos",
-    detail: "77 min · $1,333 MXN",
-  },
-  { id: "runas", name: "Lectura de Runas", detail: "77 min · $1,111 MXN" },
-] as const;
+  { id: "akashicos", name: "Registros Akáshicos", detail: detalleDeServicio("registros-akashicos") },
+  { id: "runas", name: "Lectura de Runas", detail: detalleDeServicio("lectura-de-runas") },
+];
 function todayTijuana() {
   const [year, month, day] = civilDateKey(new Date()).split("-").map(Number);
   return new Date(year, month - 1, day);
