@@ -9,6 +9,10 @@
  *
  * Diferencias con el previo por contraste AA: los textos que iban en oro o
  * crema sobre fondos claros o dorados van en bronce o tinta.
+ *
+ * Adaptaciones al sitio real: `--site-header-h` es el alto de la cabecera
+ * flotante (misma convención que equipo/runas/paola) y lo consumen el hero, la
+ * escena fija de «La memoria del alma» y las columnas pegajosas.
  */
 
 .ak {
@@ -19,6 +23,8 @@
   --tinta: #2B211C;
   --tinta-suave: rgba(43, 33, 28, .84);
   --foco: var(--bronce);
+  /* Alto de la cabecera flotante del sitio (píldora fija). */
+  --site-header-h: 76px;
   /* Barra inferior de navegación del sitio en móvil y tablet. */
   --nav: 0px;
   position: relative;
@@ -69,7 +75,7 @@
 @keyframes ak-flota { 0% { opacity: 0; transform: none; } 12% { opacity: .8; } 50% { transform: translate(18px, -50vh); } 88% { opacity: .4; } 100% { opacity: 0; transform: translate(-14px, -105vh); } }
 
 /* Hero */
-.ak-hero { position: relative; min-height: 100svh; display: flex; align-items: center; padding: 150px 0 110px; overflow: hidden; background: linear-gradient(180deg, #f3e8d6 0%, #f8f3ea 60%, var(--crema) 100%); }
+.ak-hero { position: relative; min-height: 100svh; display: flex; align-items: center; padding: calc(var(--site-header-h) + 74px) 0 110px; overflow: hidden; background: linear-gradient(180deg, #f3e8d6 0%, #f8f3ea 60%, var(--crema) 100%); }
 .ak-hero-halo { position: absolute; right: 6%; top: 18%; width: min(60vw, 720px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(196, 154, 90, .3), transparent 66%); }
 .ak-hero-anillos { position: absolute; right: -8%; top: 50%; width: min(86vw, 820px); margin-top: calc(min(86vw, 820px) / -2); color: var(--oro); opacity: .3; animation: ak-gira 160s linear infinite; }
 @keyframes ak-gira { to { rotate: 360deg; } }
@@ -113,7 +119,7 @@
 
 /* La memoria del alma: 430vh de recorrido con la escena fija */
 .ak-hist { --k: 0; position: relative; height: 430vh; background: var(--tinta); color: var(--crema); }
-.ak-hist-pega { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; place-items: center; background: radial-gradient(60% 55% at 50% 50%, #4a3629 0%, var(--tinta) 70%); }
+.ak-hist-pega { position: sticky; top: var(--site-header-h); height: calc(100svh - var(--site-header-h)); overflow: hidden; display: grid; place-items: center; background: radial-gradient(60% 55% at 50% 50%, #4a3629 0%, var(--tinta) 70%); }
 .ak-sigilo { position: absolute; left: 50%; top: 50%; width: min(96vmin, 820px); color: var(--oro); opacity: .62; transform: translate(-50%, -50%) rotate(calc(var(--k) * 100deg)) scale(calc(.8 + var(--k) * .32)); filter: drop-shadow(0 0 22px rgba(196, 154, 90, .35)); }
 .ak-anillo { stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - min(1, var(--k) * (2.4 + var(--i) * .5))); }
 .ak-petalos { opacity: calc(var(--k) * 3.4 - .25); transform: rotate(calc(var(--k) * -140deg)); }
@@ -129,6 +135,8 @@
 
 /* Secciones */
 .ak-sec { position: relative; padding: clamp(80px, 11vw, 150px) 0; }
+/* Las anclas del menú/CTA caen debajo de la cabecera flotante. */
+.ak [id] { scroll-margin-top: calc(var(--site-header-h) + 18px); }
 .ak-crema { background: var(--crema); }
 .ak-arena { background: var(--arena); }
 .ak-tinta { background: var(--tinta); color: var(--crema); overflow: hidden; }
@@ -137,7 +145,7 @@
 .ak-tinta .ak-h2 em { color: var(--oro); }
 .ak-parrafo { margin: 0 0 22px; font-size: clamp(1.02rem, 1.35vw, 1.14rem); line-height: 1.9; color: var(--tinta-suave); }
 .ak-dos { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(36px, 7vw, 110px); align-items: start; }
-.ak-fijo { position: sticky; top: 120px; }
+.ak-fijo { position: sticky; top: calc(var(--site-header-h) + 44px); }
 .ak-encab { max-width: 700px; margin: 0 auto clamp(40px, 6vw, 76px); text-align: center; }
 
 .ak-tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin: 0; padding: 0; list-style: none; }
@@ -148,7 +156,7 @@
 .ak-carta p { margin: 0; line-height: 1.75; color: var(--tinta-suave); }
 .ak-aviso { max-width: 46em; margin: 36px auto 0; font-size: .86rem; line-height: 1.7; text-align: center; color: var(--tinta-suave); }
 
-.ak-metodo { padding-top: 0; scroll-margin-top: 110px; }
+.ak-sec.ak-metodo { padding-top: 0; scroll-margin-top: calc(var(--site-header-h) + 34px); }
 .ak-pasos { --fondo: var(--crema); position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin: 0; padding: 0; list-style: none; }
 .ak-pasos-4 { grid-template-columns: repeat(4, 1fr); }
 .ak-tinta .ak-pasos { --fondo: var(--tinta); }
@@ -194,7 +202,7 @@
   .ak-pasos-4::before { display: none; }
 }
 @media (max-width: 980px) {
-  .ak-hero { min-height: 0; padding: 120px 0 90px; }
+  .ak-hero { min-height: 0; padding: calc(var(--site-header-h) + 44px) 0 90px; }
   .ak-hero-grid, .ak-dos, .ak-guia, .ak-tres { grid-template-columns: 1fr; }
   .ak-hero-reg { padding: 44px 0 0; border-left: 0; border-top: 1px solid rgba(196, 154, 90, .45); }
   .ak-fijo { position: static; }
@@ -204,6 +212,7 @@
   .ak-guia-foto { width: 100%; max-width: 420px; }
 }
 @media (max-width: 560px) {
+  .ak { --site-header-h: 84px; }
   .ak-acc > *, .ak-acc .ak-btn { width: 100%; }
   .ak-btn { padding-inline: 22px; }
   .ak-hist { height: 380vh; }
