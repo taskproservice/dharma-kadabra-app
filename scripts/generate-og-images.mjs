@@ -9,6 +9,7 @@ const SOURCES = {
   lecturas: ["images/runas/runas-sobre-madera.jpg"],
   runas: ["images/runas/tres-runas-violetas.jpg"],
   akashicos: ["images/akashic/mujer-ventana.jpg"],
+  planes: ["images/akashic/altar-cuarzo.jpg"],
   agenda: ["images/akashic/diario-vela.jpg"],
   equipo: ["images/hero/sabiduria-ancestral.jpg"],
   // Retratos: completos sobre crema, para no recortar el rostro.

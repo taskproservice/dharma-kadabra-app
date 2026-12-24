@@ -8,6 +8,8 @@
  * ISO) y no hablan con la base de datos; la consulta vive en `lib/availability.ts`.
  */
 
+import type { AvailabilitySlot } from "./availability-settings";
+
 export const AGENDA_WEEKDAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"] as const;
 export const WEEKDAYS = AGENDA_WEEKDAYS;
 
@@ -164,6 +166,22 @@ export function isWithinStudioHours(start: Date) {
     startMs >= WORK_TEMPLATE_START_HOUR * 60 * MINUTE_MS &&
     startMs + SESSION_MS <= WORK_TEMPLATE_END_HOUR * 60 * MINUTE_MS
   );
+}
+
+/**
+ * ¿La guía atiende durante toda la sesión? Cada hora que toca la sesión debe
+ * estar marcada en su disponibilidad semanal: la de 10:30 a 11:47 necesita las
+ * 10:00 y las 11:00. Sin nada marcado, atiende en el horario completo.
+ */
+export function fitsWeeklyAvailability(start: Date, weekly: readonly AvailabilitySlot[]) {
+  if (weekly.length === 0) return true;
+  const { hour, minute } = editorialDateParts(start);
+  const weekday = (dateFromKey(getEditorialAgendaDateKey(start)).getUTCDay() + 6) % 7;
+  const lastHour = Math.floor((hour * 60 + minute + SESSION_MINUTES - 1) / 60);
+  for (let current = hour; current <= lastHour; current += 1) {
+    if (!weekly.some((slot) => slot.weekday === weekday && slot.hour === current)) return false;
+  }
+  return true;
 }
 
 /**

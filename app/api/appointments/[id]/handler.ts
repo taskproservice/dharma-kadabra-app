@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { isWithinStudioHours } from "../../../../lib/agenda-availability";
-import { OUTSIDE_HOURS_ERROR, SlotUnavailableError, findSlotConflict, withSlotLock } from "../../../../lib/booking";
+import { fitsWeeklyAvailability, isWithinStudioHours } from "../../../../lib/agenda-availability";
+import { getWeeklyAvailability } from "../../../../lib/availability";
+import { OUTSIDE_AVAILABILITY_ERROR, OUTSIDE_HOURS_ERROR, SlotUnavailableError, findSlotConflict, withSlotLock } from "../../../../lib/booking";
+import { expireCheckout } from "../../../../lib/payments";
 import { prisma, type Appointment } from "../../../../lib/prisma";
 import { authorize } from "../../../../lib/rbac";
 
@@ -47,6 +49,7 @@ function serialize(appointment: {
   modality: string;
   status: string;
   depositPaid: boolean;
+  depositAmount: number | null;
   assignee?: { id: string; name: string } | null;
 }) {
   return {
@@ -59,6 +62,7 @@ function serialize(appointment: {
     modality: appointment.modality,
     status: appointment.status,
     depositPaid: appointment.depositPaid,
+    depositAmount: appointment.depositAmount,
     assigneeId: appointment.assignee?.id ?? null,
     assigneeName: appointment.assignee?.name ?? null,
   };
@@ -178,6 +182,8 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
       where: { id },
       data: { status: "COMPLETED" },
     });
+    // Que no se pueda pagar el anticipo de una cita ya cancelada.
+    if (!appointment.depositPaid) await expireCheckout(appointment.stripeSessionId);
     return NextResponse.json({
       appointment: { id: updated.id, status: updated.status, date: updated.date.toISOString() },
       canceled: true,
@@ -215,6 +221,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   // Lista explícita de conflicto antes de escribir: la sesión no puede
   // encimarse con otra, aunque se haya reservado hace unos segundos.
   try {
+    if (principal.kind === "customer" && !fitsWeeklyAvailability(date, await getWeeklyAvailability(appointment.assigneeId ?? null))) {
+      return NextResponse.json(OUTSIDE_AVAILABILITY_ERROR, { status: 409 });
+    }
     // FASE 1 · El horario solo choca dentro de la agenda de su terapeuta.
     const conflict = await findSlotConflict(date, { assigneeId: appointment.assigneeId, excludeAppointmentId: id });
     if (conflict) return NextResponse.json({ error: "Ese horario acaba de reservarse. Elige otro horario.", code: "SLOT_TAKEN" }, { status: 409 });

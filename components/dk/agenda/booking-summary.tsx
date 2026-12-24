@@ -7,12 +7,13 @@ import Link from "next/link";
 import { DkButton, DkButtonLink, cx } from "@/components/dk/ui";
 import { CheckIcon, FOCUS, Notice } from "@/components/dk/agenda/booking-ui";
 import { formatMXN } from "@/components/dk/agenda/service-guide-pickers";
+import { appointmentsApi } from "@/lib/api-client";
 import { validateContact, type ContactErrors, type ContactForm } from "@/lib/agenda-booking";
 
 export type BookingFeedback =
   | { kind: "idle" }
   | { kind: "pending"; when: string }
-  | { kind: "success"; when: string; service: string; guide: string | null; amount: number }
+  | { kind: "success"; when: string; service: string; guide: string | null; amount: number; payId: string | null }
   | { kind: "error"; message: string; code?: string }
   | { kind: "auth" };
 
@@ -51,6 +52,32 @@ function Row({ term, children, muted }: { term: string; children: React.ReactNod
   );
 }
 
+function PayDeposit({ id }: { id: string }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function pay() {
+    setBusy(true);
+    setError(null);
+    const result = await appointmentsApi.payDeposit(id);
+    if (result.ok) {
+      window.location.assign(result.data.checkoutUrl);
+      return;
+    }
+    setBusy(false);
+    setError(result.error.error);
+  }
+
+  return (
+    <>
+      <DkButton variant="gold" className="mt-6 w-full" disabled={busy} onClick={() => void pay()}>
+        {busy ? "Un momento…" : "Pagar anticipo"}
+      </DkButton>
+      {error ? <p role="alert" className="mt-2 text-[14px] text-[#8A3F22]">{error}</p> : null}
+    </>
+  );
+}
+
 export function BookingSummary(props: Props) {
   const { service, guideName, rune, dayLabel, slot, localTime, demoMode, submitting, feedback, form } = props;
   const [errors, setErrors] = useState<ContactErrors>({});
@@ -72,7 +99,9 @@ export function BookingSummary(props: Props) {
           ¡Tu espacio está apartado!
         </h2>
         <p className="mt-2 text-[15px] leading-relaxed text-dk-humo">
-          Te contactamos para confirmar. El anticipo queda pendiente.
+          {feedback.payId
+            ? "Paga tu anticipo para confirmarla. También puedes hacerlo después desde Mi Cuenta."
+            : "Te contactamos para confirmar. El anticipo queda pendiente."}
         </p>
         <dl className="mt-4 divide-y divide-dk-linea border-y border-dk-linea text-[14px]">
           <Row term="Servicio">{feedback.service}</Row>
@@ -81,7 +110,8 @@ export function BookingSummary(props: Props) {
           <Row term="Fecha"><span className="inline-block first-letter:uppercase">{feedback.when}</span></Row>
           <Row term="Anticipo pendiente">{formatMXN(feedback.amount)}</Row>
         </dl>
-        <DkButtonLink href="/mi-cuenta" variant="gold" className="mt-6 w-full">
+        {feedback.payId ? <PayDeposit id={feedback.payId} /> : null}
+        <DkButtonLink href="/mi-cuenta" variant={feedback.payId ? undefined : "gold"} className={cx("w-full", feedback.payId ? "mt-3" : "mt-6")}>
           Ver mis sesiones
         </DkButtonLink>
         <DkButton className="mt-3 w-full" onClick={props.onReset}>
@@ -218,7 +248,7 @@ export function BookingSummary(props: Props) {
           <Link href={props.loginHref} className={cx("rounded-sm text-dk-oro-tinta underline underline-offset-4", FOCUS)}>
             iniciar sesión en tu cuenta
           </Link>
-          . El pago del anticipo en línea estará disponible próximamente.
+          . El anticipo se paga después de apartar.
         </p>
       </form>
     </>

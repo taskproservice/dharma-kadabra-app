@@ -158,6 +158,11 @@ export function SiteFooter({ sinRunas = false }: { sinRunas?: boolean } = {}) {
               </Link>
             </li>
             <li>
+              <Link href="/planes" className={LINK}>
+                Planes y membresía
+              </Link>
+            </li>
+            <li>
               <Link href="/equipo" className={LINK}>
                 Equipo
               </Link>

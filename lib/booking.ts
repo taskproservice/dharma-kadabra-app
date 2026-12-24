@@ -61,6 +61,12 @@ export const OUTSIDE_HOURS_ERROR = {
   code: "OUTSIDE_HOURS",
 } as const;
 
+/** Respuesta 409 cuando la guía no atiende a esa hora según su disponibilidad semanal. */
+export const OUTSIDE_AVAILABILITY_ERROR = {
+  error: "Tu guía no atiende en ese horario. Elige otro.",
+  code: "OUTSIDE_AVAILABILITY",
+} as const;
+
 /**
  * Fila de `Appointment` que ocupa horario. Con `assigneeId` solo cuentan las
  * citas de esa persona; sin él, las de toda la casa.

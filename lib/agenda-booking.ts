@@ -6,7 +6,8 @@
  * que necesita la vista.
  */
 
-import { getAvailableSlotsForDate, overlapsAny } from "./agenda-availability.ts";
+import { fitsWeeklyAvailability, getAvailableSlotsForDate, overlapsAny, slotToISO } from "./agenda-availability.ts";
+import type { AvailabilitySlot } from "./availability-settings.ts";
 
 export const MONTHS = [
   "enero", "febrero", "marzo", "abril", "mayo", "junio",
@@ -101,14 +102,15 @@ export function validateContact(form: ContactForm): ContactErrors {
 export function agendaHref(
   serviceId: string,
   dateKey: string | null,
-  extra: { acompanante?: string | null; runa?: string | null } = {},
+  extra: { acompanante?: string | null; runa?: string | null; guia?: string | null } = {},
 ) {
-  const { acompanante, runa } = extra;
+  const { acompanante, runa, guia } = extra;
   return [
     `/agenda?servicio=${serviceId}`,
     dateKey && `fecha=${dateKey}`,
     acompanante && `acompanante=${acompanante}`,
     runa && `runa=${runa}`,
+    guia && `guia=${guia}`,
   ]
     .filter(Boolean)
     .join("&");
@@ -131,15 +133,27 @@ export function matchesGuideSlug(name: string, slug: string) {
   return own !== "" && (own === slug || own.startsWith(`${slug}-`) || slug.startsWith(`${own}-`));
 }
 
-export type GuideAgenda = { assigneeId: string | null; blocked: readonly string[] };
+export type GuideAgenda = {
+  assigneeId: string | null;
+  blocked: readonly string[];
+  /** Horas que marcó la guía; vacío o ausente = horario completo. */
+  weekly?: readonly AvailabilitySlot[];
+};
+
+const attends = (agenda: GuideAgenda, instant: string) =>
+  fitsWeeklyAvailability(new Date(instant), agenda.weekly ?? []);
 
 /** Horarios del día en los que al menos una de las agendas tiene lugar. */
 export function freeSlotsForDate(dateKey: string, agendas: readonly GuideAgenda[], now: Date = new Date()) {
-  const free = new Set(agendas.flatMap((agenda) => getAvailableSlotsForDate(dateKey, agenda.blocked, now)));
+  const free = new Set(
+    agendas.flatMap((agenda) =>
+      getAvailableSlotsForDate(dateKey, agenda.blocked, now).filter((slot) => attends(agenda, slotToISO(dateKey, slot))),
+    ),
+  );
   return [...free].sort();
 }
 
 /** Primera guía con ese horario libre, en el orden recibido. */
 export function firstFreeGuide(agendas: readonly GuideAgenda[], instant: string) {
-  return agendas.find((agenda) => !overlapsAny(instant, agenda.blocked))?.assigneeId ?? null;
+  return agendas.find((agenda) => attends(agenda, instant) && !overlapsAny(instant, agenda.blocked))?.assigneeId ?? null;
 }

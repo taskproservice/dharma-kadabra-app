@@ -15,6 +15,7 @@ export type OgImage =
   | "inicio"
   | "tienda"
   | "lecturas"
+  | "planes"
   | "runas"
   | "akashicos"
   | "agenda"

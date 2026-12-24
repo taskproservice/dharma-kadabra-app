@@ -15,6 +15,7 @@ import MarketingPage from "../marketing/view";
 import { redirectDashboardHome } from "../view";
 import PagosPage from "../pagos/view";
 import PerfilPage from "../perfil/view";
+import PlanesDashboardPage from "../planes/view";
 import PosPage from "../pos/view";
 import RedesPage from "../redes/view";
 import RunasPage from "../runas/view";
@@ -70,6 +71,8 @@ export default async function DashboardRouter({
       return <InventarioPage searchParams={searchParams} />;
     case "marketing":
       return <MarketingPage />;
+    case "planes":
+      return <PlanesDashboardPage />;
     case "pagos":
       return <PagosPage />;
     case "panel-administrativo":

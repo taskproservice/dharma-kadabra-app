@@ -2,12 +2,15 @@ import { NextResponse } from "next/server";
 import * as analytics from "../analytics/handler";
 import * as appointments from "../appointments/handler";
 import * as appointmentById from "../appointments/[id]/handler";
+import * as appointmentCheckout from "../appointments/[id]/checkout/handler";
 import * as nextAuth from "../auth/[...nextauth]/handler";
 import * as forgotPassword from "../auth/forgot-password/handler";
 import * as availability from "../availability/handler";
 import * as availabilityMe from "../availability/me/handler";
 import * as collaborators from "../collaborators/handler";
 import * as cozy from "../cozy/handler";
+import * as memberships from "../memberships/handler";
+import * as membershipById from "../memberships/[id]/handler";
 import * as notifications from "../cron/notifications/handler";
 import * as customerAuth from "../customer-auth/handler";
 import * as events from "../events/handler";
@@ -15,6 +18,7 @@ import * as checkout from "../pos/checkout/handler";
 import * as products from "../products/handler";
 import * as productMetaExport from "../products/export/meta/handler";
 import * as productUpload from "../products/upload/handler";
+import * as stripeWebhook from "../stripe/webhook/handler";
 import * as storeHealth from "../store/health/handler";
 import * as storeProducts from "../store/products/handler";
 import * as storeTemplates from "../store/templates/handler";
@@ -43,6 +47,7 @@ const routeHandlers: Record<string, HandlerGroup> = {
   analytics: { GET: analytics.GET },
   appointments: { GET: appointmentById.GET, POST: appointments.POST },
   "appointments/[id]": { GET: appointmentById.GET, PATCH: appointmentById.PATCH, DELETE: appointmentById.DELETE },
+  "appointments/[id]/checkout": { POST: appointmentCheckout.POST },
   "auth/forgot-password": { POST: forgotPassword.POST },
   "auth/[...nextauth]": { GET: nextAuth.GET, POST: nextAuth.POST },
   availability: { GET: availability.GET },
@@ -52,6 +57,8 @@ const routeHandlers: Record<string, HandlerGroup> = {
   "cron/notifications": { GET: notifications.GET, POST: notifications.POST },
   "customer-auth": { POST: customerAuth.POST, DELETE: customerAuth.DELETE },
   events: { GET: events.GET, POST: events.POST },
+  memberships: { POST: memberships.POST },
+  "memberships/[id]": { PATCH: membershipById.PATCH },
   "pos/checkout": { POST: checkout.POST },
   products: {
     GET: products.GET,
@@ -65,6 +72,7 @@ const routeHandlers: Record<string, HandlerGroup> = {
   "store/products": { GET: storeProducts.GET },
   "store/templates": { GET: storeTemplates.GET, PUT: storeTemplates.PUT },
   "store/track": { POST: storeTrack.POST },
+  "stripe/webhook": { POST: stripeWebhook.POST },
   "system/settings": { GET: systemSettings.GET, PATCH: systemSettings.PATCH },
   tour: { GET: tour.GET, PUT: tour.PUT, PATCH: tour.PATCH },
   "tour/upload": { POST: tourUpload.POST },
@@ -81,6 +89,12 @@ function resolveEndpoint(path: string[]) {
   }
   if (path[0] === "appointments" && path.length === 2) {
     return { key: "appointments/[id]", params: { id: path[1] } };
+  }
+  if (path[0] === "appointments" && path[2] === "checkout" && path.length === 3) {
+    return { key: "appointments/[id]/checkout", params: { id: path[1] } };
+  }
+  if (path[0] === "memberships" && path.length === 2) {
+    return { key: "memberships/[id]", params: { id: path[1] } };
   }
   if (path[0] === "users" && path.length === 2) {
     return { key: "users/[id]", params: { id: path[1] } };

@@ -91,7 +91,9 @@ export function AvailabilityPlanner({ viewerRole, userId, viewerId }: { viewerRo
         <div>
           <CardTitle>Mi disponibilidad semanal</CardTitle>
           <CardDescription>
-            Activa los días y horas en los que atiendes sesiones. Los horarios inactivos no se ofrecen al público.
+            Activa los días y horas en los que atiendes sesiones. La agenda pública ofrece una
+            sesión solo si marcas todas las horas que ocupa (la de 10:30 necesita 10:00 y 11:00). Si no marcas nada, se
+            ofrece el horario completo.
           </CardDescription>
         </div>
         <Button variant="gold" onClick={save} disabled={!dirty || saving}>

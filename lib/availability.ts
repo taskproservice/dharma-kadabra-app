@@ -14,6 +14,7 @@
 import { prisma } from "./prisma";
 import { slotBlockingWhere } from "./booking";
 import { parseAssigneeId } from "./agenda-availability";
+import { normalizeAvailability } from "./availability-settings";
 
 export { parseAssigneeId };
 
@@ -40,4 +41,11 @@ export async function getBlockedDatesForMonth(monthKey: string, assigneeId?: str
   });
 
   return appointments.map((appointment) => appointment.date.toISOString());
+}
+
+/** Horas marcadas por una guía; `[]` si no marcó ninguna (horario completo). */
+export async function getWeeklyAvailability(assigneeId: string | null) {
+  if (!assigneeId) return [];
+  const user = await prisma.user.findUnique({ where: { id: assigneeId }, select: { weeklyAvailability: true } });
+  return normalizeAvailability(user?.weeklyAvailability);
 }

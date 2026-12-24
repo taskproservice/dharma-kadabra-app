@@ -23,6 +23,19 @@ Guía para el Ingeniero: qué configurar en **Vercel → Project → Settings �
 | `BLOB_READ_WRITE_TOKEN` | Almacenamiento durable de imágenes de producto y video del Tour. | Vercel → Storage → **Blob** → Create Store → conectar al proyecto. Vercel lo inyecta automáticamente; si lo defines a mano, pega el token del store. |
 | `NEXT_PUBLIC_APP_URL` | URL pública para construir enlaces en los correos (recuperación, confirmación). | `https://tu-dominio.com`. |
 
+## Cobros con Stripe (membresía y anticipo)
+
+Hacen falta **las dos**. Sin ellas la web funciona, pero las membresías y los anticipos se guardan sin cobrar.
+
+| Variable | Para qué | Cómo obtenerla |
+|---|---|---|
+| `STRIPE_SECRET_KEY` | Abre los pagos en Stripe Checkout. | Stripe → Developers → API keys → Secret key (`sk_live_…`; para probar, `sk_test_…`). |
+| `STRIPE_WEBHOOK_SECRET` | Verifica la firma de los avisos: es lo único que marca un pago como recibido. | Stripe → Developers → Webhooks → Add endpoint `https://<dominio>/api/stripe/webhook`, eventos `checkout.session.completed` y `checkout.session.async_payment_succeeded` → Signing secret (`whsec_…`). |
+
+El dominio del webhook debe ser el definitivo o el de Vercel que responda sin redirigir: Stripe no sigue redirecciones.
+
+Antes de desplegar esta versión hay que aplicar la migración `20261224000000_membresias_anticipo`.
+
 ## Recomendadas (experiencia completa)
 
 | Variable | Para qué | Cómo obtenerla |

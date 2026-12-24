@@ -101,6 +101,8 @@ export type AvailabilityResponse = {
   month: string;
   assigneeId: string | null;
   blocked: string[];
+  /** Horas que marcó la guía (`weekday` 0 = lunes); vacío = horario completo. */
+  weekly?: { weekday: number; hour: number }[];
 };
 
 /* -------------------------------------------------------------------------- */
@@ -179,6 +181,8 @@ export type Appointment = {
   modality: Modality;
   status: AppointmentStatus;
   depositPaid: boolean;
+  /** Anticipo pactado; `null` si la cita no lo tiene registrado. */
+  depositAmount: number | null;
   assigneeId: string | null;
   assigneeName: string | null;
 };
@@ -203,6 +207,13 @@ export type CustomerAppointmentRequest = {
   runa?: string;
 };
 
+/** `checkoutUrl` es `null` mientras Stripe no esté conectado: la solicitud queda guardada. */
+export type MembershipRequestResponse = {
+  membership: { id: string; status: "PENDING" | "ACTIVE" | "CANCELED" };
+  checkoutUrl: string | null;
+};
+export type CheckoutResponse = { checkoutUrl: string };
+
 /** Reserva creada por el equipo desde el backoffice (§2.7). */
 export type StaffAppointmentRequest = {
   clientName: string;
@@ -218,8 +229,8 @@ export type StaffAppointmentRequest = {
 
 export type CreateAppointmentResponse = {
   appointment: Appointment;
-  /** Solo en reservas de cliente. `depositPaid` queda `false` hasta que exista pasarela. */
-  payment?: { required: boolean; amount: number; currency: "MXN" };
+  /** Solo en reservas de cliente. `online`: el anticipo ya se puede pagar con Stripe. */
+  payment?: { required: boolean; amount: number; currency: "MXN"; online: boolean };
 };
 
 export type RescheduleAppointmentRequest = { dateTime: string };

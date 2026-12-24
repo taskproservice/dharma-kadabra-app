@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getBlockedDatesForMonth, isValidMonthKey, parseAssigneeId } from "../../../lib/availability";
+import { getBlockedDatesForMonth, getWeeklyAvailability, isValidMonthKey, parseAssigneeId } from "../../../lib/availability";
 import { databaseState } from "../../../lib/maintenance";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +12,8 @@ export const dynamic = "force-dynamic";
  * Query: ?month=YYYY-MM[&assigneeId=<id>]
  * - `assigneeId` (FASE 1): limita el cálculo a las citas de ese terapeuta.
  *   Sin el parámetro (o con `assigneeId=all`) se restan las citas de toda la casa.
- * 200 → { month, assigneeId, blocked: [ISO strings] }
+ * 200 → { month, assigneeId, blocked: [ISO strings], weekly: [{ weekday, hour }] }
+ *   `weekly`: horas que marcó esa guía; vacío = horario completo.
  * 400 → mes o terapeuta inválido | 503 → disponibilidad no disponible
  */
 export async function GET(request: Request) {
@@ -28,8 +29,11 @@ export async function GET(request: Request) {
   }
 
   try {
-    const blocked = await getBlockedDatesForMonth(month, assigneeId);
-    return NextResponse.json({ month, assigneeId, blocked });
+    const [blocked, weekly] = await Promise.all([
+      getBlockedDatesForMonth(month, assigneeId),
+      getWeeklyAvailability(assigneeId),
+    ]);
+    return NextResponse.json({ month, assigneeId, blocked, weekly });
   } catch (error) {
     console.error("Error al consultar la disponibilidad:", error);
     const state = databaseState();

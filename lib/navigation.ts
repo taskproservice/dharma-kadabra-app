@@ -10,6 +10,7 @@
  */
 import {
   AudioLines,
+  BadgeCheck,
   BookOpen,
   CalendarDays,
   Cpu,
@@ -172,6 +173,13 @@ export const DASHBOARD_NAVIGATION: NavGroup[] = [
         href: "/dashboard/pagos",
         icon: CreditCard,
         description: "Métodos de cobro y actividad de pagos.",
+        roles: ["ADMIN"],
+      },
+      {
+        label: "Planes",
+        href: "/dashboard/planes",
+        icon: BadgeCheck,
+        description: "Membresías solicitadas, activas y precios publicados.",
         roles: ["ADMIN"],
       },
       {

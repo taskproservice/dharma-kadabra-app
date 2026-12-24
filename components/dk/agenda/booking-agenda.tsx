@@ -77,6 +77,8 @@ type Props = {
   /** Servicio preseleccionado desde `?servicio=…` de la landing. */
   initialServiceId?: ServiceId;
   initialDate?: string;
+  /** Guía preseleccionada (`?guia=…`), válida para cualquier lectura. */
+  initialGuide?: { slug: string; name: string } | null;
   /** Pedido que llega de `/lecturas/runas` (`?acompanante=…&runa=…`). */
   runeRequest?: RuneRequest;
 };
@@ -89,7 +91,7 @@ export type RuneRequest = {
   guideSlugs: string[];
 };
 
-export function BookingAgenda({ initialServiceId, initialDate, runeRequest }: Props) {
+export function BookingAgenda({ initialServiceId, initialDate, initialGuide, runeRequest }: Props) {
   const hydrated = useHydrated();
   const todayKey = useMemo(() => getEditorialAgendaDateKey(), []);
 
@@ -158,15 +160,16 @@ export function BookingAgenda({ initialServiceId, initialDate, runeRequest }: Pr
 
   // El acompañante del enlace manda; si todavía no tiene agenda se pasa a
   // «Quien esté disponible» y se avisa. Sin enlace, la primera guía del equipo.
-  const requestedGuide = serviceId === "lectura-de-runas" ? runeRequest?.guide ?? null : null;
+  const runeGuide = serviceId === "lectura-de-runas" ? runeRequest?.guide ?? null : null;
+  const requestedGuide = runeGuide ?? initialGuide ?? null;
   const requestedSlug = requestedGuide?.slug;
   const requestedPerson = requestedSlug ? team.find((person) => matchesGuideSlug(person.name, requestedSlug)) : null;
   const guideWithoutAgenda =
     requestedGuide && requestedSlug !== ANY_GUIDE && team.length > 0 && !requestedPerson ? requestedGuide.name : null;
   useEffect(() => {
     if (assigneeId || team.length === 0) return;
-    setAssigneeId(requestedSlug ? requestedPerson?.id ?? ANY_GUIDE : team[0].id);
-  }, [assigneeId, team, requestedSlug, requestedPerson]);
+    setAssigneeId(requestedSlug ? requestedPerson?.id ?? (runeGuide ? ANY_GUIDE : team[0].id) : team[0].id);
+  }, [assigneeId, team, requestedSlug, requestedPerson, runeGuide]);
 
   const service = AGENDABLE_SERVICES.find((item) => item.id === serviceId) ?? AGENDABLE_SERVICES[0];
   // Con error no se ofrecen horas: sin la respuesta no se sabe cuáles están ocupadas.
@@ -242,6 +245,7 @@ export function BookingAgenda({ initialServiceId, initialDate, runeRequest }: Pr
         service: service.name,
         guide: therapist?.name ?? null,
         amount: result.data.payment?.amount ?? Math.round(service.price * 0.2),
+        payId: result.data.payment?.online ? result.data.appointment.id : null,
       });
       refetch();
       return;
@@ -252,7 +256,7 @@ export function BookingAgenda({ initialServiceId, initialDate, runeRequest }: Pr
       setFeedback({ kind: "auth" });
       return;
     }
-    const taken = result.error.code === "SLOT_TAKEN";
+    const taken = result.error.code === "SLOT_TAKEN" || result.error.code === "OUTSIDE_AVAILABILITY";
     restore(!taken);
     setFeedback({ kind: "error", message: result.error.error, code: result.error.code });
     if (taken) refetch();
@@ -338,14 +342,14 @@ export function BookingAgenda({ initialServiceId, initialDate, runeRequest }: Pr
               {guideWithoutAgenda ? (
                 <div className="mb-4">
                   <Notice>
-                    {guideWithoutAgenda} todavía no tiene agenda en línea. Te asignamos a quien tenga lugar, o
-                    elige a otra persona.
+                    {guideWithoutAgenda} todavía no tiene agenda en línea.{" "}
+                    {runeGuide ? "Te asignamos a quien tenga lugar, o elige a otra persona." : "Elige a otra persona del equipo."}
                   </Notice>
                 </div>
               ) : null}
               <GuidePicker
                 team={team}
-                anyOption={Boolean(requestedGuide)}
+                anyOption={Boolean(runeGuide)}
                 value={assigneeId}
                 loading={collaborators.loading && !demoMode}
                 failed={Boolean(collaborators.error) && !demoMode}
@@ -419,7 +423,7 @@ export function BookingAgenda({ initialServiceId, initialDate, runeRequest }: Pr
               submitting={submitting}
               feedback={feedback}
               form={form}
-              loginHref={`/mi-cuenta?callbackUrl=${encodeURIComponent(agendaHref(serviceId, selectedDay, { acompanante: requestedSlug, runa: rune?.id }))}`}
+              loginHref={`/mi-cuenta?callbackUrl=${encodeURIComponent(agendaHref(serviceId, selectedDay, { acompanante: runeGuide?.slug, runa: rune?.id, guia: initialGuide?.slug }))}`}
               onFormChange={setForm}
               onSubmit={() => void submit()}
               onMissingSlot={() => goToStep("paso-fecha")}

@@ -5,8 +5,10 @@ import { AppointmentConfirmation } from "../../../emails/AppointmentConfirmation
 import runas from "../../../data/runas.json";
 import { services } from "../../../lib/data/services";
 import { leerRuna, servicioConRuna } from "../../../lib/runas-pedido";
-import { isWithinStudioHours } from "../../../lib/agenda-availability";
-import { OUTSIDE_HOURS_ERROR, SlotUnavailableError, findSlotConflict, withSlotLock } from "../../../lib/booking";
+import { fitsWeeklyAvailability, isWithinStudioHours } from "../../../lib/agenda-availability";
+import { normalizeAvailability, type AvailabilitySlot } from "../../../lib/availability-settings";
+import { OUTSIDE_AVAILABILITY_ERROR, OUTSIDE_HOURS_ERROR, SlotUnavailableError, findSlotConflict, withSlotLock } from "../../../lib/booking";
+import { paymentsReady } from "../../../lib/payments";
 import { prisma, type Appointment, type AppointmentModality, type AppointmentStatus } from "../../../lib/prisma";
 import { authorize } from "../../../lib/rbac";
 import { isTherapistRole } from "../../../lib/therapists";
@@ -15,6 +17,7 @@ import { appBaseUrl, sendEmail } from "../../../lib/resend";
 export const dynamic = "force-dynamic";
 
 const DEPOSIT_RATE = 0.2;
+const DEPOSIT_CURRENCY = "MXN";
 const STUDIO_TIMEZONE = "America/Tijuana";
 const modalitySchema = z.enum(["IN_PERSON", "VIDEO_CALL"]).default("IN_PERSON");
 
@@ -56,14 +59,14 @@ const staffBookingSchema = z.object({
 async function resolveAssignee(
   rawAssigneeId: string | undefined,
 ): Promise<
-  | { ok: true; assigneeId: string | null; assigneeName: string | null }
+  | { ok: true; assigneeId: string | null; assigneeName: string | null; weekly: AvailabilitySlot[] }
   | { ok: false; response: NextResponse }
 > {
-  if (!rawAssigneeId) return { ok: true, assigneeId: null, assigneeName: null };
+  if (!rawAssigneeId) return { ok: true, assigneeId: null, assigneeName: null, weekly: [] };
 
   const assignee = await prisma.user.findUnique({
     where: { id: rawAssigneeId },
-    select: { id: true, name: true, active: true, role: true },
+    select: { id: true, name: true, active: true, role: true, weeklyAvailability: true },
   });
   if (!assignee || !assignee.active || !isTherapistRole(assignee.role)) {
     return {
@@ -71,7 +74,12 @@ async function resolveAssignee(
       response: NextResponse.json({ error: "El colaborador asignado no está disponible." }, { status: 400 }),
     };
   }
-  return { ok: true, assigneeId: assignee.id, assigneeName: assignee.name };
+  return {
+    ok: true,
+    assigneeId: assignee.id,
+    assigneeName: assignee.name,
+    weekly: normalizeAvailability(assignee.weeklyAvailability),
+  };
 }
 
 function slotTakenResponse() {
@@ -82,8 +90,8 @@ function slotTakenResponse() {
 }
 
 /**
- * Crea una cita PENDIENTE y sin anticipo. Solo el webhook del procesador de
- * pagos (Stripe u otro) podrá marcar `depositPaid: true` y confirmar la cita.
+ * Crea una cita PENDIENTE y sin anticipo. Solo el webhook de Stripe marca
+ * `depositPaid: true` y confirma la cita (`lib/payments.ts`).
  */
 export async function POST(request: Request) {
   const auth = await authorize("appointments", "POST");
@@ -106,6 +114,8 @@ export async function POST(request: Request) {
   let assigneeId: string | null = null;
   let assigneeName: string | null = null;
   let depositPrice: number | null = null;
+  // Solo limita al público: el equipo puede agendar una excepción a mano.
+  let weekly: AvailabilitySlot[] = [];
 
   if (isCustomer) {
     const parsed = customerBookingSchema.safeParse(body);
@@ -130,6 +140,7 @@ export async function POST(request: Request) {
     if (!resolved.ok) return resolved.response;
     assigneeId = resolved.assigneeId;
     assigneeName = resolved.assigneeName;
+    weekly = resolved.weekly;
   } else {
     const parsed = staffBookingSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: "Revisa tus datos y vuelve a intentarlo." }, { status: 400 });
@@ -150,6 +161,7 @@ export async function POST(request: Request) {
 
   if (Number.isNaN(date.getTime()) || date.getTime() <= Date.now()) return NextResponse.json({ error: "El horario debe ser una fecha futura." }, { status: 400 });
   if (!isWithinStudioHours(date)) return NextResponse.json(OUTSIDE_HOURS_ERROR, { status: 400 });
+  if (!fitsWeeklyAvailability(date, weekly)) return NextResponse.json(OUTSIDE_AVAILABILITY_ERROR, { status: 409 });
 
   // Lista explícita de conflicto antes de escribir: la sesión no puede
   // encimarse con otra, aunque se haya reservado hace unos segundos.
@@ -173,6 +185,7 @@ export async function POST(request: Request) {
           modality,
           status,
           depositPaid: false,
+          ...(depositPrice ? { depositAmount: depositPrice, depositCurrency: DEPOSIT_CURRENCY } : {}),
           ...(isCustomer ? { customerId: principal.id } : {}),
           ...(assigneeId ? { assigneeId } : {}),
         },
@@ -228,7 +241,7 @@ export async function POST(request: Request) {
         assigneeId: appointment.assigneeId ?? null,
       },
     };
-    if (isCustomer) payload.payment = { required: true, amount: depositPrice, currency: "MXN" };
+    if (isCustomer) payload.payment = { required: true, amount: depositPrice, currency: DEPOSIT_CURRENCY, online: paymentsReady() };
 
     return NextResponse.json(payload, { status: 201 });
   } catch (error) {
