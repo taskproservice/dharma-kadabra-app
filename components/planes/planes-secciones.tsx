@@ -185,7 +185,7 @@ export function PlanesHorario() {
               <div />
             </div>
             <ul>
-              {["09", "11", "13", "15", "17", "19"].map((hora) => (
+              {["09", "12", "15", "18"].map((hora) => (
                 <li key={hora}>
                   <i />
                   {hora}:00

@@ -34,7 +34,33 @@ Hacen falta **las dos**. Sin ellas la web funciona, pero las membresías y los a
 
 El dominio del webhook debe ser el definitivo o el de Vercel que responda sin redirigir: Stripe no sigue redirecciones.
 
-**Antes de desplegar esta versión**, aplica el esquema con `npm run db:push` (solo añade la tabla `Membership` y tres columnas opcionales en `Appointment`; equivale a `20261224000000_membresias_anticipo`). Si se despliega antes, la agenda y las citas fallan con `P2022`.
+**Antes de desplegar esta versión**, aplica el esquema desde la raíz del repo, en la rama que lo contiene:
+
+```bash
+npx prisma db push
+```
+
+Solo añade la tabla `Membership` y tres columnas opcionales en `Appointment`; equivale a `20261224000000_membresias_anticipo`. Debe terminar con «Your database is now in sync». Si avisa de pérdida de datos, no aceptes y revisa. Si se despliega antes, la agenda y las citas fallan con `P2022`.
+
+No uses aquí `npm run db:push` salvo que `DATABASE_URL` esté definida en la terminal: ese script no lee el `.env`, omite la base («se omite `prisma db push`») y termina sin error.
+
+### De prueba (TEST) a real (LIVE)
+
+El modo lo deciden las dos claves; no hay que tocar código. Vercel aplica las variables solo a despliegues nuevos, así que **cada cambio exige redeploy**.
+
+1. En Stripe, modo LIVE: crea otro webhook con la misma URL y los mismos dos eventos. Su `whsec_…` es distinto del de prueba.
+2. En Vercel (Production) cambia **las dos** claves a la vez: `sk_live_…` y ese `whsec_…`. Si se mezclan modos, se cobra pero el pago no se registra. Deja las de prueba en Preview.
+3. Borra los datos de prueba (abajo) y redespliega.
+
+Lo activado con una tarjeta de prueba queda como pagado en la base. Las sesiones de prueba de Stripe empiezan por `cs_test_`; revisa antes de borrar:
+
+```sql
+SELECT id, "clientName", date, "depositPaid" FROM "Appointment" WHERE "stripeSessionId" LIKE 'cs_test_%';
+SELECT id, "customerId", status FROM "Membership" WHERE "stripeSessionId" LIKE 'cs_test_%';
+
+DELETE FROM "Appointment" WHERE "stripeSessionId" LIKE 'cs_test_%';
+DELETE FROM "Membership" WHERE "stripeSessionId" LIKE 'cs_test_%';
+```
 
 > `npx vercel --prod` sube también el `.env` de tu máquina, y Next lo usa para todo lo que no esté definido en Vercel. No dejes ahí valores de ejemplo como `https://tu-dominio.com`: defínelos en Vercel, que tiene prioridad.
 

@@ -13,11 +13,8 @@ import { formatSessionPrice, services } from "@/lib/data/services";
 const priceOf = (serviceId: string) => formatSessionPrice(services.find(({ id }) => id === serviceId)!.price);
 
 const MIN = SESSION_MINUTES;
-/**
- * Horario de atención que publica el previo. La agenda en línea termina a las
- * 18:00; el último inicio (16:30) es el mismo con cualquiera de los dos cierres.
- */
-const HORARIO = { desde: "09:00", hasta: "19:00" };
+/** El mismo que la agenda y el pie. El previo dice 19:00: por confirmar con Paola. */
+const HORARIO = { desde: "09:00", hasta: "18:00" };
 const RUNAS = "/lecturas/runas";
 const REGISTROS = "/lecturas/akashicos";
 
