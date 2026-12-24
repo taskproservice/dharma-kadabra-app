@@ -26,7 +26,10 @@ test("precio, anticipo y reserva de registros coinciden con el servicio de la ag
   assert.equal(akashicContent.hero.price, price);
   assert.ok(akashicContent.faq.items[1].answer.includes(price));
   assert.ok(akashicContent.faq.items[1].answer.includes(deposit));
-  assert.equal(akashicAgendaHref, "/agenda?servicio=registros-akashicos");
+  // Forma canónica del botón de reserva (y del previo DK_AKASHICOS_PREVIO):
+  // `?servicio=akashicos`. La agenda resuelve ese slug a `registros-akashicos`
+  // en `safeService`, así que la preselección es la misma lectura.
+  assert.equal(akashicAgendaHref, "/agenda?servicio=akashicos");
 });
 
 test("las imágenes de registros son decodificables y la social mide 1200×630", async () => {

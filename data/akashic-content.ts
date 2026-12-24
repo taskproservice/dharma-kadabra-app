@@ -22,7 +22,9 @@ const duracionLarga = duracion.replace("min", "minutos");
 const precio = mxn(lectura.price);
 const anticipo = mxn(Math.round((lectura.price * ANTICIPO_PCT) / 100));
 
-export const akashicAgendaHref = `/agenda?servicio=${akashicServiceId}`;
+// Forma canónica pedida para los botones de reserva; `/agenda` acepta el slug
+// `akashicos` (lo resuelve `safeService`) y preselecciona la lectura.
+export const akashicAgendaHref = "/agenda?servicio=akashicos";
 
 export const akashicContent = {
   seo: {
@@ -157,7 +159,7 @@ export const akashicContent = {
   guide: {
     eyebrow: "Quien te acompaña",
     name: "Paola Hernández",
-    role: "CEO y fundadora · Canalizadora de energía",
+    role: "Fundadora · Canalizadora de energía",
     text: "Tu lectura se vive uno a uno, en un espacio de escucha y claridad. Puedes elegir a tu guía al apartar tu sesión en la agenda.",
     photo: "/media/colaboradores/paola-hernandez.webp",
     focus: "50% 24%",
@@ -179,7 +181,7 @@ export const akashicContent = {
       {
         question: "¿Es presencial o en línea?",
         answer:
-          "Presencial en el estudio (Tijuana, Baja California) o por videollamada, según lo que necesites.",
+          "Presencial en el estudio (Tijuana, Baja California) o por videollamada, según lo que necesites. Sesiones presenciales para locales y foráneas solo en la ciudad de Tijuana, Baja California.",
       },
       {
         question: "¿Qué hago con mi pregunta?",
@@ -201,4 +203,13 @@ export const akashicContent = {
     cta: "Reserva tu sesión",
     modalCta: "Reservar sin salir de aquí",
   },
+
+  /**
+   * NOTA de adaptación: el previo (`DK_AKASHICOS_PREVIO.html`) cierra con la
+   * tarjeta «También puede acompañarte → Lectura de Runas». Aquí NO se porta:
+   * en main la regla es que `/registros-akashicos` va SIN runas (sin mención
+   * ni enlaces, lo verifica `tests/akashic-page.test.mjs`), y la cabecera real
+   * con `sinRunas` sigue la misma convención. El enlace cruzado vive en el
+   * menú y en `/lecturas`, no en esta página.
+   */
 };
