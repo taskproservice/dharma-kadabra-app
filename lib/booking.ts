@@ -86,11 +86,12 @@ async function acquireAgendaLock(tx: any, assigneeId?: string | null) {
   // Las reservas de un terapeuta esperan a las de ese terapeuta; las de la
   // casa completa (sin responsable) excluyen a todas. El orden (compartido y
   // luego exclusivo) evita deadlocks entre scopes.
-  await tx.$queryRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${HOUSE_SLOT_LOCK})::bigint)`;
+  // `$executeRaw`: estas funciones devuelven `void` y `$queryRaw` falla al leerlo.
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${HOUSE_SLOT_LOCK})::bigint)`;
   if (assigneeId) {
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`agenda:${assigneeId}`})::bigint)`;
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`agenda:${assigneeId}`})::bigint)`;
   } else {
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${HOUSE_SLOT_LOCK})::bigint)`;
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${HOUSE_SLOT_LOCK})::bigint)`;
   }
 }
 
