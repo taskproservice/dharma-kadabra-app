@@ -3,15 +3,15 @@
  *
  * FASE 1 · Agenda por terapeuta: el conflicto se evalúa SIEMPRE dentro de la
  * agenda del colaborador seleccionado (`assigneeId`). Dos terapeutas pueden
- * tener sesión a la misma hora; una misma persona no puede tener dos.
+ * tener sesión a la misma hora; las de una misma persona no se pueden encimar.
  *
  * Tres capas anti-colisión:
  * 1. `findSlotConflict` consulta la base de datos inmediatamente antes de
- *    escribir para rechazar rápido ese horario exacto, aunque la otra
+ *    escribir para rechazar rápido una sesión que se encime con otra, aunque esa
  *    reserva se haya hecho hace unos segundos. Devuelve 409 en el flujo HTTP.
  * 2. `withSlotLock` mantiene la garantía autoritativa: la verificación y la
  *    escritura ocurren dentro de una transacción Prisma con aislamiento
- *    SERIALIZABLE. Si dos clientes reservan exactamente el mismo horario con
+ *    SERIALIZABLE. Si dos clientes reservan horarios que se enciman con
  *    el mismo terapeuta a la vez, PostgreSQL aborta una de las dos
  *    transacciones (error P2034) o la segunda ve la cita ya creada; en ambos
  *    casos se lanza `SlotUnavailableError` y la segunda reserva queda bloqueada.
@@ -20,6 +20,7 @@
  *    serializan en la base de datos y las de terapeutas distintos no se
  *    estorban entre sí.
  */
+import { SESSION_MINUTES, WORK_TEMPLATE_END_HOUR, WORK_TEMPLATE_START_HOUR, overlapWindow } from "./agenda-availability";
 import { prisma } from "./prisma";
 
 /** Estados que ocupan un horario. COMPLETED libera el espacio. */
@@ -44,21 +45,21 @@ export type SlotScope = {
 
 const TRANSACTION_OPTIONS = { isolationLevel: "Serializable", maxWait: 5_000, timeout: 10_000 } as const;
 
-/** Prisma: P2034 = conflicto de escritura / deadlock en transacción serializable. */
+/**
+ * Conflicto entre transacciones: P2034, o `TransactionWriteConflict` si Prisma
+ * usa un driver adapter y el choque se detecta al confirmar.
+ */
 function isSerializationFailure(error: unknown) {
-  return typeof error === "object" && error !== null && (error as { code?: string }).code === "P2034";
+  if (typeof error !== "object" || error === null) return false;
+  const { code, message } = error as { code?: string; message?: string };
+  return code === "P2034" || message === "TransactionWriteConflict";
 }
 
-/**
- * Ventana de un minuto alrededor del instante solicitado: el "horario exacto"
- * se compara por minuto, ignorando segundos y milisegundos.
- */
-function minuteWindow(date: Date) {
-  const start = new Date(date);
-  start.setSeconds(0, 0);
-  const end = new Date(start.getTime() + 60 * 1000);
-  return { gte: start, lt: end };
-}
+/** Respuesta 400 cuando la sesión completa no cabe en el horario del estudio. */
+export const OUTSIDE_HOURS_ERROR = {
+  error: `Ese horario no está disponible: la sesión dura ${SESSION_MINUTES} minutos y debe quedar entre las ${WORK_TEMPLATE_START_HOUR}:00 y las ${WORK_TEMPLATE_END_HOUR}:00 (hora de Tijuana).`,
+  code: "OUTSIDE_HOURS",
+} as const;
 
 /**
  * Fila de `Appointment` que ocupa horario. Con `assigneeId` solo cuentan las
@@ -73,7 +74,7 @@ export function slotBlockingWhere(assigneeId?: string | null) {
 
 function slotConflictWhere(date: Date, { assigneeId, excludeAppointmentId }: SlotScope) {
   return {
-    date: minuteWindow(date),
+    date: overlapWindow(date),
     ...slotBlockingWhere(assigneeId),
     ...(excludeAppointmentId ? { id: { not: excludeAppointmentId } } : {}),
   };
@@ -83,20 +84,22 @@ function slotConflictWhere(date: Date, { assigneeId, excludeAppointmentId }: Slo
 export const HOUSE_SLOT_LOCK = "agenda-house";
 
 async function acquireAgendaLock(tx: any, assigneeId?: string | null) {
-  // Las reservas de un terapeuta esperan a las de ese terapeuta; las de la
-  // casa completa (sin responsable) excluyen a todas. El orden (compartido y
-  // luego exclusivo) evita deadlocks entre scopes.
-  await tx.$queryRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${HOUSE_SLOT_LOCK})::bigint)`;
+  // Las reservas de un terapeuta comparten el candado de la casa y esperan a las
+  // de ese terapeuta; las de la casa completa (sin responsable) excluyen a todas.
+  // La casa lo pide exclusivo de entrada: pasar de compartido a exclusivo
+  // bloquea entre sí a dos reservas simultáneas (deadlock 40P01).
+  // `$executeRaw`: estas funciones devuelven `void` y `$queryRaw` falla al leerlo.
   if (assigneeId) {
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`agenda:${assigneeId}`})::bigint)`;
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${HOUSE_SLOT_LOCK})::bigint)`;
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`agenda:${assigneeId}`})::bigint)`;
   } else {
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${HOUSE_SLOT_LOCK})::bigint)`;
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${HOUSE_SLOT_LOCK})::bigint)`;
   }
 }
 
 /**
- * Consulta rápida pre-escritura: ¿existe alguna cita bloqueando ese horario
- * en la agenda del colaborador indicado? Devuelve la cita en conflicto (o
+ * Consulta rápida pre-escritura: ¿existe alguna cita que se encime con esa
+ * sesión en la agenda del colaborador indicado? Devuelve la cita en conflicto (o
  * null). No usa transacción: el guard atómico es `withSlotLock`.
  */
 export async function findSlotConflict(date: Date, scope: SlotScope = {}) {

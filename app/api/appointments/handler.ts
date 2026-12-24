@@ -5,7 +5,8 @@ import { AppointmentConfirmation } from "../../../emails/AppointmentConfirmation
 import runas from "../../../data/runas.json";
 import { services } from "../../../lib/data/services";
 import { leerRuna, servicioConRuna } from "../../../lib/runas-pedido";
-import { SlotUnavailableError, findSlotConflict, withSlotLock } from "../../../lib/booking";
+import { isWithinStudioHours } from "../../../lib/agenda-availability";
+import { OUTSIDE_HOURS_ERROR, SlotUnavailableError, findSlotConflict, withSlotLock } from "../../../lib/booking";
 import { prisma, type Appointment, type AppointmentModality, type AppointmentStatus } from "../../../lib/prisma";
 import { authorize } from "../../../lib/rbac";
 import { isTherapistRole } from "../../../lib/therapists";
@@ -148,9 +149,10 @@ export async function POST(request: Request) {
   }
 
   if (Number.isNaN(date.getTime()) || date.getTime() <= Date.now()) return NextResponse.json({ error: "El horario debe ser una fecha futura." }, { status: 400 });
+  if (!isWithinStudioHours(date)) return NextResponse.json(OUTSIDE_HOURS_ERROR, { status: 400 });
 
-  // Lista explícita de conflicto antes de escribir: ese horario exacto no lo
-  // puede tener otro usuario hace apenas unos segundos.
+  // Lista explícita de conflicto antes de escribir: la sesión no puede
+  // encimarse con otra, aunque se haya reservado hace unos segundos.
   try {
     const conflict = await findSlotConflict(date, { assigneeId });
     if (conflict) return slotTakenResponse();

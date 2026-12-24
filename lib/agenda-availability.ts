@@ -1,19 +1,27 @@
 /**
  * Lógica de negocio y utilidades de fechas/horarios para la Agenda Digital.
  *
- * Calcula la disponibilidad real de la plantilla de trabajo (09:00–18:00 en
- * hora local del navegador) restando los horarios ya ocupados por citas
- * registradas en Prisma. Todas las funciones de disponibilidad son puras:
- * reciben los horarios bloqueados (instantes absolutos en ISO) y no hablan
- * con la base de datos; la consulta vive en `lib/availability.ts`.
+ * Única fuente de las reglas de horario, para el navegador y el servidor: la
+ * parrilla de inicios, la duración de la sesión y cuándo dos citas se enciman.
+ * Todo se calcula en la hora del estudio (Tijuana), esté donde esté quien
+ * reserva. Las funciones son puras: reciben los inicios ocupados (instantes en
+ * ISO) y no hablan con la base de datos; la consulta vive en `lib/availability.ts`.
  */
 
 export const AGENDA_WEEKDAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"] as const;
 export const WEEKDAYS = AGENDA_WEEKDAYS;
 
-/** Ritmo de la plantilla: bloques de una hora, de 09:00 a 18:00 (hora local). */
+/** Horario del estudio: ninguna sesión empieza antes ni termina después. */
 export const WORK_TEMPLATE_START_HOUR = 9;
 export const WORK_TEMPLATE_END_HOUR = 18;
+
+/** Duración real de una sesión. Debe coincidir con `duration` en `lib/data/services.ts`. */
+export const SESSION_MINUTES = 77;
+/** Separación entre inicios: la sesión más 13 minutos de descanso. */
+export const SLOT_STEP_MINUTES = 90;
+
+const MINUTE_MS = 60 * 1000;
+const SESSION_MS = SESSION_MINUTES * MINUTE_MS;
 
 export function pad(value: number) {
   return String(value).padStart(2, "0");
@@ -76,8 +84,10 @@ export function getEditorialAgendaDateKey(date: Date = new Date()) {
   return `${year}-${pad(month)}-${pad(day)}`;
 }
 
-export function getEditorialAgendaHour(date: Date) {
-  return editorialDateParts(date).hour;
+/** Hora del estudio "HH:MM" de un instante. */
+export function getEditorialAgendaTime(date: Date) {
+  const { hour, minute } = editorialDateParts(date);
+  return `${pad(hour)}:${pad(minute)}`;
 }
 
 /** Convierte una fecha y hora del estudio a un instante ISO (incluye cambios de UTC offset). */
@@ -119,76 +129,95 @@ export function parseAssigneeId(raw: string | null | undefined): string | null |
 /* Disponibilidad real desde la plantilla de trabajo                           */
 /* -------------------------------------------------------------------------- */
 
-/** "HH:MM" locales (09:00, 10:00, … 17:00) que define la plantilla de trabajo. */
+const toMinutes = (time: string) => {
+  const [hour, minute] = time.split(":").map(Number);
+  return hour * 60 + (minute || 0);
+};
+const toTime = (minutes: number) => `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
+
+/** Inicios que ofrece la agenda: 09:00, 10:30, 12:00, 13:30, 15:00 y 16:30. */
 export function getWorkTemplateSlots() {
   const slots: string[] = [];
-  for (let hour = WORK_TEMPLATE_START_HOUR; hour < WORK_TEMPLATE_END_HOUR; hour += 1) {
-    slots.push(`${pad(hour)}:00`);
+  const lastStart = WORK_TEMPLATE_END_HOUR * 60 - SESSION_MINUTES;
+  for (let start = WORK_TEMPLATE_START_HOUR * 60; start <= lastStart; start += SLOT_STEP_MINUTES) {
+    slots.push(toTime(start));
   }
   return slots;
 }
 
-/** Clave de fecha local "YYYY-MM-DD" del navegador. */
-export function toLocalDateKey(date: Date) {
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+/** Inicio y fin de una sesión: "09:00 - 10:17". */
+export function sessionRangeLabel(time: string) {
+  return `${time} - ${toTime(toMinutes(time) + SESSION_MINUTES)}`;
 }
 
-/** Agrupa las citas de un día por hora del estudio y cuenta las franjas editoriales vacías. */
-export function getEditorialAgendaSlots<T extends { date: string }>(appointments: readonly T[], hours: readonly number[]) {
-  const byHour = new Map<number, T[]>();
-  for (const appointment of appointments) {
-    const date = new Date(appointment.date);
-    if (Number.isNaN(date.getTime())) continue;
-    const hour = getEditorialAgendaHour(date);
-    const group = byHour.get(hour) ?? [];
-    group.push(appointment);
-    byHour.set(hour, group);
-  }
-  const freeCount = hours.filter((hour) => !byHour.has(hour)).length;
-  return { byHour, freeCount };
+/** Fin de la sesión que empieza en `start`. */
+export function sessionEnd(start: Date) {
+  return new Date(start.getTime() + SESSION_MS);
 }
 
-/** Clave de hora local "HH:MM" del navegador. */
-export function toLocalTimeKey(date: Date) {
-  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
-/** Para una fecha local, el conjunto de "HH:MM" ocupados por las citas bloqueadas. */
-export function getBlockedSlotKeysForDate(dateKey: string, blocked: readonly string[]) {
-  const keys = new Set<string>();
-  for (const instant of blocked) {
-    const date = new Date(instant);
-    if (Number.isNaN(date.getTime())) continue;
-    if (toLocalDateKey(date) === dateKey) keys.add(toLocalTimeKey(date));
-  }
-  return keys;
+/** ¿La sesión completa cabe en el horario del estudio (09:00–18:00, Tijuana)? */
+export function isWithinStudioHours(start: Date) {
+  const { hour, minute } = editorialDateParts(start);
+  // Los segundos cuentan: 16:43:30 terminaría después de las 18:00.
+  const startMs = (hour * 60 + minute) * MINUTE_MS + (start.getTime() % MINUTE_MS);
+  return (
+    startMs >= WORK_TEMPLATE_START_HOUR * 60 * MINUTE_MS &&
+    startMs + SESSION_MS <= WORK_TEMPLATE_END_HOUR * 60 * MINUTE_MS
+  );
 }
 
 /**
- * Horarios disponibles para un día dado, restando de la plantilla de trabajo
- * los horarios ya ocupados por citas (`blocked`) y, si `dateKey` es hoy, los
- * horarios que ya pasaron. `now` es inyectable para pruebas.
+ * Inicios (exclusivos) que chocan con una sesión que empieza en `start`. La base
+ * no guarda duración, así que toda cita cuenta como una sesión de 77 minutos,
+ * también las reservadas cuando se anunciaban 60.
  */
-export function getAvailableSlotsForDate(dateKey: string, blocked: readonly string[], now: Date = new Date()) {
-  const isToday = dateKey === toLocalDateKey(now);
-  const blockedKeys = getBlockedSlotKeysForDate(dateKey, blocked);
-  const [year, month, day] = dateKey.split("-").map(Number);
+export function overlapWindow(start: Date) {
+  return { gt: new Date(start.getTime() - SESSION_MS), lt: sessionEnd(start) };
+}
 
-  return getWorkTemplateSlots().filter((slot) => {
-    if (blockedKeys.has(slot)) return false;
-    if (!isToday) return true;
-    const [hour, minute] = slot.split(":").map(Number);
-    const slotDate = new Date(year, month - 1, day, hour, minute, 0, 0);
-    return slotDate.getTime() > now.getTime();
+/** ¿Una sesión que empieza en `instant` se encima con alguna de las ocupadas? */
+export function overlapsAny(instant: string, blocked: readonly string[]) {
+  const { gt, lt } = overlapWindow(new Date(instant));
+  return blocked.some((other) => {
+    const time = new Date(other).getTime();
+    return time > gt.getTime() && time < lt.getTime();
   });
 }
 
-/** Convierte una fecha y una hora local del navegador a un instante ISO UTC. */
-export function slotToISO(dateKey: string, time: string) {
-  const [year, month, day] = dateKey.split("-").map(Number);
-  const [hour, minute] = time.split(":").map(Number);
-  return new Date(year, month - 1, day, hour, minute, 0, 0).toISOString();
+/**
+ * Filas de un día para la agenda del equipo, en orden: cada inicio con sus citas
+ * (también las que no caen en la parrilla actual) y los inicios de la parrilla
+ * que no se enciman con ninguna.
+ */
+export function getEditorialAgendaRows<T extends { date: string }>(dateKey: string, appointments: readonly T[]) {
+  const rows = new Map<string, T[]>();
+  const valid = appointments.filter((item) => !Number.isNaN(new Date(item.date).getTime()));
+  for (const appointment of valid) {
+    const time = getEditorialAgendaTime(new Date(appointment.date));
+    rows.set(time, [...(rows.get(time) ?? []), appointment]);
+  }
+  const occupied = valid.map((item) => item.date);
+  const free = getWorkTemplateSlots().filter((time) => !overlapsAny(slotToISO(dateKey, time), occupied));
+  for (const time of free) rows.set(time, []);
+  return {
+    rows: [...rows].sort(([a], [b]) => a.localeCompare(b)).map(([time, items]) => ({ time, appointments: items })),
+    freeCount: free.length,
+  };
 }
+
+/**
+ * Horarios libres de un día: la parrilla menos los que se enciman con una cita
+ * (`blocked`) y los que ya pasaron. `now` es inyectable para pruebas.
+ */
+export function getAvailableSlotsForDate(dateKey: string, blocked: readonly string[], now: Date = new Date()) {
+  return getWorkTemplateSlots().filter((slot) => {
+    const instant = slotToISO(dateKey, slot);
+    return new Date(instant).getTime() > now.getTime() && !overlapsAny(instant, blocked);
+  });
+}
+
+/** Instante ISO de una fecha y hora del estudio. */
+export const slotToISO = getEditorialAgendaSlotISO;
 
 /** ¿El día tiene al menos un horario disponible? (ignora días pasados) */
 export function isDateAvailable(dateKey: string, blocked: readonly string[], todayKey: string, now: Date = new Date()) {

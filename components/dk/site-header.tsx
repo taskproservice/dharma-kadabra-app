@@ -258,6 +258,7 @@ export function SiteHeader({ sinRunas = false }: { sinRunas?: boolean } = {}) {
           </button>
           <Link
             href="/mi-cuenta"
+            aria-label="Mi cuenta"
             className="flex h-10 items-center justify-center gap-2 rounded-full border border-dk-linea px-[11px] text-[12px] whitespace-nowrap transition hover:bg-dk-oro/12"
           >
             <DkIcon name="user" />

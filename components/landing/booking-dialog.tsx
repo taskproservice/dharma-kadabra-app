@@ -6,7 +6,8 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { ArrowLeft, ArrowRight, CalendarDays, CalendarX2, Check, CreditCard, LoaderCircle, MapPin, Sparkles, Video } from "lucide-react";
-import { getWorkTemplateSlots } from "../../lib/agenda-availability";
+import { getEditorialAgendaDateKey, slotToISO } from "../../lib/agenda-availability";
+import { useDaySlots } from "../../lib/use-agenda";
 import type { Service } from "../../lib/data/services";
 import type { PublicCollaborator } from "../../lib/therapists";
 import { TherapistAvatar } from "../agenda/therapist-selector";
@@ -18,14 +19,10 @@ const bookingSchema = z.object({
   modality: z.enum(["IN_PERSON", "VIDEO_CALL"]),
   date: z.string().min(1, "Elige una fecha."),
   time: z.string().min(1, "Elige un horario."),
-}).refine((value) => new Date(`${value.date}T${value.time}:00`).getTime() > Date.now(), {
+}).refine((value) => new Date(slotToISO(value.date, value.time)).getTime() > Date.now(), {
   path: ["date"], message: "Elige una fecha y hora futuras.",
 });
 type BookingValues = z.infer<typeof bookingSchema>;
-
-const timeSlots = getWorkTemplateSlots();
-const today = new Date();
-const minDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
 
 type BookingDialogProps = {
   service: Service;
@@ -48,7 +45,8 @@ export function BookingDialog({ service, close, initialDate = "", initialTime = 
   const [bookingInfo, setBookingInfo] = useState<BookingValues | null>(null);
   // Estado elegante para el 409 ("ese horario acaba de reservarse").
   const [conflict, setConflict] = useState("");
-  const { register, handleSubmit, setValue, formState: { errors } } = useForm<BookingValues>({ resolver: zodResolver(bookingSchema), defaultValues: { date: initialDate, time: initialTime, modality: "IN_PERSON" } });
+  const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<BookingValues>({ resolver: zodResolver(bookingSchema), defaultValues: { date: initialDate, time: initialTime, modality: "IN_PERSON" } });
+  const agenda = useDaySlots(watch("date"), assignee?.id);
   const deposit = Math.round(service.price * 0.2);
   const material = service.id === "registros-akashicos" ? "tus preguntas" : "tus registros o runas";
   const papyrus = appearance === "papyrus";
@@ -77,7 +75,7 @@ export function BookingDialog({ service, close, initialDate = "", initialTime = 
         clientEmail: bookingInfo.clientEmail,
         clientPhone: bookingInfo.clientPhone,
         modality: bookingInfo.modality,
-        dateTime: new Date(`${bookingInfo.date}T${bookingInfo.time}:00`).toISOString(),
+        dateTime: slotToISO(bookingInfo.date, bookingInfo.time),
         serviceId: service.id,
         ...(assignee ? { assigneeId: assignee.id } : {}),
       };
@@ -89,6 +87,7 @@ export function BookingDialog({ service, close, initialDate = "", initialTime = 
         setConflict(result.error || "Ese horario acaba de reservarse. Elige otro horario.");
         setStep(1);
         setValue("time", "");
+        agenda.refetch();
         return;
       }
       if (!response.ok) throw new Error(result.error || "No fue posible completar la reserva.");
@@ -159,9 +158,10 @@ export function BookingDialog({ service, close, initialDate = "", initialTime = 
         </div>
       </fieldset>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Field label="Fecha" error={errors.date?.message} papyrus={papyrus}><input {...register("date")} type="date" min={minDate} className={`${fieldClasses} px-2 text-xs`} /></Field>
-        <Field label="Horario" error={errors.time?.message} papyrus={papyrus}><select {...register("time")} defaultValue="" className={`${fieldClasses} px-2 text-xs`}><option value="" disabled>Elige hora</option>{timeSlots.map((time) => <option key={time} value={time}>{time}</option>)}</select></Field>
+        <Field label="Fecha" error={errors.date?.message} papyrus={papyrus}><input {...register("date", { onChange: () => setValue("time", "") })} type="date" min={getEditorialAgendaDateKey()} className={`${fieldClasses} px-2 text-xs`} /></Field>
+        <Field label="Hora de Tijuana" error={errors.time?.message} papyrus={papyrus}><select {...register("time")} className={`${fieldClasses} px-2 text-xs`}><option value="" disabled>{agenda.placeholder}</option>{agenda.slots.map((time) => <option key={time} value={time}>{time}</option>)}</select></Field>
       </div>
+      {agenda.error && <p role="alert" className={`text-xs ${mutedText}`}>No pudimos consultar los horarios. <button type="button" onClick={agenda.refetch} className="underline">Reintentar</button></p>}
       <button type="submit" className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gold px-5 py-3 text-center text-sm font-semibold leading-5 text-obsidian transition hover:bg-gold-bright">Continuar al anticipo <ArrowRight size={16} className="shrink-0" /></button>
       </form>
     </>}

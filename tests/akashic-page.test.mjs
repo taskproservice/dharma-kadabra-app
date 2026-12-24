@@ -22,7 +22,7 @@ test("el título y los cuatro pasos del método son los aprobados", () => {
 test("precio, anticipo y reserva de registros coinciden con el servicio de la agenda", () => {
   const service = services.find((item) => item.id === "registros-akashicos");
   const price = `$${service.price.toLocaleString("es-MX")} MXN`;
-  const deposit = `$${(service.price * 0.2).toLocaleString("es-MX")} MXN`;
+  const deposit = `$${Math.round(service.price * 0.2).toLocaleString("es-MX")} MXN`;
   assert.equal(akashicContent.hero.price, price);
   assert.ok(akashicContent.faq.items[1].answer.includes(price));
   assert.ok(akashicContent.faq.items[1].answer.includes(deposit));

@@ -15,6 +15,8 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { appointmentsApi, customerApi } from "@/lib/api-client";
+import { EDITORIAL_AGENDA_TIME_ZONE, getEditorialAgendaDateKey, slotToISO } from "@/lib/agenda-availability";
+import { useDaySlots } from "@/lib/use-agenda";
 import type { Appointment } from "@/types/api";
 import { DkButton, cx } from "@/components/dk/ui";
 import { ErrorState, Skeleton } from "@/components/dk/states";
@@ -33,7 +35,8 @@ const MODALITY_LABEL: Record<Appointment["modality"], string> = {
 };
 
 function formatDate(iso: string) {
-  return new Intl.DateTimeFormat("es-MX", {
+  const text = new Intl.DateTimeFormat("es-MX", {
+    timeZone: EDITORIAL_AGENDA_TIME_ZONE,
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -42,6 +45,71 @@ function formatDate(iso: string) {
     minute: "2-digit",
     hour12: false,
   }).format(new Date(iso));
+  return `${text} (Tijuana)`;
+}
+
+const FIELD =
+  "w-full rounded-lg border border-dk-linea bg-white/90 px-3 py-2 text-sm text-dk-cafe focus:border-dk-oro focus:outline-none";
+
+/** Mover una cita: fecha y uno de los horarios libres de su guía. */
+function RescheduleForm({
+  item,
+  busy,
+  onConfirm,
+}: {
+  item: Appointment;
+  busy: boolean;
+  onConfirm: (dateTime: string) => Promise<void>;
+}) {
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
+  const { slots, placeholder, error, refetch } = useDaySlots(date, item.assigneeId, item.date);
+  const label = "mb-1 block text-[10px] uppercase tracking-[.18em] text-dk-humo";
+
+  return (
+    <div className="mt-3 flex flex-wrap items-end gap-2 rounded-xl bg-dk-arena/60 p-3">
+      <div className="min-w-[140px] flex-1">
+        <label htmlFor={`reschedule-date-${item.id}`} className={label}>Nueva fecha</label>
+        <input
+          id={`reschedule-date-${item.id}`}
+          type="date"
+          min={getEditorialAgendaDateKey()}
+          value={date}
+          onChange={(event) => {
+            setDate(event.target.value);
+            setTime("");
+          }}
+          className={FIELD}
+        />
+      </div>
+      <div className="min-w-[140px] flex-1">
+        <label htmlFor={`reschedule-time-${item.id}`} className={label}>Hora de Tijuana</label>
+        <select
+          id={`reschedule-time-${item.id}`}
+          value={slots.includes(time) ? time : ""}
+          onChange={(event) => setTime(event.target.value)}
+          className={FIELD}
+        >
+          <option value="" disabled>{placeholder}</option>
+          {slots.map((slot) => <option key={slot} value={slot}>{slot}</option>)}
+        </select>
+      </div>
+      <DkButton
+        variant="gold"
+        className="min-h-[38px] px-4 text-[10px]"
+        disabled={!slots.includes(time) || busy}
+        onClick={() => void onConfirm(slotToISO(date, time)).then(refetch)}
+      >
+        {busy ? "Moviendo…" : "Confirmar cambio"}
+      </DkButton>
+      {error ? (
+        <p role="alert" className="w-full text-[13px] text-dk-cafe">
+          No pudimos consultar los horarios.{" "}
+          <button type="button" onClick={refetch} className="underline">Reintentar</button>
+        </p>
+      ) : null}
+    </div>
+  );
 }
 
 export function AccountPanel({
@@ -57,7 +125,6 @@ export function AccountPanel({
   const [error, setError] = useState<{ error: string; code?: string } | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [rescheduling, setRescheduling] = useState<string | null>(null);
-  const [rescheduleValue, setRescheduleValue] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -97,18 +164,14 @@ export function AccountPanel({
     setFeedback(result.error.error);
   }
 
-  async function reschedule(id: string) {
-    if (!rescheduleValue) return;
+  async function reschedule(id: string, dateTime: string) {
     setBusyId(id);
     setFeedback(null);
-    const result = await appointmentsApi.reschedule(id, {
-      dateTime: new Date(rescheduleValue).toISOString(),
-    });
+    const result = await appointmentsApi.reschedule(id, { dateTime });
     setBusyId(null);
 
     if (result.ok) {
       setRescheduling(null);
-      setRescheduleValue("");
       setFeedback("Tu cita se movió. Queda por confirmar con el equipo.");
       await load();
       return;
@@ -232,7 +295,6 @@ export function AccountPanel({
                         className="min-h-[38px] px-4 text-[10px]"
                         onClick={() => {
                           setRescheduling(rescheduling === item.id ? null : item.id);
-                          setRescheduleValue("");
                         }}
                         aria-expanded={rescheduling === item.id}
                       >
@@ -256,31 +318,11 @@ export function AccountPanel({
                     </div>
 
                     {rescheduling === item.id ? (
-                      <div className="mt-3 flex flex-wrap items-end gap-2 rounded-xl bg-dk-arena/60 p-3">
-                        <div className="min-w-[210px] flex-1">
-                          <label
-                            htmlFor={`reschedule-${item.id}`}
-                            className="mb-1 block text-[10px] uppercase tracking-[.18em] text-dk-humo"
-                          >
-                            Nueva fecha y hora
-                          </label>
-                          <input
-                            id={`reschedule-${item.id}`}
-                            type="datetime-local"
-                            value={rescheduleValue}
-                            onChange={(event) => setRescheduleValue(event.target.value)}
-                            className="w-full rounded-lg border border-dk-linea bg-white/90 px-3 py-2 text-sm text-dk-cafe focus:border-dk-oro focus:outline-none"
-                          />
-                        </div>
-                        <DkButton
-                          variant="gold"
-                          className="min-h-[38px] px-4 text-[10px]"
-                          disabled={!rescheduleValue || busyId === item.id}
-                          onClick={() => void reschedule(item.id)}
-                        >
-                          {busyId === item.id ? "Moviendo…" : "Confirmar cambio"}
-                        </DkButton>
-                      </div>
+                      <RescheduleForm
+                        item={item}
+                        busy={busyId === item.id}
+                        onConfirm={(dateTime) => reschedule(item.id, dateTime)}
+                      />
                     ) : null}
                   </li>
                 ))}

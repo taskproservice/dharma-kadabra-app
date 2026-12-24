@@ -3,32 +3,16 @@
 /**
  * Agenda · cálculo de horarios disponibles
  *
- * `/api/availability` responde los horarios **ocupados** (`blocked`, ISO UTC).
- * Este hook aplica la plantilla de trabajo (09:00–18:00, bloques de 1 h) y
- * devuelve los **libres**, en la zona horaria del navegador.
- *
- * ¿Por qué en el cliente y no en el servidor? Porque así el visitante ve los
- * horarios en SU hora local, igual que hoy hace `lib/agenda-availability.ts`.
- * La lógica es la misma (portada a TypeScript), para que el rediseño muestre
- * exactamente lo que el negocio ya validó.
+ * `/api/availability` responde los inicios **ocupados** (`blocked`, ISO UTC).
+ * Este hook les resta la parrilla de sesiones (`lib/agenda-availability.ts`) y
+ * devuelve los horarios **libres**, siempre en hora de Tijuana.
  */
 
 import { useMemo } from "react";
 import { useApi } from "@/lib/api-hooks";
 import { agendaApi } from "@/lib/api-client";
-import { getAvailableSlotsForDate, getDaysInMonth, pad } from "./agenda-availability";
-import { sharedBlocked, type GuideAgenda } from "./agenda-booking";
-
-// La implementación única vive en el módulo puro; se conservan los nombres
-// públicos del hook para no cambiar sus consumidores.
-export {
-  getAvailableSlotsForDate as availableSlotsForDate,
-  getBlockedSlotKeysForDate as blockedSlotsForDate,
-  getWorkTemplateSlots as workTemplateSlots,
-  slotToISO,
-  toLocalDateKey,
-  toLocalTimeKey,
-} from "./agenda-availability";
+import { getDaysInMonth, pad, slotToISO } from "./agenda-availability";
+import { freeSlotsForDate, type GuideAgenda } from "./agenda-booking";
 
 /**
  * Hook principal de la Agenda Digital.
@@ -54,7 +38,6 @@ export function useAgenda(month: string, assigneeId?: string | readonly string[]
     [month, ids.join()],
     { enabled: Boolean(month) },
   );
-  const blocked = useMemo(() => sharedBlocked(data ?? []), [data]);
 
   /** Slots libres por día, listo para pintar la parrilla. */
   const slotsByDate = useMemo(() => {
@@ -64,20 +47,45 @@ export function useAgenda(month: string, assigneeId?: string | readonly string[]
     const daysInMonth = getDaysInMonth(month);
     for (let day = 1; day <= daysInMonth; day += 1) {
       const dateKey = `${year}-${pad(monthNumber)}-${pad(day)}`;
-      map.set(dateKey, getAvailableSlotsForDate(dateKey, blocked));
+      map.set(dateKey, freeSlotsForDate(dateKey, data ?? []));
     }
     return map;
-  }, [month, blocked]);
+  }, [month, data]);
 
   return {
     /** Agenda de cada persona consultada, para saber quién tiene lugar. */
     agendas: data ?? [],
-    /** Horarios ocupados crudos (ISO UTC), por si la UI los necesita. */
-    blocked,
-    /** `Map<"YYYY-MM-DD", ["09:00", "10:00", …]>` con los horarios libres. */
+    /** `Map<"YYYY-MM-DD", ["09:00", "10:30", …]>` con los horarios libres. */
     slotsByDate,
     loading,
     error,
     refetch,
   };
+}
+
+/**
+ * Horarios libres de UN día, para los formularios con campo de fecha.
+ * `ignore`: inicio de la cita que se está moviendo; no compite consigo misma.
+ */
+export function useDaySlots(dateKey: string, assigneeId?: string | null, ignore?: string) {
+  const { agendas, loading, error, refetch } = useAgenda(dateKey.slice(0, 7), assigneeId);
+  const slots = useMemo(() => {
+    if (!dateKey || loading || error) return [];
+    const skip = ignore ? new Date(ignore).getTime() : null;
+    return freeSlotsForDate(
+      dateKey,
+      agendas.map((agenda) => ({ ...agenda, blocked: agenda.blocked.filter((iso) => new Date(iso).getTime() !== skip) })),
+    ).filter((slot) => new Date(slotToISO(dateKey, slot)).getTime() !== skip);
+  }, [dateKey, agendas, loading, error, ignore]);
+
+  const placeholder = !dateKey
+    ? "Elige fecha"
+    : loading
+      ? "Consultando…"
+      : error
+        ? "Sin conexión"
+        : slots.length > 0
+          ? "Elige hora"
+          : "Sin horarios";
+  return { slots, placeholder, error, refetch };
 }

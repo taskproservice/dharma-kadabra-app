@@ -23,8 +23,8 @@ type Props = {
   rune: string | null;
   dayLabel: string | null;
   slot: string | null;
-  /** Equivalencia en hora del estudio cuando la persona está en otra zona. */
-  studioTime: string | null;
+  /** Equivalencia en su hora local cuando la persona está en otra zona. */
+  localTime: string | null;
   demoMode: boolean;
   submitting: boolean;
   feedback: BookingFeedback;
@@ -52,7 +52,7 @@ function Row({ term, children, muted }: { term: string; children: React.ReactNod
 }
 
 export function BookingSummary(props: Props) {
-  const { service, guideName, rune, dayLabel, slot, studioTime, demoMode, submitting, feedback, form } = props;
+  const { service, guideName, rune, dayLabel, slot, localTime, demoMode, submitting, feedback, form } = props;
   const [errors, setErrors] = useState<ContactErrors>({});
   const formRef = useRef<HTMLFormElement>(null);
   const successRef = useRef<HTMLHeadingElement>(null);
@@ -136,7 +136,7 @@ export function BookingSummary(props: Props) {
         </Row>
         <Row term="Hora" muted={!slot}>
           {slot ? `${slot} · ${service.duration}` : "Elige una hora"}
-          {studioTime ? <span className="block text-[13px] font-normal text-dk-humo">{studioTime}</span> : null}
+          {localTime ? <span className="block text-[13px] font-normal text-dk-humo">{localTime}</span> : null}
         </Row>
         <Row term="Sesión">{formatMXN(service.price)}</Row>
         <Row term="Anticipo (20 %)">

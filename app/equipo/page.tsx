@@ -81,7 +81,7 @@ export default function EquipoPage() {
               <Link href="/#paola" className="font-semibold text-dk-oro-tinta underline-offset-4 hover:underline">
                 Paola Hernández
               </Link>
-              , fundadora y guía del espacio.
+              , CEO, fundadora y guía del espacio.
             </p>
             <Link
               href="/lecturas"

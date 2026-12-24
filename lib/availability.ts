@@ -4,12 +4,11 @@
  * Consulta a Prisma las citas que bloquean horarios (PENDING/CONFIRMED) para
  * un mes dado y devuelve instantes absolutos en ISO. El cálculo de la parrilla
  * (qué slots quedan libres, cuáles días están disponibles) lo hacen los
- * componentes en hora local del navegador, de modo que un mismo registro se
- * interpreta correctamente en cualquier timezone del usuario.
+ * componentes con `lib/agenda-availability.ts`, siempre en hora de Tijuana.
  *
  * FASE 1 · Selección de terapeuta: la consulta acepta `assigneeId` y, cuando
  * se indica, SOLO restan las citas de ese terapeuta. Si el terapeuta no tiene
- * citas a las 10:00, ese horario se muestra disponible aunque otra persona
+ * citas a las 10:30, ese horario se muestra disponible aunque otra persona
  * del equipo esté ocupada a esa misma hora.
  */
 import { prisma } from "./prisma";
@@ -26,8 +25,8 @@ export function isValidMonthKey(month: string) {
 
 /**
  * Horarios bloqueados (instantes ISO) para el mes indicado, opcionalmente
- * limitados a un terapeuta. Se extiende la ventana ±2 días para cubrir las
- * diferencias de zona horaria del navegador.
+ * limitados a un terapeuta. Se extiende la ventana ±2 días para cubrir la
+ * diferencia entre UTC y la hora del estudio.
  */
 export async function getBlockedDatesForMonth(monthKey: string, assigneeId?: string | null): Promise<string[]> {
   const [year, month] = monthKey.split("-").map(Number);

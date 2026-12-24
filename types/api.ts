@@ -370,22 +370,22 @@ export const AGENDABLE_SERVICES = [
     id: "registros-akashicos" as const,
     name: "Lectura de Registros Akáshicos",
     essence: "La memoria del alma",
-    duration: "60 min",
-    price: 1600,
+    duration: "77 min",
+    price: 1333,
     symbol: "✧",
   },
   {
     id: "lectura-de-runas" as const,
     name: "Lectura de Runas",
     essence: "La brújula terrenal",
-    duration: "60 min",
-    price: 1200,
+    duration: "77 min",
+    price: 1111,
     symbol: "ᚱ",
   },
 ] as const;
 
-/** Plantilla de trabajo de la agenda: bloques de 1 h, 09:00–18:00 (hora local). */
-export const WORK_TEMPLATE = { startHour: 9, endHour: 18, slotMinutes: 60 } as const;
+/** Plantilla de la agenda: sesiones de 77 min cada 90, 09:00–18:00 (hora de Tijuana). */
+export const WORK_TEMPLATE = { startHour: 9, endHour: 18, sessionMinutes: 77, slotMinutes: 90 } as const;
 
 /* -------------------------------------------------------------------------- */
 /*  §6/§7 Entorno                                                             */

@@ -22,17 +22,16 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { appointmentsApi } from "@/lib/api-client";
 import { useCollaborators } from "@/lib/api-hooks";
-import { EDITORIAL_AGENDA_TIME_ZONE, formatAgendaDate } from "@/lib/agenda-availability";
+import { formatAgendaDate, getEditorialAgendaDateKey, getWorkTemplateSlots, slotToISO } from "@/lib/agenda-availability";
 import {
   ANY_GUIDE,
   agendaHref,
   firstFreeGuide,
   matchesGuideSlug,
-  monthKeyOf,
   parseRequestedDay,
   type ContactForm,
 } from "@/lib/agenda-booking";
-import { slotToISO, toLocalDateKey, useAgenda, workTemplateSlots } from "@/lib/use-agenda";
+import { useAgenda } from "@/lib/use-agenda";
 import { AGENDABLE_SERVICES, type PublicCollaborator, type ServiceId } from "@/types/api";
 import { DkButton, cx } from "@/components/dk/ui";
 import { BookingCalendar } from "@/components/dk/agenda/booking-calendar";
@@ -45,16 +44,15 @@ import { SlotPicker } from "@/components/dk/agenda/slot-picker";
 const EMPTY_FORM: ContactForm = { name: "", email: "", phone: "" };
 
 const noopSubscribe = () => () => {};
-/** `false` en el servidor y al hidratar: la fecha local solo existe en el navegador. */
+/** `false` en el servidor y al hidratar: la hora actual solo se usa en el navegador. */
 const useHydrated = () => useSyncExternalStore(noopSubscribe, () => true, () => false);
 
 const longDay = (dateKey: string) =>
   formatAgendaDate(dateKey, { weekday: "long", day: "numeric", month: "long" });
 
-/** Hora del estudio para un horario local, o `null` si ambas coinciden. */
-function studioTimeFor(dateKey: string, slot: string) {
+/** Hora local de quien visita para un horario del estudio, o `null` si coinciden. */
+function localTimeFor(dateKey: string, slot: string) {
   const parts = new Intl.DateTimeFormat("es-MX", {
-    timeZone: EDITORIAL_AGENDA_TIME_ZONE,
     weekday: "long",
     hour: "2-digit",
     minute: "2-digit",
@@ -65,7 +63,7 @@ function studioTimeFor(dateKey: string, slot: string) {
   if (time === slot) return null;
   const weekday = read("weekday");
   const sameDay = longDay(dateKey).startsWith(weekday);
-  return `${sameDay ? "" : `${weekday} `}${time} en Tijuana`;
+  return `${sameDay ? "" : `${weekday} `}${time} en tu zona horaria`;
 }
 
 function goToStep(id: string) {
@@ -93,14 +91,13 @@ export type RuneRequest = {
 
 export function BookingAgenda({ initialServiceId, initialDate, runeRequest }: Props) {
   const hydrated = useHydrated();
-  const today = useMemo(() => new Date(), []);
-  const todayKey = toLocalDateKey(today);
+  const todayKey = useMemo(() => getEditorialAgendaDateKey(), []);
 
   const [serviceId, setServiceId] = useState<ServiceId>(initialServiceId ?? "registros-akashicos");
   const [assigneeId, setAssigneeId] = useState<string | null>(null);
   // A deep link is only a preference: availability is still fetched and checked.
   const requestedDay = useMemo(() => parseRequestedDay(initialDate, todayKey), [initialDate, todayKey]);
-  const [month, setMonth] = useState(() => requestedDay?.slice(0, 7) ?? monthKeyOf(today));
+  const [month, setMonth] = useState(() => requestedDay?.slice(0, 7) ?? todayKey.slice(0, 7));
   const [storedDay, setSelectedDay] = useState<string | null>(requestedDay);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   const selectedDay = hydrated ? storedDay : null;
@@ -140,7 +137,7 @@ export function BookingAgenda({ initialServiceId, initialDate, runeRequest }: Pr
     const daysInMonth = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
     for (let day = 1; day <= daysInMonth; day += 1) {
       const dateKey = `${year}-${String(monthNumber).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-      map.set(dateKey, day % 2 === 0 ? workTemplateSlots() : []);
+      map.set(dateKey, day % 2 === 0 ? getWorkTemplateSlots() : []);
     }
     return map;
   }, [demoMode, realSlotsByDate, month]);
@@ -284,11 +281,10 @@ export function BookingAgenda({ initialServiceId, initialDate, runeRequest }: Pr
   ];
   const currentStep = steps.find((step) => !step.done)?.id;
 
-  const timeZone = hydrated ? Intl.DateTimeFormat().resolvedOptions().timeZone : "";
-  const slotStudioTime = selectedDay && slotsForDay[0] ? studioTimeFor(selectedDay, slotsForDay[0]) : null;
-  const timeZoneNote = slotStudioTime
-    ? `Las horas están en tu zona horaria (${timeZone.split("/").pop()?.replace(/_/g, " ")}). Al elegir verás la hora de Tijuana.`
-    : "Hora de Tijuana.";
+  const timeZoneNote =
+    selectedDay && slotsForDay[0] && localTimeFor(selectedDay, slotsForDay[0])
+      ? "Las horas son de Tijuana. Al elegir verás la de tu zona horaria."
+      : "Hora de Tijuana.";
 
   return (
     <div className="motion-reduce:[&_*]:transition-none px-[clamp(20px,6vw,104px)] pb-[clamp(64px,8vw,112px)] pt-8 sm:pt-10">
@@ -418,7 +414,7 @@ export function BookingAgenda({ initialServiceId, initialDate, runeRequest }: Pr
               rune={rune?.label ?? null}
               dayLabel={selectedDay ? longDay(selectedDay) : null}
               slot={selectedSlot}
-              studioTime={selectedDay && selectedSlot ? studioTimeFor(selectedDay, selectedSlot) : null}
+              localTime={selectedDay && selectedSlot ? localTimeFor(selectedDay, selectedSlot) : null}
               demoMode={demoMode}
               submitting={submitting}
               feedback={feedback}

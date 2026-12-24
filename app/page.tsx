@@ -175,7 +175,7 @@ function Manifesto() {
               «La sabiduría no se enseña: se recuerda.»
             </p>
             <p className="mt-2 text-[10px] uppercase tracking-[.24em] text-dk-humo">
-              Paola Hernández · Fundadora
+              Paola Hernández · CEO y fundadora
             </p>
           </div>
         </div>
@@ -200,13 +200,13 @@ function Manifesto() {
 
 function Founder() {
   return (
-    <DkSection id="paola" dataChakra={2} dataChakraNombre="Fundadora">
+    <DkSection id="paola" dataChakra={2} dataChakraNombre="CEO y fundadora">
       <DkContainer className="grid items-center gap-[clamp(36px,7vw,110px)] lg:grid-cols-[minmax(0,.8fr)_1fr]">
         <div data-dk="tarjeta" className="tilt relative mx-auto w-full max-w-[440px]">
           <div data-dk="foto" className="overflow-hidden rounded-[999px_999px_28px_28px] bg-dk-arena">
             <Image
               src={DK_IMAGES.paola}
-              alt="Paola Hernández, fundadora de Dharma Kadabra"
+              alt="Paola Hernández, CEO y fundadora de Dharma Kadabra"
               width={550}
               height={685}
               className="h-auto w-full object-cover"
@@ -215,7 +215,7 @@ function Founder() {
           </div>
           <div data-dk="aparece tarjeta" className="absolute -bottom-6 right-0 rounded-[22px] bg-dk-crema px-[22px] py-4 shadow-[0_20px_40px_-20px_rgba(70,48,24,.45)]">
             <small className="block text-[9px] font-semibold uppercase tracking-[.2em] text-dk-humo">
-              Fundadora
+              CEO y fundadora
             </small>
             <span className="font-serif text-[19px] leading-snug text-dk-cafe">Paola Hernández</span>
             <i className="block not-italic text-[13px] text-dk-oro-tinta">Guía espiritual</i>
@@ -223,7 +223,7 @@ function Founder() {
         </div>
 
         <div>
-          <Kicker dataDk="aparece">La fundadora</Kicker>
+          <Kicker dataDk="aparece">CEO y fundadora</Kicker>
           <SectionTitle dataDk="titulo">
             Conoce a <em className="italic text-dk-oro-tinta">Paola.</em>
           </SectionTitle>

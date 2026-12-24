@@ -157,7 +157,7 @@ export const akashicContent = {
   guide: {
     eyebrow: "Quien te acompaña",
     name: "Paola Hernández",
-    role: "Fundadora · Canalizadora de energía",
+    role: "CEO y fundadora · Canalizadora de energía",
     text: "Tu lectura se vive uno a uno, en un espacio de escucha y claridad. Puedes elegir a tu guía al apartar tu sesión en la agenda.",
     photo: "/media/colaboradores/paola-hernandez.webp",
     focus: "50% 24%",
