@@ -28,6 +28,7 @@ import { Input } from "../ui/input";
 import type { AdminProduct } from "../../modules/holistic-store/types";
 import { STORE_CATEGORIES } from "../../modules/holistic-store/types";
 import { formatPrice } from "../../modules/holistic-store/utils";
+import { fetchJson } from "@/lib/api-client";
 
 interface AnalyticsSummary {
   totalVisits: number;
@@ -220,9 +221,7 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
     if (!file) return form.imageUrl.trim();
     const formData = new FormData();
     formData.append("file", file);
-    const response = await fetch("/api/products/upload", { method: "POST", body: formData });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data?.error || "No fue posible subir la imagen.");
+    const data = await fetchJson("/api/products/upload", { method: "POST", body: formData }, "No fue posible subir la imagen.");
     return data.url as string;
   };
 
@@ -262,13 +261,11 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
         isVisible: form.isVisible,
         imageUrl,
       };
-      const response = await fetch("/api/products", {
+      const data = await fetchJson("/api/products", {
         method: isEditing ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data?.error || "No fue posible guardar el producto.");
+      }, "No fue posible guardar el producto.");
       notify(
         isEditing
           ? `«${data.product.name}» actualizado · SKU ${data.product.sku}`
@@ -288,13 +285,11 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
     setBusyId(product.id);
     try {
       const next = !product.isVisible;
-      const response = await fetch("/api/products", {
+      const data = await fetchJson("/api/products", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...product, published: next, isVisible: next }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data?.error || "No fue posible actualizar la visibilidad.");
+      }, "No fue posible actualizar la visibilidad.");
       notify(next ? `«${product.name}» visible en la tienda` : `«${product.name}» oculto de la tienda`);
       await load();
     } catch (error) {
@@ -308,9 +303,7 @@ export function MarketingClient({ initialProducts, initialAnalytics }: { initial
     if (busyId) return;
     setBusyId(product.id);
     try {
-      const response = await fetch(`/api/products?id=${encodeURIComponent(product.id)}`, { method: "DELETE" });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data?.error || "No fue posible eliminar el producto.");
+      const data = await fetchJson(`/api/products?id=${encodeURIComponent(product.id)}`, { method: "DELETE" }, "No fue posible eliminar el producto.");
       notify(`«${product.name}» eliminado`);
       await load();
     } catch (error) {

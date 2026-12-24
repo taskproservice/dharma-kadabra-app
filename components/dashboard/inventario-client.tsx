@@ -40,6 +40,7 @@ import type {
 import { STORE_CATEGORIES } from "../../modules/holistic-store/types";
 import { calcMargin, calcPriceFromMargin, formatPrice } from "../../modules/holistic-store/utils";
 import { ProductCard } from "../../modules/holistic-store/components/ProductCard";
+import { fetchJson } from "@/lib/api-client";
 
 /**
  * Categorías que la tienda pública SABE mostrar.
@@ -174,7 +175,7 @@ function ProductFormDialog({ product, trigger, notify, onSaved }: ProductFormPro
     setSaving(true);
     setFormError(null);
     try {
-      const response = await fetch("/api/products", {
+      const data = await fetchJson("/api/products", {
         method: isEdit ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -193,9 +194,7 @@ function ProductFormDialog({ product, trigger, notify, onSaved }: ProductFormPro
           isVisible: form.isVisible,
           imageUrl: form.imageUrl.trim(),
         }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data?.error || "No fue posible guardar el producto.");
+      }, "No fue posible guardar el producto.");
       notify(isEdit ? "Producto actualizado" : "Producto creado");
       onSaved();
       close();
@@ -468,13 +467,11 @@ function InventoryTab({
   const togglePublished = async (product: AdminProduct) => {
     setBusyId(product.id);
     try {
-      const response = await fetch("/api/products", {
+      const data = await fetchJson("/api/products", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...product, published: !product.published }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data?.error || "No fue posible actualizar.");
+      }, "No fue posible actualizar.");
       notify(product.published ? "Producto ocultado de la tienda" : "Producto publicado");
       reload();
     } catch (err) {
@@ -508,9 +505,7 @@ function InventoryTab({
   const remove = async (id: string) => {
     setBusyId(id);
     try {
-      const response = await fetch(`/api/products?id=${encodeURIComponent(id)}`, { method: "DELETE" });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data?.error || "No fue posible eliminar.");
+      const data = await fetchJson(`/api/products?id=${encodeURIComponent(id)}`, { method: "DELETE" }, "No fue posible eliminar.");
       notify("Producto eliminado");
       setConfirmDeleteId(null);
       reload();
@@ -723,7 +718,7 @@ function TemplatesTab({ products, notify }: { products: AdminProduct[]; notify: 
   const save = async () => {
     setSaving(true);
     try {
-      const response = await fetch("/api/store/templates", {
+      const data = await fetchJson("/api/store/templates", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -732,9 +727,7 @@ function TemplatesTab({ products, notify }: { products: AdminProduct[]; notify: 
             template: styles[category] ?? DEFAULT_CATEGORY_TEMPLATES[category] ?? "oro",
           })),
         }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data?.error || "No fue posible guardar.");
+      }, "No fue posible guardar.");
       notify("Plantillas actualizadas en la tienda");
     } catch (err) {
       notify(err instanceof Error ? err.message : "No fue posible guardar.");
@@ -860,15 +853,13 @@ function QuickSaleTab({ products, notify, reload }: { products: AdminProduct[]; 
     setState("sending");
     setSaleError(null);
     try {
-      const response = await fetch("/api/pos/checkout", {
+      const data = await fetchJson("/api/pos/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           items: items.map((item) => ({ productId: item.id, title: item.name, quantity: item.quantity })),
         }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data?.error || "No fue posible registrar la venta.");
+      }, "No fue posible registrar la venta.");
       setState("done");
       notify("Venta registrada y stock descontado");
       clear();
@@ -1196,9 +1187,7 @@ export function InventarioClient({ initialTab = "inventario" }: { initialTab?: T
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch("/api/products", { cache: "no-store" });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data?.error || "No fue posible cargar el inventario.");
+      const data = await fetchJson("/api/products", { cache: "no-store" }, "No fue posible cargar el inventario.");
       setProducts(Array.isArray(data.products) ? data.products : []);
     } catch (err) {
       setError(err instanceof Error ? err.message : "No fue posible cargar el inventario.");

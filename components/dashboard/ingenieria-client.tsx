@@ -16,6 +16,7 @@ import {
 import { Button } from "../ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { UserManagement, type StaffUser } from "./user-management";
+import { fetchJson } from "@/lib/api-client";
 
 interface HealthResponse {
   status: "healthy" | "degraded";
@@ -60,9 +61,7 @@ export function IngenieriaClient({ initialUsers }: { initialUsers: StaffUser[] }
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch("/api/system/settings", { cache: "no-store" });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data?.error || "No fue posible consultar la salud del sistema.");
+      const data = await fetchJson("/api/system/settings", { cache: "no-store" }, "No fue posible consultar la salud del sistema.");
       setHealth(data as HealthResponse);
     } catch (err) {
       setError(err instanceof Error ? err.message : "No fue posible consultar la salud del sistema.");
@@ -81,13 +80,11 @@ export function IngenieriaClient({ initialUsers }: { initialUsers: StaffUser[] }
     setBusy(true);
     setNotice(null);
     try {
-      const response = await fetch("/api/system/settings", {
+      const data = await fetchJson("/api/system/settings", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ maintenance: next }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data?.error || "No fue posible guardar el modo mantenimiento.");
+      }, "No fue posible guardar el modo mantenimiento.");
       setHealth((prev) => (prev ? { ...prev, maintenance: data.maintenance } : prev));
       setNotice(next ? "Modo Mantenimiento activado: la tienda pública quedó oculta." : "Modo Mantenimiento desactivado: la tienda ya es visible.");
       window.setTimeout(() => setNotice(null), 4000);

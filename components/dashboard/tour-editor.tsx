@@ -13,6 +13,7 @@ import {
   type TourChapter,
   type TourVideoConfig,
 } from "../../lib/tour";
+import { fetchJson } from "@/lib/api-client";
 
 type ChapterRow = {
   key: string;
@@ -115,7 +116,7 @@ export function TourEditor({ initial }: { initial: TourVideoConfig }) {
 
     setSaving(true);
     try {
-      const response = await fetch("/api/tour", {
+      const data = await fetchJson("/api/tour", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -125,9 +126,7 @@ export function TourEditor({ initial }: { initial: TourVideoConfig }) {
           ctaText: ctaText.trim() || "Explorar la Colección",
           ctaLink: ctaLink.trim() || "/tienda",
         }),
-      });
-      const data = (await response.json().catch(() => ({}))) as { error?: string };
-      if (!response.ok) throw new Error(data.error || "No fue posible guardar los cambios.");
+      }, "No fue posible guardar los cambios.");
       setMessage({ kind: "ok", text: "Tour actualizado. Los cambios ya están vivos en la landing." });
     } catch (error) {
       setMessage({

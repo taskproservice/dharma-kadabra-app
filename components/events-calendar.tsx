@@ -8,6 +8,7 @@ import esLocale from "@fullcalendar/core/locales/es";
 import type { EventClickArg, EventInput } from "@fullcalendar/core";
 import type { DateClickArg } from "@fullcalendar/interaction";
 import { CalendarDays, Check, Clock3, MoonStar, Plus, Sparkles, X } from "lucide-react";
+import { fetchJson } from "@/lib/api-client";
 
 export type CalendarEvent = { id: string; title: string; description: string; start: string; productNames: string[] };
 type EventProduct = { id: string; name: string };
@@ -74,9 +75,7 @@ export function EventsCalendar({ initialEvents, products }: { initialEvents: Cal
     setNotice("Guardando el evento…");
 
     try {
-      const response = await fetch("/api/events", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...draft, date: optimistic.start, productIds: selectedProducts }) });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || "No se pudo guardar el evento.");
+      const result = await fetchJson("/api/events", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...draft, date: optimistic.start, productIds: selectedProducts }) }, "No se pudo guardar el evento.");
       setEvents((current) => current.map((item) => (item.id === tempId ? { ...item, id: result.event.id } : item)));
       setNotice("El evento especial se guardó correctamente.");
     } catch (err) {

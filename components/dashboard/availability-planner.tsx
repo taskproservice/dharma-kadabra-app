@@ -12,6 +12,7 @@ import {
   type AvailabilitySlot,
 } from "../../lib/availability-settings";
 import type { Role } from "../../lib/rbac-config";
+import { fetchJson } from "@/lib/api-client";
 
 /**
  * Calendario semanal de disponibilidad del colaborador.
@@ -33,9 +34,7 @@ export function AvailabilityPlanner({ viewerRole, userId, viewerId }: { viewerRo
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch(`/api/availability/me${query}`, { cache: "no-store" });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data?.error || "No fue posible cargar tu disponibilidad.");
+      const data = await fetchJson(`/api/availability/me${query}`, { cache: "no-store" }, "No fue posible cargar tu disponibilidad.");
       setSlots(normalizeAvailability(data.availability));
     } catch (err) {
       setError(err instanceof Error ? err.message : "No fue posible cargar tu disponibilidad.");
@@ -65,13 +64,11 @@ export function AvailabilityPlanner({ viewerRole, userId, viewerId }: { viewerRo
     setSaving(true);
     setError(null);
     try {
-      const response = await fetch(`/api/availability/me${query}`, {
+      const data = await fetchJson(`/api/availability/me${query}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ availability: slots }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data?.error || "No fue posible guardar la disponibilidad.");
+      }, "No fue posible guardar la disponibilidad.");
       setSlots(normalizeAvailability(data.availability));
       setDirty(false);
       setSaved(true);
