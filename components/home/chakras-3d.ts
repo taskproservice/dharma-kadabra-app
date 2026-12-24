@@ -9,7 +9,16 @@ import * as T from "three";
  * El componente que lo monta debe capturar la excepción: si no hay WebGL,
  * `new WebGLRenderer(...)` lanza y la sección cae al respaldo CSS.
  */
-export function mountChakras(canvas, piedras, alElegir) {
+import type { Chakra } from "@/lib/chakras";
+
+/** API devuelta por `mountChakras`: mueve la esfera elegida al centro y libera WebGL. */
+export type ChakrasApi = { elegir: (i: number) => void; destroy: () => void };
+
+export function mountChakras(
+  canvas: HTMLCanvasElement,
+  piedras: readonly Pick<Chakra, "c">[],
+  alElegir: (i: number) => void,
+): ChakrasApi {
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const R = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
   R.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -38,7 +47,7 @@ export function mountChakras(canvas, piedras, alElegir) {
   }`;
 
   const geo = new T.SphereGeometry(1, 64, 48);
-  const balls = piedras.map((q, i) => {
+  const balls: T.Mesh<T.SphereGeometry, T.ShaderMaterial>[] = piedras.map((q, i) => {
     const u = {
       a: { value: new T.Color(q.c[0]) },
       b: { value: new T.Color(q.c[1]) },
@@ -78,10 +87,10 @@ export function mountChakras(canvas, piedras, alElegir) {
   const ro = new ResizeObserver(size);
   ro.observe(canvas);
   size();
-  const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+  const io = new IntersectionObserver(([e]: IntersectionObserverEntry[]) => (visible = e.isIntersecting));
   io.observe(canvas);
 
-  const at = (e) => {
+  const at = (e: PointerEvent) => {
     const r = canvas.getBoundingClientRect();
     ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2);
     ray.setFromCamera(ptr, cam);
@@ -90,13 +99,13 @@ export function mountChakras(canvas, piedras, alElegir) {
 
   canvas.addEventListener(
     "pointermove",
-    (e) => (canvas.style.cursor = at(e) >= 0 ? "pointer" : ""),
+    (e: PointerEvent) => (canvas.style.cursor = at(e) >= 0 ? "pointer" : ""),
     { signal: ctl.signal },
   );
   canvas.addEventListener("pointerleave", () => ptr.set(9, 9), { signal: ctl.signal });
   canvas.addEventListener(
     "click",
-    (e) => {
+    (e: PointerEvent) => {
       const i = at(e);
       if (i >= 0) {
         sel = i;
@@ -106,7 +115,7 @@ export function mountChakras(canvas, piedras, alElegir) {
     { signal: ctl.signal },
   );
 
-  const pos = balls.map(() => new T.Vector3());
+  const pos: T.Vector3[] = balls.map(() => new T.Vector3());
   let first = true;
 
   (function loop() {

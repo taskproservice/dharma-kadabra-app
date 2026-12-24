@@ -13,12 +13,13 @@ import { prisma, type Appointment, type AppointmentModality, type AppointmentSta
 import { authorize } from "../../../lib/rbac";
 import { isTherapistRole } from "../../../lib/therapists";
 import { appBaseUrl, sendEmail } from "../../../lib/resend";
+import { STUDIO_TIME_ZONE } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
 const DEPOSIT_RATE = 0.2;
 const DEPOSIT_CURRENCY = "MXN";
-const STUDIO_TIMEZONE = "America/Tijuana";
+const STUDIO_TIMEZONE = STUDIO_TIME_ZONE;
 const modalitySchema = z.enum(["IN_PERSON", "VIDEO_CALL"]).default("IN_PERSON");
 
 /** Reservas por el público (catálogo). Todo el flujo pasa por PENDING y anticipo. */

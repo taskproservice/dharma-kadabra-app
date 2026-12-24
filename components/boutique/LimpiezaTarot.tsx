@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type CSSProperties } from "react";
 import { enlaceContacto } from "./AMedida";
+import { BRAND_EMAIL } from "@/lib/brand";
 import "./boutique.css";
 
 type Props = {
@@ -173,7 +174,7 @@ function VideoLimpieza({ area, activo }: { area: Area; activo: boolean }) {
   );
 }
 
-export function LimpiezaEnergetica({ correo = "hola@dharmakadabra.mx", whatsapp }: Props) {
+export function LimpiezaEnergetica({ correo = BRAND_EMAIL, whatsapp }: Props) {
   const [active, setActive] = useState(0);
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
   const area = AREAS[active];

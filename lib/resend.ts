@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { Resend } from "resend";
+import { BRAND_EMAIL, BRAND_NAME } from "./brand.ts";
 
 const initialApiKey = (process.env.RESEND_API_KEY ?? "").trim();
 
@@ -23,7 +24,7 @@ function getResendClient(): Resend | null {
 }
 
 export function fromEmail(): string {
-  return (process.env.RESEND_FROM_EMAIL ?? "").trim() || "Dharma Kadabra <hola@dharmakadabra.mx>";
+  return (process.env.RESEND_FROM_EMAIL ?? "").trim() || `${BRAND_NAME} <${BRAND_EMAIL}>`;
 }
 
 /**

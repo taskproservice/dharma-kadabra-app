@@ -2,6 +2,8 @@
  * Holistic Store · Funciones de formato y utilidades comerciales.
  */
 
+import { whatsappUrl } from "@/lib/format";
+import { normalizeWhatsAppDigits } from "@/lib/whatsapp-order";
 import type { StoreCurrency } from "./types";
 
 /**
@@ -27,13 +29,13 @@ export function buildWhatsAppUrl(
   product: { id: string; name: string; price: number; currency: StoreCurrency | string },
   phone?: string | null,
 ): string {
-  const digits = (phone ?? "").replace(/\D/g, "");
+  const digits = normalizeWhatsAppDigits(phone);
   const message =
     `Hola, me interesa este producto de Holistic Store:\n` +
     `• ID: ${product.id}\n` +
     `• Producto: ${product.name}\n` +
     `• Precio: ${formatPrice(product.price, product.currency)}`;
-  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+  return whatsappUrl(digits, message);
 }
 
 /**
@@ -45,11 +47,11 @@ export function buildHandoffWhatsAppUrl(
   product: { name: string } | null | undefined,
   phone?: string | null,
 ): string {
-  const digits = (phone ?? "").replace(/\D/g, "");
+  const digits = normalizeWhatsAppDigits(phone);
   const message = product
     ? `Hola Paola, vengo de la tienda. Estaba hablando con Cozy sobre la pieza ${product.name} y me gustaría confirmar mi compra / hablar con un asesor.`
     : `Hola Paola, vengo de la tienda. Estaba hablando con Cozy y me gustaría hablar con un asesor.`;
-  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+  return whatsappUrl(digits, message);
 }
 
 /**

@@ -7,6 +7,8 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { ProductCardSkeleton } from "../ui/skeleton";
 import { usePosCartStore, type Product } from "../../stores/cart";
+import { formatCurrencyMXN } from "@/lib/format";
+import { fetchJson } from "@/lib/api-client";
 
 type DbProduct = {
   id: string;
@@ -27,8 +29,7 @@ const CATEGORY_EMOJI: Record<string, string> = {
   Runas: "ᚱ",
 };
 
-const money = (value: number) =>
-  new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(value);
+const money = formatCurrencyMXN;
 
 function toCartProduct(product: DbProduct): Product {
   return {
@@ -195,15 +196,13 @@ export function PosClient() {
     setCheckoutState("sending");
     setCheckoutError(null);
     try {
-      const response = await fetch("/api/pos/checkout", {
+      const data = await fetchJson("/api/pos/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           items: items.map((item) => ({ productId: item.id, title: item.name, quantity: item.quantity })),
         }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data?.error || "No fue posible registrar el cobro.");
+      }, "No fue posible registrar el cobro.");
       setCheckoutState("done");
       showToast("Venta registrada correctamente");
       clear();

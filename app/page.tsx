@@ -51,6 +51,7 @@ import { collaborators as fallbackTeam } from "@/lib/data/collaborators";
 import { danilo } from "@/lib/data/danilo-contreras";
 import { elena } from "@/lib/data/elena-naranjo";
 import { lecturaHref, services } from "@/lib/data/services";
+import { formatMXN } from "@/lib/format";
 
 export const metadata: Metadata = pageMetadata({
   title: "Dharma Kadabra · La sabiduría antigua, viva en tu presente",
@@ -315,7 +316,7 @@ function Services() {
               <div className="mt-auto w-full border-t border-dk-linea pt-6">
                 <div className="flex flex-wrap items-center justify-center gap-x-[18px] gap-y-3">
                   <b className="font-serif text-2xl font-normal text-dk-cafe">
-                    ${new Intl.NumberFormat("es-MX").format(service.price)} MXN
+                    {formatMXN(service.price)}
                   </b>
                   <DkButtonLink href={`/agenda?servicio=${service.id}`} variant="glass" dataDk="iman">
                     Reserva tu sesión →

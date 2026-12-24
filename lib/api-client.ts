@@ -407,4 +407,29 @@ export async function downloadMetaCatalog(): Promise<ApiResult<Blob>> {
 /*  Re-export del núcleo para componentes que necesiten el helper genérico    */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * `fetch` + JSON + error con el mensaje del servidor, en una sola llamada.
+ *
+ * Para los componentes (dashboard y públicos) que repetían este bloque:
+ *
+ *   const response = await fetch(ruta, opciones);
+ *   const data = await response.json().catch(() => ({}));
+ *   if (!response.ok) throw new Error(data?.error || "Mensaje de respaldo");
+ *
+ * Las opciones se pasan intactas (método, body, cache); solo se parsea el
+ * JSON que el servidor envíe. Equivale exactamente al bloque anterior.
+ */
+export async function fetchJson<T = any>(
+  path: string,
+  options: RequestInit | undefined,
+  fallback: string,
+): Promise<T> {
+  const response = await fetch(path, options);
+  const data: unknown = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error((data as { error?: string } | null)?.error || fallback);
+  }
+  return data as T;
+}
+
 export { request as apiRequest };

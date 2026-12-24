@@ -1,11 +1,12 @@
 import { redirect } from "next/navigation";
 import { CreditCard, Landmark, Receipt } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../../components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../../components/ui/table";
-import { EmptyState } from "../../../components/dashboard/empty-state";
-import { prisma } from "../../../lib/prisma";
-import { DASHBOARD_HOME_BY_ROLE, getStaffPrincipal } from "../../../lib/rbac";
-import { isRouteAllowedForRole } from "../../../lib/rbac-config";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { EmptyState } from "@/components/dashboard/empty-state";
+import { prisma } from "@/lib/prisma";
+import { DASHBOARD_HOME_BY_ROLE, getStaffPrincipal } from "@/lib/rbac";
+import { isRouteAllowedForRole } from "@/lib/rbac-config";
+import { formatCurrencyMXN } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -23,8 +24,7 @@ const METHODS = [
   { name: "Tarjeta", detail: "Terminal física o link manual", icon: CreditCard },
 ];
 
-const money = (value: number) =>
-  new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(value);
+const money = formatCurrencyMXN;
 
 export default async function PagosPage() {
   const staff = await getStaffPrincipal();

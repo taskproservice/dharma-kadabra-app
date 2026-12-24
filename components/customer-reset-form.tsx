@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Eye, EyeOff, LockKeyhole } from "lucide-react";
+import { fetchJson } from "@/lib/api-client";
 
 export function CustomerResetForm({ token }: { token: string }) {
   const [password, setPassword] = useState("");
@@ -21,13 +22,11 @@ export function CustomerResetForm({ token }: { token: string }) {
     }
     setPending(true);
     try {
-      const response = await fetch("/api/customer-auth", {
+      const result = await fetchJson("/api/customer-auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mode: "reset", token, password }),
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || "No fue posible restablecer tu contraseña.");
+      }, "No fue posible restablecer tu contraseña.");
       setDone(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Inténtalo de nuevo.");

@@ -44,7 +44,7 @@ export function ChakrasSection() {
     let cancelado = false;
     let destroy: (() => void) | undefined;
 
-    import("./chakras-3d.js")
+    import("./chakras-3d")
       .then((mod) => {
         if (cancelado || !canvasRef.current) return;
         try {

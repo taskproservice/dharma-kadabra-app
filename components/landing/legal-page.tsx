@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { SiteHeader } from "@/components/dk/site-header";
 import { SiteFooter } from "@/components/dk/site-footer";
+import { BRAND_EMAIL } from "@/lib/brand";
 
 /**
  * Plantilla de páginas legales (Aviso de Privacidad, Términos, Envíos).
@@ -60,8 +61,8 @@ export function LegalPage({
             <p className="font-serif text-xl italic text-dk-oro-tinta">¿Tienes dudas?</p>
             <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-dk-humo">
               Escríbenos a{" "}
-              <a href="mailto:hola@dharmakadabra.mx" className="font-semibold text-dk-oro-tinta underline decoration-dk-oro underline-offset-4 transition hover:text-dk-cafe">
-                hola@dharmakadabra.mx
+              <a href={`mailto:${BRAND_EMAIL}`} className="font-semibold text-dk-oro-tinta underline decoration-dk-oro underline-offset-4 transition hover:text-dk-cafe">
+                {BRAND_EMAIL}
               </a>{" "}
               y te acompañamos con gusto.
             </p>

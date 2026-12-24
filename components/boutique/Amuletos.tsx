@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { cadenaM, esfera, escala, mover, motor, normales, rgb, rotX, rotY, rotZ, tubo, type Geo, type Malla, type Material, type Motor, type V3 } from './gl';
 import { enlaceContacto } from './AMedida';
+import { BRAND_EMAIL } from '@/lib/brand';
 import './boutique.css';
 
 /* Mensajes de intención del previo: acompañan la runa elegida. */
@@ -78,7 +79,7 @@ function piedra(semilla: number) {
   return { cuerpo, trazos };
 }
 
-export function Amuletos({ correo = 'hola@dharmakadabra.mx', whatsapp }: { correo?: string; whatsapp?: string }) {
+export function Amuletos({ correo = BRAND_EMAIL, whatsapp }: { correo?: string; whatsapp?: string }) {
   const lienzo = useRef<HTMLCanvasElement>(null);
   const [intencion, setIntencion] = useState<Intencion | null>(null);
   const [elegida, setElegida] = useState<number | null>(null);

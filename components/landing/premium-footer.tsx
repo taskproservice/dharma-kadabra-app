@@ -9,8 +9,10 @@ import {
   isWhatsAppReady,
   normalizeWhatsAppDigits,
 } from "@/lib/whatsapp-order";
+import { BRAND_EMAIL } from "@/lib/brand";
+import { whatsappUrl } from "@/lib/format";
 
-const SUPPORT_EMAIL = "hola@dharmakadabra.mx";
+const SUPPORT_EMAIL = BRAND_EMAIL;
 
 const policies = [
   { label: "Aviso de privacidad", href: "/aviso-de-privacidad" },
@@ -145,7 +147,7 @@ export function PremiumFooter() {
               </li>
               {whatsappReady && (
                 <li>
-                  <a href={`https://wa.me/${whatsappDigits}`} target="_blank" rel="noreferrer" className="flex items-start gap-3 text-dk-humo transition hover:text-dk-oro-tinta">
+                  <a href={whatsappUrl(whatsappDigits)} target="_blank" rel="noreferrer" className="flex items-start gap-3 text-dk-humo transition hover:text-dk-oro-tinta">
                     <MessageCircle size={16} className="mt-1 shrink-0 text-dk-oro-tinta" />
                     <span>
                       <span className="block text-[10px] uppercase tracking-[.2em] text-dk-humo">WhatsApp de contacto</span>

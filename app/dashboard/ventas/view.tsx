@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
-import { VentasClient, type VentaRow } from "../../../components/dashboard/ventas-client";
-import { prisma } from "../../../lib/prisma";
-import { DASHBOARD_HOME_BY_ROLE, getStaffPrincipal } from "../../../lib/rbac";
-import { isRouteAllowedForRole } from "../../../lib/rbac-config";
+import { VentasClient, type VentaRow } from "@/components/dashboard/ventas-client";
+import { prisma } from "@/lib/prisma";
+import { DASHBOARD_HOME_BY_ROLE, getStaffPrincipal } from "@/lib/rbac";
+import { isRouteAllowedForRole } from "@/lib/rbac-config";
+import { civilDateKey } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -34,8 +35,7 @@ async function loadVentas(): Promise<VentaRow[]> {
     }),
   ]);
 
-  const toDay = (date: Date) =>
-    new Intl.DateTimeFormat("en-CA", { timeZone: "America/Tijuana", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+  const toDay = civilDateKey;
 
   const rows: VentaRow[] = [
     ...purchases.map((purchase) => ({

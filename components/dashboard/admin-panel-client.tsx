@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { UserManagement, type StaffUser } from "./user-management";
+import { formatCurrencyMXN } from "@/lib/format";
 
 export type { StaffUser };
 
@@ -17,8 +18,7 @@ export interface AdminKpis {
   lowStock: { id: string; name: string; stock: number }[];
 }
 
-const money = (value: number) =>
-  new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(value);
+const money = formatCurrencyMXN;
 
 /** Panel Admin · KPIs globales y gestión de usuarios (solo ADMIN). */
 export function AdminPanelClient({ initialUsers, initialKpis }: { initialUsers: StaffUser[]; initialKpis: AdminKpis }) {

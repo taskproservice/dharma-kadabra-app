@@ -4,6 +4,8 @@
  * Misma idea que `products.ts` / `collaborators.ts`: estructura lista para
  * migrar a un modelo `Service` de Prisma y conectar con la Agenda.
  */
+
+import { formatMXN } from "../format.ts";
 export type Service = {
   id: string;
   name: string;
@@ -40,8 +42,7 @@ export const services: Service[] = [
 ];
 
 /** Precio de sesión en MXN: `$1,333 MXN`. */
-export const formatSessionPrice = (price: number) =>
-  `$${new Intl.NumberFormat("es-MX").format(price)} MXN`;
+export const formatSessionPrice = formatMXN;
 
 /**
  * Landing pública de cada lectura (Fase 2).

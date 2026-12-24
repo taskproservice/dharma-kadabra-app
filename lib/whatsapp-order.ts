@@ -9,6 +9,8 @@
  * México cambió a 10 dígitos: WhatsApp espera `52` + los 10 del número.
  */
 
+import { whatsappUrl } from "./format.ts";
+
 /** Normaliza lo que el usuario escribe en la variable de entorno. */
 export function normalizeWhatsAppDigits(raw: string | undefined | null): string {
   return (raw ?? "").replace(/\D/g, "");
@@ -154,7 +156,7 @@ export function buildOrderWhatsAppUrl(
   if (!isWhatsAppReady(rawPhone)) return "";
   const message = buildOrderMessage(lines, baseUrl);
   if (!message) return "";
-  return `https://wa.me/${normalizeWhatsAppDigits(rawPhone)}?text=${encodeURIComponent(message)}`;
+  return whatsappUrl(normalizeWhatsAppDigits(rawPhone), message);
 }
 
 /**

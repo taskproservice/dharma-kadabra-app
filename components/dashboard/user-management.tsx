@@ -14,6 +14,7 @@ import { Button } from "../ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Input } from "../ui/input";
 import { ROLES, type Role } from "../../lib/rbac-config";
+import { fetchJson } from "@/lib/api-client";
 
 export interface StaffUser {
   id: string;
@@ -65,9 +66,7 @@ export function UserManagement({ initialUsers }: { initialUsers: StaffUser[] }) 
   const loadUsers = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await fetch("/api/users", { cache: "no-store" });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data?.error || "No fue posible cargar el equipo.");
+      const data = await fetchJson("/api/users", { cache: "no-store" }, "No fue posible cargar el equipo.");
       setUsers(Array.isArray(data.users) ? data.users : []);
     } catch (error) {
       notify(error instanceof Error ? error.message : "No fue posible cargar el equipo.");
@@ -87,7 +86,7 @@ export function UserManagement({ initialUsers }: { initialUsers: StaffUser[] }) 
     if (form.password.length < 8) return setFormError("La contraseña debe tener al menos 8 caracteres.");
     setSaving(true);
     try {
-      const response = await fetch("/api/users", {
+      const data = await fetchJson("/api/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -96,9 +95,7 @@ export function UserManagement({ initialUsers }: { initialUsers: StaffUser[] }) 
           password: form.password,
           role: form.role,
         }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data?.error || "No fue posible crear la cuenta.");
+      }, "No fue posible crear la cuenta.");
       notify(`Cuenta creada para ${data.user.name}`);
       setForm({ name: "", email: "", password: "", role: "COLLABORATOR" });
       setIsCreating(false);

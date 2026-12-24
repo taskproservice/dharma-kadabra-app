@@ -22,10 +22,14 @@ export function Ceja({ children, centrada = false }: { children: ReactNode; cent
   );
 }
 
-/** Motas de oro que suben. Posiciones fijas por índice: iguales en servidor y cliente. */
-export function Polvo({ n }: { n: number }) {
+/**
+ * Motas de oro que suben. Posiciones fijas por índice: iguales en servidor y
+ * cliente. `clase` permite reutilizar el componente con el prefijo CSS de otra
+ * sección (p. ej. `pl-polvo` en /planes).
+ */
+export function Polvo({ n, clase = "ak-polvo" }: { n: number; clase?: string }) {
   return (
-    <div className="ak-polvo" aria-hidden="true">
+    <div className={clase} aria-hidden="true">
       {Array.from({ length: n }, (_, i) => (
         <i
           key={i}

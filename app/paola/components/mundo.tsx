@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Globo } from "./globo";
 import { Orb, Reveal, type OpenCalendar, type Vars } from "./shared";
+import { mailtoUrl } from "@/lib/brand";
 const services = [
   {
     title: "Canalización uno a uno",
@@ -12,13 +13,13 @@ const services = [
   {
     title: "Limpieza energética para empresas",
     body: "Oficinas, locales y equipos de trabajo: armonizamos el espacio para que se sienta ligero, claro y en equilibrio.",
-    href: "mailto:hola@dharmakadabra.mx?subject=Limpieza%20energ%C3%A9tica%20para%20mi%20empresa",
+    href: mailtoUrl("Limpieza energética para mi empresa"),
     label: "Solicitar para mi empresa",
   },
   {
     title: "Paola viaja contigo",
     body: "Sesiones, canalizaciones y limpiezas en la ciudad o el país donde estés. Cuéntanos dónde y armamos la fecha.",
-    href: "mailto:hola@dharmakadabra.mx?subject=Quiero%20proponer%20una%20visita",
+    href: mailtoUrl("Quiero proponer una visita"),
     label: "Proponer una visita",
   },
 ];
