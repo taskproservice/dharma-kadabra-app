@@ -35,12 +35,18 @@ const nextConfig = {
   },
   experimental: {
     // Client-side Router Cache: por defecto Next conserva las páginas estáticas
-    // hasta 1 h y las dinámicas 0 s. Al navegar desde Home, /registros-akashicos
-    // volvía a la versión anterior prerenderizada. Las dinámicas se piden siempre
-    // frescas y las estáticas solo se reutilizan 30 s.
+    // hasta 1 h (5 min en dev) y las dinámicas 0 s. Al navegar desde Home,
+    // /registros-akashicos volvía a la versión anterior prerenderizada.
+    // Con `static: 0` el router no reutiliza ninguna entrada estática: cada
+    // navegación pide el RSC al servidor. Es el seguro contra «versión
+    // anterior tras el deploy», porque no depende de que la página destino
+    // sea dinámica ni de que el enlace acierte con `prefetch={false}`.
+    // Costo: una petición RSC extra al volver a una página ya visitada
+    // (unos pocos kB); no afecta LCP/CLS del primer render porque el HTML
+    // inicial y los recursos críticos no cambian.
     staleTimes: {
       dynamic: 0,
-      static: 30,
+      static: 0,
     },
   },
 };

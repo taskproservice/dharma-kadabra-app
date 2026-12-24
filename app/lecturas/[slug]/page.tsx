@@ -23,6 +23,20 @@ import { PrepararIntencion } from "@/components/lecturas/juegos";
 import { formatSessionPrice, services } from "@/lib/data/services";
 import { pageMetadata } from "@/lib/seo";
 
+// Sin prerender estático: esta landing es el destino del enlace «REGISTROS
+// AKÁSHICOS» de la cabecera y de las tarjetas de Home. Como SSG
+// (`generateStaticParams`) se servía desde la caché CDN de Vercel
+// (`X-Vercel-Cache: PRERENDER`, `s-maxage=31536000`) y el router del cliente
+// la reutilizaba hasta 30 s, mostrando la versión anterior tras cada deploy.
+// `force-dynamic` la renderiza por solicitud (`Cache-Control: no-store`),
+// igual que `/registros-akashicos`. El contenido es local (sin fetch), así
+// que el costo por solicitud es despreciable y LCP/CLS no cambian.
+// `generateStaticParams` se retiró a propósito: mientras exista, Next marca
+// la ruta como SSG (●) y el `force-dynamic` no evita el prerender. Hoy el
+// único slug de esta ruta es `akashicos` (`/lecturas/runas` tiene su propia
+// página) y los slugs desconocidos siguen respondiendo 404 con `notFound()`.
+export const dynamic = "force-dynamic";
+
 type Slug = "akashicos" | "runas";
 
 /** Ruta pública → servicio del sitio + página larga equivalente. */
@@ -45,10 +59,6 @@ function lecturaDe(slug: string) {
   const meta = LECTURAS[slug as Slug];
   const service = meta && services.find((s) => s.id === meta.serviceId);
   return meta && service ? { meta, service } : null;
-}
-
-export function generateStaticParams() {
-  return [{ slug: "akashicos" satisfies Slug }];
 }
 
 export async function generateMetadata({
@@ -117,6 +127,9 @@ export default async function LecturaPage({ params }: { params: Promise<{ slug: 
                 </Link>
                 <Link
                   href={meta.detalle}
+                  // Sin prefetch: `meta.detalle` es `/registros-akashicos`; el
+                  // router debe pedirla al servidor, no servirla de su caché.
+                  prefetch={false}
                   className="inline-flex min-h-[48px] items-center rounded-full border border-dk-oro/45 bg-white/70 px-6 text-[11px] font-semibold uppercase tracking-[.2em] text-dk-oro-tinta transition hover:bg-white"
                 >
                   {meta.detalleLabel} →
@@ -149,6 +162,8 @@ export default async function LecturaPage({ params }: { params: Promise<{ slug: 
             </div>
             <Link
               href={`/lecturas/${otraSlug}`}
+              // Sin prefetch: desde Runas este enlace lleva a `/lecturas/akashicos`.
+              prefetch={false}
               className="inline-flex min-h-[46px] items-center rounded-full border border-dk-oro/50 px-6 text-[11px] font-semibold uppercase tracking-[.2em] text-dk-oro-tinta transition hover:bg-dk-oro/12"
             >
               Ver esta lectura →

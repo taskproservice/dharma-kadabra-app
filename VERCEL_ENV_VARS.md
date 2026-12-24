@@ -12,6 +12,7 @@ Guía para el Ingeniero: qué configurar en **Vercel → Project → Settings �
 | `DATABASE_URL_UNPOOLED` | Conexión directa para migraciones (`db push`). Debe apuntar a la misma base. | La URL directa de tu proveedor (sin pooler). |
 | `AUTH_SECRET` | Firma sesiones del equipo (NextAuth) y de clientes. **Obligatorio en producción.** | Genera uno con: `openssl rand -base64 32`. Nunca lo compartas ni lo subas al repo. |
 | `CRON_SECRET` | Secreto que Vercel Cron envía como `Authorization: Bearer …` para el cron de notificaciones. | Genera uno con: `openssl rand -base64 32`. |
+| `REVALIDATE_SECRET` | Secreto de `POST /api/revalidate`, que regenera a demanda Home, `/registros-akashicos` y `/lecturas/akashicos`. Sin él el endpoint responde 503. | Genera uno con: `openssl rand -base64 32`. Invocación: `curl -X POST https://tu-dominio.com/api/revalidate -H "Authorization: Bearer $REVALIDATE_SECRET"`. |
 | `NEXTAUTH_URL` | URL pública del sitio (NextAuth). | `https://tu-dominio.com` (o `https://tu-proyecto.vercel.app`). |
 
 ## Nuevas en esta integración
@@ -88,7 +89,49 @@ No borres por `cs_test_%` a secas: una clienta real que abrió el pago sin compl
 
 1. Conectar **Blob Store** (Storage → Blob) y verificar `BLOB_READ_WRITE_TOKEN`.
 2. Verificar el **dominio remitente en Resend** (DNS) y definir `RESEND_FROM_EMAIL`.
-3. Definir `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `AUTH_SECRET`, `CRON_SECRET`, `NEXTAUTH_URL`, `NEXT_PUBLIC_APP_URL`.
+3. Definir `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `AUTH_SECRET`, `CRON_SECRET`, `REVALIDATE_SECRET`, `NEXTAUTH_URL`, `NEXT_PUBLIC_APP_URL`.
 4. Aplicar migraciones fuera del build: `npm run db:push` (incluye `20261124000000_customer_password_reset`).
 5. Crear cuentas staff: `npm run staff:create` para Paola (ADMIN); Ingeniería, CM y colaboradoras desde `/dashboard/admin`.
 6. **Redeploy** y probar: subir una imagen en Marketing (debe devolver URL `https://…blob.vercel-storage.com`), solicitar recuperación de contraseña y reservar una cita (ambos deben llegar por correo).
+
+## Caché de HTML · «versión anterior» en Registros Akáshicos
+
+Síntoma: al entrar desde Home a Registros Akáshicos se veía el contenido del
+despliegue anterior, incluso en incógnito, y purgar el CDN no lo arreglaba.
+
+Qué se corrigió en el código (y cómo comprobarlo con `curl -sI`):
+
+| Ruta | Antes | Ahora |
+|---|---|---|
+| `/registros-akashicos` | `Cache-Control: private, no-cache, no-store…` (ya correcta) | igual |
+| `/lecturas/akashicos` | `x-nextjs-cache: HIT`, `s-maxage=31536000` (SSG) | `Cache-Control: private, no-cache, no-store…` |
+| Enlaces a ambas rutas | prefetch del router en algunas páginas | `prefetch={false}` en todos |
+| Router del cliente | `staleTimes: { dynamic: 0, static: 30 }` | `{ dynamic: 0, static: 0 }` |
+
+Home (`/`) se mantiene **prerenderizada a propósito**: su HTML solo depende del
+despliegue (Vercel invalida el prerender por deploy) y servirla desde el CDN es
+lo que sostiene su LCP; los datos cambiantes de Home se piden en el cliente.
+
+### Pasos manuales en Vercel (solo si el síntoma reaparece)
+
+1. **Redeploy** del commit de la rama en Production (Deployments → ⋯ → Redeploy,
+   con *Use existing Build Cache* desmarcado). El prerender de Home se
+   reconstruye con el nuevo HTML.
+2. **Settings → Environment Variables**: definir `REVALIDATE_SECRET`
+   (`openssl rand -base64 32`) en Production y Preview, y redeploy para que se
+   inyecte.
+3. Forzar la regeneración de las rutas críticas:
+   ```bash
+   curl -X POST https://dharma-kadabra.vercel.app/api/revalidate \
+     -H "Authorization: Bearer $REVALIDATE_SECRET"
+   ```
+   Respuesta esperada: `{"revalidated":true,"paths":["/","/registros-akashicos","/lecturas/akashicos"],…}`.
+4. **Settings → Skew Protection** (si está activado): desactivarlo y redeploy.
+   Mantiene clientes en el despliegue anterior hasta 12 h y puede servir RSC de
+   un build viejo aunque el HTML ya sea nuevo.
+5. Comprobar que el despliegue activo es el correcto:
+   ```bash
+   curl -s https://dharma-kadabra.vercel.app/api/store/health | grep -o '"commit":"[^"]*"'
+   ```
+6. Si aún se ve contenido viejo en un navegador concreto, es su propia caché:
+   recarga forzada (`Ctrl/Cmd + Shift + R`) o ventana de incógnito nueva.

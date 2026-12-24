@@ -18,6 +18,7 @@ import * as checkout from "../pos/checkout/handler";
 import * as products from "../products/handler";
 import * as productMetaExport from "../products/export/meta/handler";
 import * as productUpload from "../products/upload/handler";
+import * as revalidate from "../revalidate/handler";
 import * as stripeWebhook from "../stripe/webhook/handler";
 import * as storeHealth from "../store/health/handler";
 import * as storeProducts from "../store/products/handler";
@@ -68,6 +69,7 @@ const routeHandlers: Record<string, HandlerGroup> = {
   },
   "products/export/meta": { GET: productMetaExport.GET },
   "products/upload": { POST: productUpload.POST },
+  revalidate: { GET: revalidate.GET, POST: revalidate.POST },
   "store/health": { GET: storeHealth.GET },
   "store/products": { GET: storeProducts.GET },
   "store/templates": { GET: storeTemplates.GET, PUT: storeTemplates.PUT },

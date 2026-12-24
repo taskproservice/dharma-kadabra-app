@@ -107,7 +107,9 @@ export function RunasLanding({
               <h3>Lectura de Registros Akáshicos</h3>
               <p>La memoria del alma · 77 min</p>
             </div>
-            <Link className="btn b2" href="/registros-akashicos">
+            {/* Sin prefetch: fuerza pedir `/registros-akashicos` al servidor
+                en vez de reutilizar la caché del router. */}
+            <Link className="btn b2" href="/registros-akashicos" prefetch={false}>
               Ver esta lectura
             </Link>
           </div>
