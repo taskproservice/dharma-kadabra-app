@@ -50,7 +50,7 @@ export const ROLE_PERMISSIONS: Record<Role, RoleConfig> = {
     label: "Ingeniero (Soporte)",
     badge: "Soporte Técnico",
     description: "Opera el sistema, cuida la salud técnica y atiende soporte.",
-    // Ve todo excepto: Finanzas, Pasarela de Pagos, Runas, Panel Admin (solo
+    // Ve todo excepto: Finanzas, Pasarela de Pagos, Planes, Runas, Panel Admin (solo
     // Paola) y Marketing (solo el CM).
     isAllowed: (path: string) => {
       const clean = path.split("?")[0].replace(/\/$/, "");
@@ -61,6 +61,8 @@ export const ROLE_PERMISSIONS: Record<Role, RoleConfig> = {
         clean.startsWith("/dashboard/pagos/") ||
         clean === "/dashboard/pasarela-pagos" ||
         clean.startsWith("/dashboard/pasarela-pagos/") ||
+        clean === "/dashboard/planes" ||
+        clean.startsWith("/dashboard/planes/") ||
         clean === "/dashboard/runas" ||
         clean.startsWith("/dashboard/runas/") ||
         clean === "/dashboard/admin" ||
@@ -154,7 +156,8 @@ export type ApiResource =
   | "users"
   | "system"
   | "availability"
-  | "analytics";
+  | "analytics"
+  | "memberships";
 
 /**
  * Matriz de autorización de la API: recurso → método HTTP → roles permitidos.
@@ -246,6 +249,11 @@ export const API_PERMISSIONS: Record<ApiResource, Partial<Record<ApiAction, read
   analytics: {
     // Visitas a la tienda y productos más vistos.
     GET: ["ADMIN", "MARKETING"],
+  },
+  memberships: {
+    // La pide la clienta desde su cuenta; el cobro manual lo registra ADMIN.
+    POST: ["CLIENT"],
+    PATCH: ["ADMIN"],
   },
 };
 

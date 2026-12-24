@@ -18,6 +18,7 @@ import { AGENDABLE_SERVICES, type ServiceId } from "@/types/api";
 import runas from "@/data/runas.json";
 import { ACOMPANANTES_RUNAS } from "@/lib/data/acompanantes-runas";
 import { ACOMPANANTE_CUALQUIERA, leerAcompanante, leerRuna } from "@/lib/runas-pedido";
+import { planesContent } from "@/data/planes-content";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -45,6 +46,8 @@ export default async function AgendaPage({
 
   const slug = leerAcompanante(params.acompanante, ACOMPANANTES_RUNAS);
   const acompanante = ACOMPANANTES_RUNAS.find((persona) => persona.slug === slug);
+  // `?guia=<slug>` desde /planes: preselecciona a esa persona para cualquier lectura.
+  const guia = planesContent.colaboradores.find((persona) => persona.slug === params.guia);
   const runaId = leerRuna(params.runa, runas);
   const runa = runas.find((item) => item.id === runaId);
 
@@ -56,6 +59,7 @@ export default async function AgendaPage({
         <BookingAgenda
           initialServiceId={initialServiceId}
           initialDate={initialDate}
+          initialGuide={guia ? { slug: guia.slug, name: guia.name } : null}
           runeRequest={{
             guide: acompanante ? { slug: acompanante.slug, name: acompanante.nombre } : null,
             rune: runaId

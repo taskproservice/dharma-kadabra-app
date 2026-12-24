@@ -17,6 +17,7 @@ import { AccountPanel } from "@/components/dk/account/account-panel";
 import { CustomerAuth } from "@/components/dk/account/customer-auth";
 import { DkToastProvider, Kicker, SectionTitle } from "@/components/dk/ui";
 import { getCustomerSession } from "@/lib/customer-auth";
+import { paymentsReady } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 import type { Appointment, Modality } from "@/types/api";
 import { pageMetadata } from "@/lib/seo";
@@ -76,7 +77,10 @@ export default async function MiCuentaPage({
     );
   }
 
-  const appointments = await loadAppointments(session.id, session.email);
+  const [appointments, membershipUntil] = await Promise.all([
+    loadAppointments(session.id, session.email),
+    loadMembershipEnd(session.id),
+  ]);
 
   return (
     <DkToastProvider>
@@ -86,6 +90,9 @@ export default async function MiCuentaPage({
           <AccountPanel
             customer={{ name: session.name, email: session.email }}
             initialAppointments={appointments}
+            membershipUntil={membershipUntil}
+            canPay={paymentsReady()}
+            paidNotice={params.pago === "ok"}
           />
         </section>
       </main>
@@ -117,6 +124,7 @@ async function loadAppointments(customerId: string, email: string): Promise<Appo
         modality: row.modality as Modality,
         status: row.status as Appointment["status"],
         depositPaid: row.depositPaid,
+        depositAmount: row.depositAmount,
         assigneeId: row.assignee?.id ?? null,
         assigneeName: row.assignee?.name ?? null,
       }),
@@ -124,6 +132,20 @@ async function loadAppointments(customerId: string, email: string): Promise<Appo
   } catch {
     // Sin base de datos la página sigue siendo usable: el panel reintenta.
     return [];
+  }
+}
+
+/** Fin de la membresía vigente, o `null` si no tiene. */
+async function loadMembershipEnd(customerId: string): Promise<string | null> {
+  try {
+    const active = await prisma.membership.findFirst({
+      where: { customerId, status: "ACTIVE", endsAt: { gt: new Date() } },
+      orderBy: { endsAt: "desc" },
+      select: { endsAt: true },
+    });
+    return active?.endsAt?.toISOString() ?? null;
+  } catch {
+    return null;
   }
 }
 

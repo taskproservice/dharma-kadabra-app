@@ -36,6 +36,8 @@ const ENV_LABELS: Record<string, string> = {
   BLOB_READ_WRITE_TOKEN: "Almacenamiento (Vercel Blob)",
   NEXT_PUBLIC_APP_URL: "URL pública del sitio",
   NEXT_PUBLIC_STORE_WHATSAPP: "WhatsApp de la tienda",
+  STRIPE_SECRET_KEY: "Cobro con Stripe (clave)",
+  STRIPE_WEBHOOK_SECRET: "Cobro con Stripe (webhook)",
   OPENAI_API_KEY: "OpenAI (Cozy)",
 };
 

@@ -13,7 +13,7 @@ import { useCartStore } from "@/stores/cart";
  *
  * Fusiona las dos cabeceras que había (la de la landing con anclas y la de las
  * páginas internas con rutas) en una sola, con la navegación de `Menu.jsx`
- * de la Fase 3: Inicio · Akáshicos · Runas · Agenda · Equipo · Panel · Tienda.
+ * de la Fase 3: Inicio · Akáshicos · Runas · Planes · Agenda · Equipo · Panel · Tienda.
  *
  * - Los iconos llevan `fill="none" stroke="currentColor"` como ATRIBUTOS del
  *   SVG (no solo clases), que es el arreglo que pide la Fase 3 para que no se
@@ -62,6 +62,7 @@ const NAV: NavItem[] = [
   { href: "/", label: "Inicio", short: "Inicio", icon: "home" },
   { href: "/lecturas/akashicos", label: "REGISTROS AKÁSHICOS", short: "REGISTROS AKÁSHICOS", icon: "akashicos" },
   { href: "/lecturas/runas", label: "Runas", short: "Runas", icon: "runas" },
+  { href: "/planes", label: "Planes", short: "Planes", icon: "spark" },
   { href: "/agenda", label: "Agenda", short: "Agenda", icon: "calendar" },
   { href: "/equipo", label: "Equipo", short: "Equipo", icon: "equipo" },
   { href: "/dashboard", label: "Panel", short: "Panel", icon: "panel", staff: true },

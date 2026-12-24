@@ -27,12 +27,13 @@ Los contratos de Prisma se regeneran desde el esquema combinado con `npx prisma 
 - Excepciones deliberadas: `/api/auth/*` (NextAuth) y `/api/customer-auth`, porque son los endpoints que emiten la sesión. `GET /api/cron/notifications` acepta `Authorization: Bearer $CRON_SECRET` (Vercel Cron) o una sesión ADMIN.
 - **Selector de roles:** solo aparece si la sesión es `ADMIN` y sirve únicamente para previsualizar la navegación de otro rol (cookie `dk_role_preview`). La API siempre autoriza con el rol real.
 
-Crear o actualizar una cuenta del equipo:
+Crear la primera cuenta `ADMIN` del equipo (con `DATABASE_URL` configurada):
 
 ```bash
-STAFF_PASSWORD='contraseña-larga-y-única' node scripts/create-staff-user.mjs --email paola@dharmakadabra.com --name "Paola Hernández" --role ADMIN
-# Desactivar: node scripts/create-staff-user.mjs --email persona@dominio.com --deactivate
+npm run staff:create
 ```
+
+Pide nombre, correo y contraseña. Si el correo ya existe, avisa y no cambia nada. Las demás cuentas se crean, activan o desactivan desde `/dashboard/admin`.
 
 En desarrollo sin `DATABASE_URL` puedes definir `DEV_ADMIN_EMAIL` y `DEV_ADMIN_PASSWORD` para tener una administradora en memoria (se ignora en producción). Consulta `.env.example`.
 

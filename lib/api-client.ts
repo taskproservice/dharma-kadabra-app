@@ -25,6 +25,7 @@ import {
   type AppointmentsResponse,
   type AvailabilityResponse,
   type CancelAppointmentResponse,
+  type CheckoutResponse,
   type CollaboratorsResponse,
   type CozyRequest,
   type CozyResponse,
@@ -34,6 +35,7 @@ import {
   type CustomerAuthRequest,
   type CustomerAuthResponse,
   type EventsResponse,
+  type MembershipRequestResponse,
   type MyAvailabilityResponse,
   type OkResponse,
   type PosCheckoutRequest,
@@ -272,10 +274,26 @@ export const appointmentsApi = {
       { method: "PATCH", body: payload },
     );
   },
+  /** Abre el pago del anticipo en Stripe. */
+  payDeposit(id: string) {
+    return request<CheckoutResponse>(`/api/appointments/${encodeURIComponent(id)}/checkout`, { method: "POST" });
+  },
   /** Cancelar = marcar COMPLETED sin borrar historial. */
   cancel(id: string) {
     return request<CancelAppointmentResponse>(`/api/appointments/${encodeURIComponent(id)}`, {
       method: "DELETE",
+    });
+  },
+};
+
+export const membershipsApi = {
+  request() {
+    return request<MembershipRequestResponse>("/api/memberships", { method: "POST" });
+  },
+  update(id: string, action: "activate" | "cancel") {
+    return request<{ membership: { id: string } }>(`/api/memberships/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: { action },
     });
   },
 };

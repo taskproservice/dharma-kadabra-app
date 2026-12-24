@@ -58,6 +58,8 @@ export async function GET() {
       BLOB_READ_WRITE_TOKEN: Boolean((process.env.BLOB_READ_WRITE_TOKEN ?? "").trim()),
       NEXT_PUBLIC_APP_URL: configured(process.env.NEXT_PUBLIC_APP_URL),
       NEXT_PUBLIC_STORE_WHATSAPP: configured(process.env.NEXT_PUBLIC_STORE_WHATSAPP),
+      STRIPE_SECRET_KEY: Boolean((process.env.STRIPE_SECRET_KEY ?? "").trim()),
+      STRIPE_WEBHOOK_SECRET: Boolean((process.env.STRIPE_WEBHOOK_SECRET ?? "").trim()),
       OPENAI_API_KEY: Boolean((process.env.OPENAI_API_KEY ?? "").trim()),
     },
   });

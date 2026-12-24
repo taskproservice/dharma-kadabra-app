@@ -23,6 +23,49 @@ Guía para el Ingeniero: qué configurar en **Vercel → Project → Settings �
 | `BLOB_READ_WRITE_TOKEN` | Almacenamiento durable de imágenes de producto y video del Tour. | Vercel → Storage → **Blob** → Create Store → conectar al proyecto. Vercel lo inyecta automáticamente; si lo defines a mano, pega el token del store. |
 | `NEXT_PUBLIC_APP_URL` | URL pública para construir enlaces en los correos (recuperación, confirmación). | `https://tu-dominio.com`. |
 
+## Cobros con Stripe (membresía y anticipo)
+
+Hacen falta **las dos**. Sin ellas la web funciona, pero las membresías y los anticipos se guardan sin cobrar.
+
+| Variable | Para qué | Cómo obtenerla |
+|---|---|---|
+| `STRIPE_SECRET_KEY` | Abre los pagos en Stripe Checkout. | Stripe → Developers → API keys → Secret key (`sk_live_…`; para probar, `sk_test_…`). |
+| `STRIPE_WEBHOOK_SECRET` | Verifica la firma de los avisos: es lo único que marca un pago como recibido. | Stripe → Developers → Webhooks → Add endpoint `https://<dominio>/api/stripe/webhook`, eventos `checkout.session.completed` y `checkout.session.async_payment_succeeded` → Signing secret (`whsec_…`). |
+
+El dominio del webhook debe ser el definitivo o el de Vercel que responda sin redirigir: Stripe no sigue redirecciones.
+
+**Antes de desplegar esta versión**, aplica el esquema desde la raíz del repo, en la rama que lo contiene:
+
+```bash
+npx prisma db push
+```
+
+Solo añade la tabla `Membership` y tres columnas opcionales en `Appointment`; equivale a `20261224000000_membresias_anticipo`. Debe terminar con «Your database is now in sync». Si avisa de pérdida de datos, no aceptes y revisa. Si se despliega antes, la agenda y las citas fallan con `P2022`.
+
+No uses aquí `npm run db:push` salvo que `DATABASE_URL` esté definida en la terminal: ese script no lee el `.env`, omite la base («se omite `prisma db push`») y termina sin error.
+
+### De prueba (TEST) a real (LIVE)
+
+El modo lo deciden las dos claves; no hay que tocar código. Vercel aplica las variables solo a despliegues nuevos, así que **cada cambio exige redeploy**.
+
+1. En Stripe, modo LIVE: crea otro webhook con la misma URL y los mismos dos eventos. Su `whsec_…` es distinto del de prueba.
+2. En Vercel (Production) cambia **las dos** claves a la vez: `sk_live_…` y ese `whsec_…`. Si se mezclan modos, se cobra pero el pago no se registra. Deja las de prueba en Preview.
+3. Borra los datos de prueba (abajo) y redespliega.
+
+Lo pagado con una tarjeta de prueba queda como pagado en la base. Localízalo y borra **solo las filas de tus pruebas, por `id`**:
+
+```sql
+SELECT id, "clientName", "clientEmail", date FROM "Appointment" WHERE "stripeSessionId" LIKE 'cs_test_%' AND "depositPaid";
+SELECT id, "customerId", "paidAt" FROM "Membership" WHERE "stripeSessionId" LIKE 'cs_test_%' AND status = 'ACTIVE';
+
+DELETE FROM "Appointment" WHERE id IN ('…');
+DELETE FROM "Membership" WHERE id IN ('…');
+```
+
+No borres por `cs_test_%` a secas: una clienta real que abrió el pago sin completarlo también lo tiene. Esas filas se conservan; al pagar en LIVE se les abre un cobro nuevo.
+
+> `npx vercel --prod` sube también el `.env` de tu máquina, y Next lo usa para todo lo que no esté definido en Vercel. No dejes ahí valores de ejemplo como `https://tu-dominio.com`: defínelos en Vercel, que tiene prioridad.
+
 ## Recomendadas (experiencia completa)
 
 | Variable | Para qué | Cómo obtenerla |
@@ -47,5 +90,5 @@ Guía para el Ingeniero: qué configurar en **Vercel → Project → Settings �
 2. Verificar el **dominio remitente en Resend** (DNS) y definir `RESEND_FROM_EMAIL`.
 3. Definir `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `AUTH_SECRET`, `CRON_SECRET`, `NEXTAUTH_URL`, `NEXT_PUBLIC_APP_URL`.
 4. Aplicar migraciones fuera del build: `npm run db:push` (incluye `20261124000000_customer_password_reset`).
-5. Crear cuentas staff: `node scripts/create-staff-user.mjs` (Paola ADMIN, Ingeniería, CM, colaboradoras).
+5. Crear cuentas staff: `npm run staff:create` para Paola (ADMIN); Ingeniería, CM y colaboradoras desde `/dashboard/admin`.
 6. **Redeploy** y probar: subir una imagen en Marketing (debe devolver URL `https://…blob.vercel-storage.com`), solicitar recuperación de contraseña y reservar una cita (ambos deben llegar por correo).

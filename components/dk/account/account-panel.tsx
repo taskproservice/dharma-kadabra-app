@@ -115,9 +115,18 @@ function RescheduleForm({
 export function AccountPanel({
   customer,
   initialAppointments,
+  membershipUntil,
+  canPay,
+  paidNotice,
 }: {
   customer: { name: string; email: string };
   initialAppointments: Appointment[];
+  /** Fin de la membresía vigente (ISO), o `null`. */
+  membershipUntil: string | null;
+  /** Stripe conectado: se puede pagar el anticipo en línea. */
+  canPay: boolean;
+  /** Vuelve de pagar en Stripe; la confirmación puede tardar unos segundos. */
+  paidNotice: boolean;
 }) {
   const [appointments, setAppointments] = useState<Appointment[]>(initialAppointments);
   const [canceled, setCanceled] = useState<Record<string, boolean>>({});
@@ -125,7 +134,9 @@ export function AccountPanel({
   const [error, setError] = useState<{ error: string; code?: string } | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [rescheduling, setRescheduling] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<string | null>(
+    paidNotice ? "Recibimos tu pago. Si tu anticipo aún aparece pendiente, recarga en un minuto." : null,
+  );
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -164,6 +175,18 @@ export function AccountPanel({
     setFeedback(result.error.error);
   }
 
+  async function payDeposit(id: string) {
+    setBusyId(id);
+    setFeedback(null);
+    const result = await appointmentsApi.payDeposit(id);
+    if (result.ok) {
+      window.location.assign(result.data.checkoutUrl);
+      return;
+    }
+    setBusyId(null);
+    setFeedback(result.error.error);
+  }
+
   async function reschedule(id: string, dateTime: string) {
     setBusyId(id);
     setFeedback(null);
@@ -195,6 +218,15 @@ export function AccountPanel({
             Hola, <em className="italic text-dk-oro-tinta">{customer.name.split(" ")[0]}.</em>
           </h1>
           <p className="mt-1 text-[13px] text-dk-humo">{customer.email}</p>
+          <p className="mt-2 text-[13px] text-dk-humo">
+            {membershipUntil ? (
+              `Membresía activa hasta el ${new Intl.DateTimeFormat("es-MX", { dateStyle: "long", timeZone: EDITORIAL_AGENDA_TIME_ZONE }).format(new Date(membershipUntil))}`
+            ) : (
+              <Link href="/planes/membresia" className="text-dk-oro-tinta underline underline-offset-4">
+                Conoce la membresía anual
+              </Link>
+            )}
+          </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -311,9 +343,19 @@ export function AccountPanel({
                       </DkButton>
 
                       {!item.depositPaid ? (
-                        <span className="ml-auto text-[10px] uppercase tracking-[.16em] text-dk-humo/70">
-                          Anticipo pendiente
+                        <span className="ml-auto text-[13px] text-dk-humo">
+                          Anticipo pendiente{item.depositAmount ? ` · $${item.depositAmount} MXN` : ""}
                         </span>
+                      ) : null}
+                      {canPay && !item.depositPaid && item.depositAmount ? (
+                        <DkButton
+                          variant="gold"
+                          className="min-h-[38px] px-4 text-[10px]"
+                          disabled={busyId === item.id}
+                          onClick={() => void payDeposit(item.id)}
+                        >
+                          Pagar anticipo
+                        </DkButton>
                       ) : null}
                     </div>
 

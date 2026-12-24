@@ -139,11 +139,11 @@ dicen **«Añadir»** en vez de **«Muestra»**. Los productos llevan SKU real
 npm run staff:create
 ```
 
-Pide nombre, correo y contraseña, y crea (o actualiza) un usuario **ADMIN**.
+Pide nombre, correo y contraseña (mínimo 8 caracteres), y crea un usuario
+**ADMIN** activo. Si el correo ya existe, avisa y no cambia nada.
 
-> Este script estaba roto: importaba `@prisma/client`, que no está inicializado
-> porque el proyecto genera el cliente en `src/generated/prisma`. Ya está
-> corregido.
+> Escribe en la base a la que apunte `DATABASE_URL`: revísala antes de correrlo.
+> Las demás cuentas se crean, activan o desactivan desde **`/dashboard/admin`**.
 
 Después entra en **`/login`** → **`/dashboard`**.
 
@@ -318,7 +318,7 @@ colección. Los dos avisos posibles no significan lo mismo:
 | → `DB_UNREACHABLE` solo en **Preview** | Variables marcadas únicamente en Production | Marca también Preview en cada variable |
 | → `DB_SCHEMA_MISSING` | Faltan tablas | `npm run db:push` |
 | La tienda dice `live` pero **0 piezas** | Nada publicado | `npm run seed` o publica desde el panel |
-| La tienda funciona pero `/agenda` está vacía | Sin usuarios con rol `ADMIN`/`COLLABORATOR` activos | `npm run staff:create` |
+| La tienda funciona pero `/agenda` está vacía | Sin usuarios con rol `ADMIN`/`COLLABORATOR` activos | `npm run staff:create`; si la cuenta ya existe, actívala en `/dashboard/admin` |
 | Cambié el `.env` y no pasa nada | Next lee el entorno al arrancar | Detén y vuelve a correr `npm run dev` |
 | `Column "sku" does not exist` | Esquema desincronizado | `node scripts/apply-sku.mjs` y reintenta |
 

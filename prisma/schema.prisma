@@ -62,6 +62,12 @@ model Appointment {
   modality          Modality          @default(IN_PERSON)
   status            AppointmentStatus @default(PENDING)
   depositPaid       Boolean           @default(false)
+  // Anticipo pactado al reservar (unidades enteras de `depositCurrency`). `null` en
+  // las citas del equipo y en las anteriores a este campo.
+  depositAmount     Int?
+  depositCurrency   String?
+  // Última sesión de Stripe Checkout abierta para el anticipo.
+  stripeSessionId   String?
   notificationsSent Json              @default("[]")
   customerId        String?
   customer          Customer?         @relation(fields: [customerId], references: [id], onDelete: SetNull)
@@ -89,8 +95,38 @@ model Customer {
   appointments   Appointment[]
   purchases      Purchase[]
   audioPurchases AudioPurchase[]
+  memberships    Membership[]
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
+}
+
+enum MembershipStatus {
+  PENDING
+  ACTIVE
+  CANCELED
+}
+
+// Membresía anual contratada desde /planes. Nace PENDING y solo pasa a ACTIVE
+// cuando Stripe confirma el pago o una administradora lo registra a mano.
+// «Vencida» no se guarda: es una ACTIVE con `endsAt` en el pasado.
+model Membership {
+  id              String           @id @default(cuid())
+  customerId      String
+  customer        Customer         @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  plan            String
+  // Precio pactado al pedirla, en unidades enteras de `currency`.
+  price           Int
+  currency        String
+  status          MembershipStatus @default(PENDING)
+  paidAt          DateTime?
+  startsAt        DateTime?
+  endsAt          DateTime?
+  stripeSessionId String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([customerId, status])
+  @@index([status, createdAt])
 }
 
 model Product {
