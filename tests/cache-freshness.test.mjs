@@ -76,6 +76,14 @@ test("ninguna landing de Akáshicos se prerenderiza", async () => {
     const source = await readFile(file, "utf8");
     assert.match(source, /export const dynamic = ["']force-dynamic["']/, `${file} debe ser dinámica`);
     assert.doesNotMatch(source, /export const revalidate\s*=\s*\d/, `${file} no debe usar ISR`);
+    // Con generateStaticParams presente, Next marca la ruta como SSG aunque
+    // haya `force-dynamic`: es la regresión que devolvió el HTML cacheado.
+    // (Los comentarios pueden mencionarlo; lo que se prohíbe es exportarlo.)
+    assert.doesNotMatch(
+      source,
+      /export\s+(?:const|async\s+function|function)\s+generateStaticParams/,
+      `${file} no debe exportar generateStaticParams`,
+    );
   }
 });
 
