@@ -75,8 +75,12 @@ test("las landings muestran la nota desde la misma fuente y conservan la ruta de
   const runasSummary = await readFile("app/lecturas/runas/pedir.tsx", "utf8");
   assert.match(runasSummary, /lectura\.pago/);
   assert.match(runasSummary, /agendarRunaHref/);
-  const short = await readFile("app/lecturas/[slug]/page.tsx", "utf8");
-  assert.match(short, /readingPaymentNote\(service\.price\)/);
+  for (const file of ["app/lecturas/akashicos/page.tsx", "app/lecturas/[slug]/page.tsx"]) {
+    const route = await readFile(file, "utf8");
+    assert.match(route, /<AkashicLanding \/>/, file);
+  }
+  const content = await readFile("data/akashic-content.ts", "utf8");
+  assert.match(content, /readingPaymentNote\(lectura\.price\)/);
   const long = await readFile("components/akashic/akashic-hero.tsx", "utf8");
   assert.match(long, /hero\.paymentNote/);
 });

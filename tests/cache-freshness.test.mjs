@@ -72,7 +72,7 @@ async function sourceFiles(roots) {
 }
 
 test("ninguna landing de lecturas se prerenderiza", async () => {
-  for (const file of ["app/registros-akashicos/page.tsx", "app/lecturas/[slug]/page.tsx", "app/lecturas/runas/page.tsx", "app/agenda/page.tsx"]) {
+  for (const file of ["app/registros-akashicos/page.tsx", "app/lecturas/[slug]/page.tsx", "app/lecturas/akashicos/page.tsx", "app/lecturas/runas/page.tsx", "app/agenda/page.tsx"]) {
     const source = await readFile(file, "utf8");
     assert.match(source, /export const dynamic = ["']force-dynamic["']/, `${file} debe ser dinámica`);
     assert.doesNotMatch(source, /export const revalidate\s*=\s*\d/, `${file} no debe usar ISR`);
@@ -81,10 +81,44 @@ test("ninguna landing de lecturas se prerenderiza", async () => {
     // (Los comentarios pueden mencionarlo; lo que se prohíbe es exportarlo.)
     assert.doesNotMatch(
       source,
-      /export\s+(?:const|async\s+function|function)\s+generateStaticParams/,
+      /export\s+(?:const|async\s+function|function)\s+generateStaticParams|export\s*\{[^}]*\bgenerateStaticParams\b/,
       `${file} no debe exportar generateStaticParams`,
     );
   }
+});
+
+test("Akáshicos tiene una ruta explícita y el respaldo usa la misma landing", async () => {
+  const explicit = await readFile("app/lecturas/akashicos/page.tsx", "utf8");
+  const fallback = await readFile("app/lecturas/[slug]/page.tsx", "utf8");
+  const landing = await readFile("components/akashic/akashic-landing.tsx", "utf8");
+  for (const source of [explicit, fallback]) {
+    assert.match(source, /import \{ AkashicLanding \} from "@\/components\/akashic\/akashic-landing"/);
+    assert.match(source, /return <AkashicLanding \/>/);
+    assert.match(source, /\.\.\.akashicContent\.seo/);
+    assert.match(source, /path: "\/lecturas\/akashicos"/);
+    assert.doesNotMatch(source, /export\s+(?:const|async\s+function|function)\s+generateStaticParams/);
+  }
+  assert.match(fallback, /if \(slug !== "akashicos"\) notFound\(\)/);
+  assert.match(landing, /<AkashicHero \/>/);
+  assert.match(landing, /<AkashicMethod \/>/);
+  assert.match(landing, /<AkashicFAQ \/>/);
+  assert.match(landing, /<AkashicBooking \/>/);
+});
+
+test("ningún catch-all público ni rewrite interfiere con la ruta de Akáshicos", async () => {
+  const publicRoutes = await readdir("app", { withFileTypes: true });
+  const lecturaRoutes = await readdir("app/lecturas", { withFileTypes: true });
+  const lecturaDirs = lecturaRoutes.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+  for (const route of ["[slug]", "akashicos", "runas"]) assert.ok(lecturaDirs.includes(route), route);
+  assert.ok(!lecturaDirs.some((name) => name.includes("...")));
+  assert.ok(!publicRoutes.some((entry) => entry.isDirectory() && entry.name.includes("...")));
+  assert.equal(nextConfig.rewrites, undefined);
+  assert.equal(nextConfig.redirects, undefined);
+  const vercel = JSON.parse(await readFile("vercel.json", "utf8"));
+  assert.equal(vercel.rewrites, undefined);
+  assert.equal(vercel.redirects, undefined);
+  const middleware = await readFile("middleware.ts", "utf8");
+  assert.match(middleware, /matcher: \["\/dashboard", "\/dashboard\/:path\*"\]/);
 });
 
 test("el router del cliente no reutiliza entradas estáticas ni dinámicas", async () => {

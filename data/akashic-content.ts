@@ -1,5 +1,5 @@
 /**
- * Contenido editorial de `/registros-akashicos`.
+ * Contenido editorial compartido por `/lecturas/akashicos` y `/registros-akashicos`.
  *
  * Los componentes de `components/akashic/` solo presentan estos textos. Precio,
  * duración y nombre salen de `lib/data/services.ts`, la misma fuente que usa la
