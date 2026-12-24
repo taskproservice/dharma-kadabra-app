@@ -106,7 +106,6 @@ function CardImage({ product, template }: { product: StoreProduct; template: Sto
 type Props = {
   product: StoreProduct;
   template: StoreTemplateId;
-  isAuthenticated?: boolean;
   /** Solo la tienda pública registra vistas (las vistas previas del Admin no). */
   trackableView?: boolean;
 };
@@ -117,7 +116,7 @@ type Props = {
  * transfiere a WhatsApp con un humano si hace falta).
  * El acento pastel del chip lo define la plantilla asignada a su categoría.
  */
-export function ProductCard({ product, template, isAuthenticated = false, trackableView = false }: Props) {
+export function ProductCard({ product, template, trackableView = false }: Props) {
   const addToCart = useCartStore((state) => state.addToCart);
   const openCart = useCartStore((state) => state.openCart);
   const trackedRef = useRef(false);
@@ -196,7 +195,7 @@ export function ProductCard({ product, template, isAuthenticated = false, tracka
 
           {/* Embudo de Cozy: abre el widget con el contexto del producto.
               Incluso agotado, para que Cozy se disculpe y ofrezca similares. */}
-          <WhatsAppButton product={product} template={template} />
+          <WhatsAppButton product={product} />
         </div>
       </div>
     </article>

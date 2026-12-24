@@ -1,14 +1,14 @@
 /**
  * Estados de datos · Dharma Kadabra
  *
- * Los tres estados que toda vista debe cubrir. Estilos con los tokens del
- * prototipo (`dk-*`), así que Claude puede reemplazar el markup sin tocar la
- * lógica: reciben `message`/`onRetry` y no dependen de la API.
+ * Los estados que toda vista que obtiene datos debe cubrir: cargando
+ * (esqueleto) y error (con reintento). Estilos con los tokens del prototipo
+ * (`dk-*`) para que el markup se pueda reemplazar sin tocar la lógica:
+ * reciben `message`/`onRetry` y no dependen de la API. El estado vacío del
+ * dashboard vive en `components/dashboard/empty-state.tsx`.
  */
 
 "use client";
-
-import type { ReactNode } from "react";
 
 /* -------------------------------------------------------------------------- */
 /*  Cargando                                                                  */
@@ -24,7 +24,6 @@ export function Skeleton({ className = "" }: { className?: string }) {
   );
 }
 
-/** Rejilla de tarjetas fantasma para el catálogo. */
 /* -------------------------------------------------------------------------- */
 /*  Error                                                                     */
 /* -------------------------------------------------------------------------- */
@@ -66,28 +65,6 @@ export function ErrorState({ message, onRetry, code }: ErrorStateProps) {
           Reintentar
         </button>
       ) : null}
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Vacío                                                                     */
-/* -------------------------------------------------------------------------- */
-
-export function EmptyState({
-  title,
-  hint,
-  action,
-}: {
-  title: string;
-  hint?: string;
-  action?: ReactNode;
-}) {
-  return (
-    <div className="mx-auto max-w-md px-6 py-16 text-center">
-      <p className="font-serif text-xl text-dk-cafe">{title}</p>
-      {hint ? <p className="mt-2 text-sm leading-relaxed text-dk-humo">{hint}</p> : null}
-      {action ? <div className="mt-6">{action}</div> : null}
     </div>
   );
 }

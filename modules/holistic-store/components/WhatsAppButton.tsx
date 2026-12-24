@@ -2,11 +2,10 @@
 
 import { MessageCircle } from "lucide-react";
 import { useCozyStore } from "../../../stores/cozy";
-import type { StoreProduct, StoreTemplateId } from "../types";
+import type { StoreProduct } from "../types";
 
 type WhatsAppButtonProps = {
   product: StoreProduct;
-  template?: StoreTemplateId;
   className?: string;
 };
 
@@ -20,11 +19,7 @@ type WhatsAppButtonProps = {
  * Paola. Funciona también con piezas agotadas: Cozy se disculpa y ofrece
  * piezas similares de la misma categoría.
  */
-export function WhatsAppButton({
-  product,
-  template = "oro",
-  className = "",
-}: WhatsAppButtonProps) {
+export function WhatsAppButton({ product, className = "" }: WhatsAppButtonProps) {
   const openWithProduct = useCozyStore((state) => state.openWithProduct);
 
   const baseClasses =

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { proximasFases, ZONA } from "@/lib/lunares";
+import { proximasFases } from "@/lib/lunares";
+import { civilDateKey } from "@/lib/format";
 const services = [
   {
     id: "akashicos",
@@ -10,15 +11,8 @@ const services = [
   { id: "runas", name: "Lectura de Runas", detail: "77 min · $1,111 MXN" },
 ] as const;
 function todayTijuana() {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: ZONA,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
-  const get = (type: string) =>
-    Number(parts.find((p) => p.type === type)?.value);
-  return new Date(get("year"), get("month") - 1, get("day"));
+  const [year, month, day] = civilDateKey(new Date()).split("-").map(Number);
+  return new Date(year, month - 1, day);
 }
 function dateKey(date: Date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -41,13 +35,8 @@ export function ModalCalendario({
     const phases = new Map<string, "mnn" | "lln">();
     if (!month) return phases;
     const start = new Date(Date.UTC(month.getFullYear(), month.getMonth(), 1) - 86400000);
-    const format = new Intl.DateTimeFormat("en-CA", {
-      timeZone: ZONA, year: "numeric", month: "2-digit", day: "2-digit",
-    });
     for (const phase of proximasFases(5, start)) {
-      const parts = format.formatToParts(phase.fecha);
-      const get = (type: string) => parts.find(part => part.type === type)?.value;
-      phases.set(`${get("year")}-${get("month")}-${get("day")}`, phase.llena ? "lln" : "mnn");
+      phases.set(civilDateKey(phase.fecha), phase.llena ? "lln" : "mnn");
     }
     return phases;
   }, [month]);

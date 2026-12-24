@@ -144,7 +144,7 @@ export function crearGenesis(canvas: HTMLCanvasElement, fuenteRunas = '"Noto San
       cs.forEach(([a, b]) => { path(Array.from({ length: 61 }, (_, i) => P(a * .66 + Math.cos(i / 60 * TAU) * .66, -.95, b * .66 + Math.sin(i / 60 * TAU) * .66))); g.stroke(); }); }
 
     /* órbitas */
-    CHAKRAS.forEach((c, i) => {
+    CHAKRAS.forEach((_c, i) => {
       const k = seg(t, BORN(i) + .5, BORN(i) + 2.6); if (k <= 0) return;
       path(Array.from({ length: 145 }, (_, j) => { const a = ang(i, t) - j / 144 * TAU * k; return P(Math.cos(a) * RAD(i), 0, Math.sin(a) * RAD(i)); }));
       g.strokeStyle = rgba(hilo, lerp(.34, .42, crema)); g.lineWidth = Math.max(1, U / 150); g.stroke();
