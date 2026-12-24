@@ -1,41 +1,44 @@
-// Frontera Runas ⇄ Registros Akáshicos (decisión del Ingeniero).
-//
-// La regla, fijada aquí para que no se pierda por accidente:
-//   1. La landing pública de Runas (`/lecturas/runas`) SÍ conserva su tarjeta
-//      de cross-sell «También puede acompañarte · Lectura de Registros
-//      Akáshicos», al final de la página y enlazando a la ruta canónica
-//      `/registros-akashicos` (la página larga, diseño nuevo, sin runas).
-//   2. Dentro del dashboard operativo de Runas (`/dashboard/runas`) y del
-//      flujo de reserva (`/agenda?servicio=runas`) NO hay tarjeta, mención
-//      cruzada ni enlace a Registros Akáshicos: nada de upsell tras elegir
-//      runas. La agenda es compartida por diseño (el paso 1 lista ambas
-//      lecturas vía `AGENDABLE_SERVICES`); el selector de servicio no es
-//      cross-sell y se conserva, porque `/agenda?servicio=akashicos` reserva
-//      la otra lectura en el mismo flujo.
-//   3. La landing heredada `/servicios/runas` tampoco enlaza a Akáshicos.
-//
-// La página de Registros Akáshicos y su regla «sin runas» se verifican en
-// `tests/akashic-page.test.mjs`; aquí solo se fija el lado Runas de la frontera.
+// Frontera Runas ⇄ Registros Akáshicos: las landings son independientes.
+// El contenido propio no menciona ni enlaza a la otra lectura; Home y la
+// navegación global siguen ofreciendo ambos caminos. La agenda compartida
+// conserva el selector de servicios, no como cross-sell.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { services } from "../lib/data/services.ts";
 
-test("la landing de runas conserva la tarjeta hacia /registros-akashicos", async () => {
-  const landing = await readFile("app/lecturas/runas/runas-landing.tsx", "utf8");
-  assert.match(landing, /TAMBIÉN PUEDE ACOMPAÑARTE/);
-  assert.match(landing, /<h3>Lectura de Registros Akáshicos<\/h3>/);
-  assert.match(landing, /La memoria del alma · 77 min/);
-  // Ruta canónica: la página larga `/registros-akashicos` (77 min, $1,333 MXN,
-  // sin runas), no la landing corta `/lecturas/akashicos`.
-  assert.match(landing, /<Link[^>]*href="\/registros-akashicos"[^>]*prefetch=\{false\}/);
-  assert.doesNotMatch(landing, /href="\/lecturas\/akashicos"/);
-});
-
-test("la ruta /lecturas/runas la sirve la landing propia con la tarjeta", async () => {
+test("la landing propia de runas no menciona ni enlaza a la otra lectura", async () => {
+  const files = ["app/lecturas/runas/runas-landing.tsx", "app/lecturas/runas/hero.tsx", "app/lecturas/runas/pedir.tsx", "app/lecturas/runas/page.tsx"];
+  for (const file of files) {
+    const source = await readFile(file, "utf8");
+    assert.doesNotMatch(source, /también puede acompañarte|ver esta lectura|otra lectura|lectura de registros akáshicos|\/registros-akashicos|\/lecturas\/akashicos/i, file);
+  }
+  const runas = services.find(({ id }) => id === "lectura-de-runas");
+  assert.doesNotMatch(runas.landingDescription, /registros|ak[aá]shic/i);
+  assert.match(runas.description, /Registros/, "el texto de descubrimiento de Home se conserva");
   const page = await readFile("app/lecturas/runas/page.tsx", "utf8");
   assert.match(page, /from "\.\/runas-landing"/);
   assert.match(page, /path: "\/lecturas\/runas"/);
+  assert.match(page, /landingDescription/);
+});
+
+test("las dos landings de akáshicos no ofrecen runas como cross-sell", async () => {
+  const corta = await readFile("app/lecturas/[slug]/page.tsx", "utf8");
+  assert.doesNotMatch(corta, /también puede acompañarte|ver esta lectura|otra lectura|otraSlug|ORDEN|\brunas\b|\/servicios\/runas/i);
+  const larga = await readFile("app/registros-akashicos/page.tsx", "utf8");
+  assert.doesNotMatch(larga, /también puede acompañarte|ver esta lectura|otra lectura|lectura de runas/i);
+});
+
+test("Home y la navegación global conservan los dos servicios", async () => {
+  const home = await readFile("app/page.tsx", "utf8");
+  assert.match(home, /services\.map/);
+  assert.match(home, /href=\{lecturaHref\(service\.id\)\}/);
+  const header = await readFile("components/dk/site-header.tsx", "utf8");
+  assert.match(header, /href: "\/lecturas\/akashicos"/);
+  assert.match(header, /href: "\/lecturas\/runas"/);
+  const footer = await readFile("components/dk/site-footer.tsx", "utf8");
+  assert.match(footer, /href="\/servicios\/runas"/);
+  assert.match(footer, /href="\/registros-akashicos"/);
 });
 
 test("el dashboard operativo de runas no menciona registros akáshicos", async () => {

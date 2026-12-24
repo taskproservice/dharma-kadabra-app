@@ -145,6 +145,7 @@ export function Pedir({
             </dd>
           </div>
         </dl>
+        <p className="pd-pago">{lectura.pago}</p>
         <div className="ac">
           <Link className="btn b1" href={comprarRunaHref(runa?.id ?? null, slug)} prefetch={false}>
             Comprar mi runa en la tienda

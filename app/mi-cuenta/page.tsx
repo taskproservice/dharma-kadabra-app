@@ -17,6 +17,7 @@ import { AccountPanel } from "@/components/dk/account/account-panel";
 import { CustomerAuth } from "@/components/dk/account/customer-auth";
 import { DkToastProvider, Kicker, SectionTitle } from "@/components/dk/ui";
 import { getCustomerSession } from "@/lib/customer-auth";
+import { parseReadingPaymentOption } from "@/lib/data/services";
 import { paymentsReady } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 import type { Appointment, Modality } from "@/types/api";
@@ -125,6 +126,8 @@ async function loadAppointments(customerId: string, email: string): Promise<Appo
         status: row.status as Appointment["status"],
         depositPaid: row.depositPaid,
         depositAmount: row.depositAmount,
+        paymentOption: parseReadingPaymentOption(row.paymentOption),
+        remainingAmount: row.remainingAmount ?? null,
         assigneeId: row.assignee?.id ?? null,
         assigneeName: row.assignee?.name ?? null,
       }),

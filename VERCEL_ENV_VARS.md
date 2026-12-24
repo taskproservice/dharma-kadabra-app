@@ -24,9 +24,9 @@ Guía para el Ingeniero: qué configurar en **Vercel → Project → Settings �
 | `BLOB_READ_WRITE_TOKEN` | Almacenamiento durable de imágenes de producto y video del Tour. | Vercel → Storage → **Blob** → Create Store → conectar al proyecto. Vercel lo inyecta automáticamente; si lo defines a mano, pega el token del store. |
 | `NEXT_PUBLIC_APP_URL` | URL pública para construir enlaces en los correos (recuperación, confirmación). | `https://tu-dominio.com`. |
 
-## Cobros con Stripe (membresía y anticipo)
+## Cobros con Stripe (membresía y lecturas)
 
-Hacen falta **las dos**. Sin ellas la web funciona, pero las membresías y los anticipos se guardan sin cobrar.
+Hacen falta **las dos**. Sin ellas la web funciona, pero las membresías y los pagos de lecturas se guardan sin cobrar. Las lecturas ofrecen anticipo del 30% o pago total por adelantado con 15% de descuento; el cargo pactado se guarda en pesos enteros.
 
 | Variable | Para qué | Cómo obtenerla |
 |---|---|---|
@@ -41,7 +41,7 @@ El dominio del webhook debe ser el definitivo o el de Vercel que responda sin re
 npx prisma db push
 ```
 
-Solo añade la tabla `Membership` y tres columnas opcionales en `Appointment`; equivale a `20261224000000_membresias_anticipo`. Debe terminar con «Your database is now in sync». Si avisa de pérdida de datos, no aceptes y revisa. Si se despliega antes, la agenda y las citas fallan con `P2022`.
+El esquema incluye la tabla `Membership` y las columnas de pago en `Appointment`: `20261224000000_membresias_anticipo` añade el monto y la sesión de Stripe; `20261224010000_lectura_pago` añade `paymentOption` y `remainingAmount` como columnas opcionales, sin modificar citas históricas. Debe terminar con «Your database is now in sync». Si avisa de pérdida de datos, no aceptes y revisa. Si se despliega antes de aplicar el esquema, la agenda y las citas fallan con `P2022`.
 
 No uses aquí `npm run db:push` salvo que `DATABASE_URL` esté definida en la terminal: ese script no lee el `.env`, omite la base («se omite `prisma db push`») y termina sin error.
 

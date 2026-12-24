@@ -19,7 +19,7 @@ export function AgendaHero() {
           necesites. Elige servicio, guía y horario en un mismo lugar.
         </p>
         <p className="mt-5 max-w-[46ch] border-t border-dk-oro/35 pt-5 text-[14px] leading-[1.65] text-dk-crema">
-          Apartar tu espacio no tiene costo ahora: el anticipo se confirma contigo después.
+          Apartar tu espacio no tiene costo ahora: elige anticipo del 30% o pago total por adelantado con 15% de descuento. El pago se confirma contigo después.
         </p>
       </div>
 

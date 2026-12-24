@@ -274,7 +274,7 @@ export const appointmentsApi = {
       { method: "PATCH", body: payload },
     );
   },
-  /** Abre el pago del anticipo en Stripe. */
+  /** Abre el pago pactado en Stripe (anticipo o total con descuento). */
   payDeposit(id: string) {
     return request<CheckoutResponse>(`/api/appointments/${encodeURIComponent(id)}/checkout`, { method: "POST" });
   },

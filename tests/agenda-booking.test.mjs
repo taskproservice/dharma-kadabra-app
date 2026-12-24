@@ -66,4 +66,5 @@ test("los datos de contacto usan los mismos mínimos que la API", () => {
 test("el regreso desde el inicio de sesión conserva los parámetros públicos", () => {
   assert.equal(agendaHref("lectura-de-runas", "2026-12-29"), "/agenda?servicio=lectura-de-runas&fecha=2026-12-29");
   assert.equal(agendaHref("registros-akashicos", null), "/agenda?servicio=registros-akashicos");
+  assert.equal(agendaHref("lectura-de-runas", "2026-12-29", { pago: "full" }), "/agenda?servicio=lectura-de-runas&fecha=2026-12-29&pago=full");
 });

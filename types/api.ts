@@ -11,6 +11,9 @@
  * - Cookies HttpOnly + mismo origen: `credentials: "same-origin"`.
  */
 
+import { services, type ReadingPaymentOption, type ServiceId } from "../lib/data/services.ts";
+export type { ReadingPaymentOption, ServiceId } from "../lib/data/services.ts";
+
 /* -------------------------------------------------------------------------- */
 /*  Enums y catálogos cerrados                                                */
 /* -------------------------------------------------------------------------- */
@@ -181,8 +184,11 @@ export type Appointment = {
   modality: Modality;
   status: AppointmentStatus;
   depositPaid: boolean;
-  /** Anticipo pactado; `null` si la cita no lo tiene registrado. */
+  /** Monto pactado al reservar (anticipo o total con descuento); `null` si no existe. */
   depositAmount: number | null;
+  /** `null` en citas anteriores y del equipo sin opción registrada. */
+  paymentOption: ReadingPaymentOption | null;
+  remainingAmount: number | null;
   assigneeId: string | null;
   assigneeName: string | null;
 };
@@ -202,6 +208,8 @@ export type CustomerAppointmentRequest = {
   /** ISO UTC. Debe ser futuro. */
   dateTime: string;
   serviceId: ServiceId;
+  /** Si se omite por compatibilidad, el servidor usa anticipo del 30%. */
+  paymentOption?: ReadingPaymentOption;
   assigneeId?: string;
   /** Solo en `lectura-de-runas`: id de `data/runas.json` o `elige-por-mi`. */
   runa?: string;
@@ -229,8 +237,8 @@ export type StaffAppointmentRequest = {
 
 export type CreateAppointmentResponse = {
   appointment: Appointment;
-  /** Solo en reservas de cliente. `online`: el anticipo ya se puede pagar con Stripe. */
-  payment?: { required: boolean; amount: number; currency: "MXN"; online: boolean };
+  /** Solo en reservas de cliente. `online`: el monto elegido ya se puede pagar con Stripe. */
+  payment?: { required: boolean; amount: number; currency: "MXN"; online: boolean; option: ReadingPaymentOption; remainingAmount: number };
 };
 
 export type RescheduleAppointmentRequest = { dateTime: string };
@@ -373,27 +381,8 @@ export type EventsResponse = { events: AppearanceEvent[]; total: number };
 /*  §4 Catálogos de contenido                                                 */
 /* -------------------------------------------------------------------------- */
 
-export type ServiceId = "registros-akashicos" | "lectura-de-runas";
-
-/** Servicios agendables (hoy en `lib/data/services.ts`, no en la API). */
-export const AGENDABLE_SERVICES = [
-  {
-    id: "registros-akashicos" as const,
-    name: "Lectura de Registros Akáshicos",
-    essence: "La memoria del alma",
-    duration: "77 min",
-    price: 1333,
-    symbol: "✧",
-  },
-  {
-    id: "lectura-de-runas" as const,
-    name: "Lectura de Runas",
-    essence: "La brújula terrenal",
-    duration: "77 min",
-    price: 1111,
-    symbol: "ᚱ",
-  },
-] as const;
+/** Catálogo agendable: la única fuente de precios y datos es `lib/data/services.ts`. */
+export const AGENDABLE_SERVICES = services;
 
 /** Plantilla de la agenda: sesiones de 77 min cada 90, 09:00–18:00 (hora de Tijuana). */
 export const WORK_TEMPLATE = { startHour: 9, endHour: 18, sessionMinutes: 77, slotMinutes: 90 } as const;

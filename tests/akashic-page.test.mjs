@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import sharp from "sharp";
 import { akashicAgendaHref, akashicContent } from "../data/akashic-content.ts";
-import { services } from "../lib/data/services.ts";
+import { readingPayment, readingPaymentNote, services } from "../lib/data/services.ts";
 
 test("el título y los cuatro pasos del método son los aprobados", () => {
   assert.equal(akashicContent.seo.title, "Lectura de Registros Akáshicos · Dharma Kadabra");
@@ -22,10 +22,15 @@ test("el título y los cuatro pasos del método son los aprobados", () => {
 test("precio, anticipo y reserva de registros coinciden con el servicio de la agenda", () => {
   const service = services.find((item) => item.id === "registros-akashicos");
   const price = `$${service.price.toLocaleString("es-MX")} MXN`;
-  const deposit = `$${Math.round(service.price * 0.2).toLocaleString("es-MX")} MXN`;
+  const payment = readingPayment(service.price);
+  const deposit = `$${payment.depositAmount.toLocaleString("es-MX")} MXN`;
   assert.equal(akashicContent.hero.price, price);
+  assert.equal(akashicContent.hero.paymentNote, readingPaymentNote(service.price));
+  assert.equal(akashicContent.booking.paymentNote, readingPaymentNote(service.price));
   assert.ok(akashicContent.faq.items[1].answer.includes(price));
   assert.ok(akashicContent.faq.items[1].answer.includes(deposit));
+  assert.match(akashicContent.faq.items[1].answer, /\$1,133 MXN con 15% de descuento/);
+  assert.match(akashicContent.process.steps[1].text, /30%/);
   // Forma canónica del botón de reserva (y del previo DK_AKASHICOS_PREVIO):
   // `?servicio=akashicos`. La agenda resuelve ese slug a `registros-akashicos`
   // en `safeService`, así que la preselección es la misma lectura.

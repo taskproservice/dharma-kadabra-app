@@ -17,6 +17,8 @@ import Link from "next/link";
 import { appointmentsApi, customerApi } from "@/lib/api-client";
 import { EDITORIAL_AGENDA_TIME_ZONE, getEditorialAgendaDateKey, slotToISO } from "@/lib/agenda-availability";
 import { useDaySlots } from "@/lib/use-agenda";
+import { readingPaymentLabel } from "@/lib/data/services";
+import { formatMXN } from "@/lib/format";
 import type { Appointment } from "@/types/api";
 import { DkButton, cx } from "@/components/dk/ui";
 import { ErrorState, Skeleton } from "@/components/dk/states";
@@ -123,7 +125,7 @@ export function AccountPanel({
   initialAppointments: Appointment[];
   /** Fin de la membresía vigente (ISO), o `null`. */
   membershipUntil: string | null;
-  /** Stripe conectado: se puede pagar el anticipo en línea. */
+  /** Stripe conectado: se puede pagar el monto pactado en línea. */
   canPay: boolean;
   /** Vuelve de pagar en Stripe; la confirmación puede tardar unos segundos. */
   paidNotice: boolean;
@@ -135,7 +137,7 @@ export function AccountPanel({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [rescheduling, setRescheduling] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(
-    paidNotice ? "Recibimos tu pago. Si tu anticipo aún aparece pendiente, recarga en un minuto." : null,
+    paidNotice ? "Recibimos tu pago. Si aún aparece pendiente, recarga en un minuto." : null,
   );
 
   const load = useCallback(async () => {
@@ -342,9 +344,12 @@ export function AccountPanel({
                         {busyId === item.id ? "Cancelando…" : "Cancelar cita"}
                       </DkButton>
 
-                      {!item.depositPaid ? (
+                      {item.paymentOption || item.depositAmount ? (
                         <span className="ml-auto text-[13px] text-dk-humo">
-                          Anticipo pendiente{item.depositAmount ? ` · $${item.depositAmount} MXN` : ""}
+                          {item.paymentOption ? readingPaymentLabel(item.paymentOption) : "Anticipo"}{item.depositPaid ? " · Pagado" : " · Pendiente"}
+                          {item.depositAmount ? ` · ${formatMXN(item.depositAmount)}` : ""}
+                          {item.paymentOption === "deposit" && typeof item.remainingAmount === "number" ? ` · Resto en sesión: ${formatMXN(item.remainingAmount)}` : null}
+                          {item.paymentOption === "full" ? " · Sin saldo después del pago" : null}
                         </span>
                       ) : null}
                       {canPay && !item.depositPaid && item.depositAmount ? (
@@ -354,7 +359,7 @@ export function AccountPanel({
                           disabled={busyId === item.id}
                           onClick={() => void payDeposit(item.id)}
                         >
-                          Pagar anticipo
+                          {item.paymentOption === "full" ? "Pagar total con descuento" : "Pagar anticipo"}
                         </DkButton>
                       ) : null}
                     </div>
@@ -394,6 +399,7 @@ export function AccountPanel({
                         {item.service}
                       </p>
                       <p className="text-[12px] capitalize text-dk-humo">{formatDate(item.date)}</p>
+                      {item.paymentOption ? <p className="text-[12px] text-dk-humo">{readingPaymentLabel(item.paymentOption)}{item.depositPaid ? " · Pagado" : ""}</p> : null}
                     </div>
                     <span className="text-[10px] font-semibold uppercase tracking-[.18em] text-dk-humo">
                       {canceled[item.id] ? "Cancelada" : STATUS_META[item.status].label}

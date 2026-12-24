@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Acompanante, Runa } from "@/lib/runas-pedido";
 import { movimientoReducido, useAlDesplazar, type Vars } from "./escena";
 import { Hero, type Lectura } from "./hero";
@@ -76,18 +75,6 @@ export function RunasLanding({
     document.getElementById("pedir-titulo")!.focus({ preventScroll: true });
   };
 
-  const inclinar = (evento: PointerEvent<HTMLDivElement>) => {
-    if (movimientoReducido()) return;
-    const el = evento.currentTarget;
-    const caja = el.getBoundingClientRect();
-    el.style.setProperty("--ry", `${(((evento.clientX - caja.left) / caja.width - 0.5) * 12).toFixed(1)}deg`);
-    el.style.setProperty("--rx", `${(-((evento.clientY - caja.top) / caja.height - 0.5) * 10).toFixed(1)}deg`);
-  };
-  const enderezar = (evento: PointerEvent<HTMLDivElement>) => {
-    evento.currentTarget.style.setProperty("--ry", "0deg");
-    evento.currentTarget.style.setProperty("--rx", "0deg");
-  };
-
   return (
     <div ref={raiz}>
       <div ref={progreso} className="pgs" aria-hidden="true" />
@@ -97,23 +84,6 @@ export function RunasLanding({
       <section className="pd" id="pedir" aria-labelledby="pedir-titulo">
         <Glifos runas={runas} />
         <Pedir runas={runas} acompanantes={acompanantes} lectura={lectura} elegida={elegida} onElegir={setElegida} />
-      </section>
-      <section className="xl" aria-label="También puede acompañarte">
-        <Glifos runas={runas} />
-        <div className="rv">
-          <div className="xl-c" onPointerMove={inclinar} onPointerLeave={enderezar}>
-            <div>
-              <small>TAMBIÉN PUEDE ACOMPAÑARTE</small>
-              <h3>Lectura de Registros Akáshicos</h3>
-              <p>La memoria del alma · 77 min</p>
-            </div>
-            {/* Sin prefetch: fuerza pedir `/registros-akashicos` al servidor
-                en vez de reutilizar la caché del router. */}
-            <Link className="btn b2" href="/registros-akashicos" prefetch={false}>
-              Ver esta lectura
-            </Link>
-          </div>
-        </div>
       </section>
     </div>
   );

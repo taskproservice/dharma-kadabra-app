@@ -6,21 +6,16 @@
  * agenda, para que la página nunca anuncie algo distinto de lo que se reserva.
  */
 
-import { services } from "../lib/data/services.ts";
+import { formatSessionPrice, readingPaymentNote, services } from "../lib/data/services.ts";
 
 /** Id del servicio en la agenda: es el `serviceId` que recibe la API. */
 export const akashicServiceId = "registros-akashicos" as const;
 
-/** Anticipo que confirma la reserva, en porcentaje. */
-const ANTICIPO_PCT = 20;
-
 const lectura = services.find((service) => service.id === akashicServiceId)!;
-const mxn = (monto: number) => `$${monto.toLocaleString("es-MX")} MXN`;
-
 const duracion = lectura.duration;
 const duracionLarga = duracion.replace("min", "minutos");
-const precio = mxn(lectura.price);
-const anticipo = mxn(Math.round((lectura.price * ANTICIPO_PCT) / 100));
+const precio = formatSessionPrice(lectura.price);
+const pago = readingPaymentNote(lectura.price);
 
 // Forma canónica pedida para los botones de reserva; `/agenda` acepta el slug
 // `akashicos` (lo resuelve `safeService`) y preselecciona la lectura.
@@ -41,6 +36,7 @@ export const akashicContent = {
     text: lectura.description,
     price: precio,
     duration: duracion,
+    paymentNote: pago,
     primaryCta: "Reserva tu sesión",
     secondaryCta: "Conoce el método completo",
   },
@@ -146,7 +142,7 @@ export const akashicContent = {
       {
         number: "02",
         title: "Aparta tu sesión",
-        text: `Elige guía y horario en la agenda. Apartar no tiene costo ahora; el anticipo (${ANTICIPO_PCT} %) se confirma contigo después.`,
+        text: `Elige guía y horario en la agenda. Apartar no tiene costo ahora; después puedes pagar tu opción elegida. ${pago}`,
       },
       {
         number: "03",
@@ -176,7 +172,7 @@ export const akashicContent = {
       },
       {
         question: "¿Cuánto cuesta?",
-        answer: `${precio}. Apartar tu espacio no tiene costo ahora: el anticipo (${ANTICIPO_PCT} %, ${anticipo}) se confirma contigo después.`,
+        answer: `${precio}. Apartar tu espacio no tiene costo ahora. ${pago}`,
       },
       {
         question: "¿Es presencial o en línea?",
@@ -200,16 +196,9 @@ export const akashicContent = {
     titleLead: "Tu alma ya tiene",
     titleAccent: "las respuestas",
     text: `${precio} · ${duracion} · presencial o por videollamada`,
+    paymentNote: pago,
     cta: "Reserva tu sesión",
     modalCta: "Reservar sin salir de aquí",
   },
 
-  /**
-   * NOTA de adaptación: el previo (`DK_AKASHICOS_PREVIO.html`) cierra con la
-   * tarjeta «También puede acompañarte → Lectura de Runas». Aquí NO se porta:
-   * en main la regla es que `/registros-akashicos` va SIN runas (sin mención
-   * ni enlaces, lo verifica `tests/akashic-page.test.mjs`), y la cabecera real
-   * con `sinRunas` sigue la misma convención. El enlace cruzado vive en el
-   * menú y en `/lecturas`, no en esta página.
-   */
 };

@@ -15,6 +15,10 @@ export interface Appointment {
   modality: AppointmentModality;
   status: AppointmentStatus;
   depositPaid: boolean;
+  depositAmount?: number | null;
+  depositCurrency?: string | null;
+  paymentOption?: string | null;
+  remainingAmount?: number | null;
   notificationsSent: string[];
   customerId?: string | null;
   /** Colaborador responsable de la sesión. */

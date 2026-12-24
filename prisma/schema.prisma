@@ -62,11 +62,14 @@ model Appointment {
   modality          Modality          @default(IN_PERSON)
   status            AppointmentStatus @default(PENDING)
   depositPaid       Boolean           @default(false)
-  // Anticipo pactado al reservar (unidades enteras de `depositCurrency`). `null` en
-  // las citas del equipo y en las anteriores a este campo.
+  // Monto pactado al reservar: anticipo o total con descuento (unidades enteras de
+  // `depositCurrency`). `null` en las citas del equipo y anteriores a este campo.
   depositAmount     Int?
   depositCurrency   String?
-  // Última sesión de Stripe Checkout abierta para el anticipo.
+  // `deposit` o `full`; `null` conserva el historial y las citas del equipo.
+  paymentOption     String?
+  remainingAmount   Int?
+  // Última sesión de Stripe Checkout abierta para el monto pactado.
   stripeSessionId   String?
   notificationsSent Json              @default("[]")
   customerId        String?

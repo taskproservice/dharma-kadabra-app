@@ -14,6 +14,7 @@ import {
   Section,
   Text,
 } from "@react-email/components";
+import { formatSessionPrice, readingPaymentLabel, type ReadingPaymentOption } from "../lib/data/services.ts";
 
 export type AppointmentEmailModality = "IN_PERSON" | "VIDEO_CALL";
 
@@ -25,6 +26,8 @@ export interface AppointmentConfirmationProps {
   modality: AppointmentEmailModality;
   therapistName?: string | null;
   depositAmount?: number | null;
+  paymentOption?: ReadingPaymentOption | null;
+  remainingAmount?: number | null;
   folio?: string | null;
   accountUrl?: string;
 }
@@ -40,6 +43,8 @@ export function AppointmentConfirmation({
   modality = "IN_PERSON",
   therapistName = null,
   depositAmount = null,
+  paymentOption = null,
+  remainingAmount = null,
   folio = null,
   accountUrl = "https://dharmakadabra.mx/mi-cuenta",
 }: AppointmentConfirmationProps) {
@@ -156,12 +161,11 @@ export function AppointmentConfirmation({
             {depositAmount && depositAmount > 0 ? (
               <Section style={styles.depositNotice}>
                 <Text style={styles.depositText}>
-                  <strong style={styles.strong}>Confirmación de anticipo (20%):</strong> Para
-                  confirmar definitivamente tu lugar, coordina tu anticipo de{" "}
-                  <strong style={styles.strong}>
-                    ${depositAmount.toLocaleString("es-MX")} MXN
-                  </strong>{" "}
-                  con nuestro equipo por WhatsApp. Tu horario ya se encuentra apartado.
+                  <strong style={styles.strong}>{readingPaymentLabel(paymentOption)}:</strong> Para
+                  confirmar definitivamente tu lugar, coordina tu pago de{" "}
+                  <strong style={styles.strong}>{formatSessionPrice(depositAmount)}</strong>{" "}
+                  desde Mi Cuenta o con nuestro equipo por WhatsApp. Tu horario ya se encuentra apartado.
+                  {paymentOption === "full" ? " No queda saldo después del pago." : remainingAmount !== null ? ` El resto (${formatSessionPrice(remainingAmount)}) se paga después, en sesión.` : null}
                 </Text>
               </Section>
             ) : (

@@ -17,9 +17,12 @@ import { DkToastProvider } from "@/components/dk/ui";
 import { AGENDABLE_SERVICES, type ServiceId } from "@/types/api";
 import runas from "@/data/runas.json";
 import { ACOMPANANTES_RUNAS } from "@/lib/data/acompanantes-runas";
+import { parseReadingPaymentOption } from "@/lib/data/services";
 import { ACOMPANANTE_CUALQUIERA, leerAcompanante, leerRuna } from "@/lib/runas-pedido";
 import { planesContent } from "@/data/planes-content";
 import { pageMetadata } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = pageMetadata({
   title: "Agenda Digital · Dharma Kadabra",
@@ -43,6 +46,7 @@ export default async function AgendaPage({
   const params = searchParams ? await searchParams : {};
   const initialServiceId = safeService(params.servicio);
   const initialDate = typeof params.fecha === "string" ? params.fecha : undefined;
+  const initialPaymentOption = parseReadingPaymentOption(Array.isArray(params.pago) ? params.pago[0] : params.pago) ?? undefined;
 
   const slug = leerAcompanante(params.acompanante, ACOMPANANTES_RUNAS);
   const acompanante = ACOMPANANTES_RUNAS.find((persona) => persona.slug === slug);
@@ -59,6 +63,7 @@ export default async function AgendaPage({
         <BookingAgenda
           initialServiceId={initialServiceId}
           initialDate={initialDate}
+          initialPaymentOption={initialPaymentOption}
           initialGuide={guia ? { slug: guia.slug, name: guia.name } : null}
           runeRequest={{
             guide: acompanante ? { slug: acompanante.slug, name: acompanante.nombre } : null,
