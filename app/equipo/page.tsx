@@ -6,6 +6,7 @@ import { DkToastProvider } from "@/components/dk/ui";
 import Equipo from "@/components/equipo/Equipo";
 import { GUIDE_PORTRAITS } from "@/components/dk/agenda/guide-portraits";
 import { collaborators } from "@/lib/data/collaborators";
+import { BRAND_EMAIL } from "@/lib/brand";
 import { pageMetadata } from "@/lib/seo";
 import "@/components/equipo/equipo.css";
 
@@ -19,6 +20,13 @@ export const metadata: Metadata = pageMetadata({
 
 const paola = GUIDE_PORTRAITS.find((persona) => persona.match === "paola")!;
 
+/** Encuadre vertical del rostro para cada retrato real del directorio. */
+const ENFOQUES: Record<string, string> = {
+  "lucia-moreno": "50% 28%",
+  "mateo-sanchez": "50% 31%",
+  "isabel-vega": "50% 30%",
+};
+
 export default function EquipoPage() {
   return (
     <DkToastProvider>
@@ -30,10 +38,12 @@ export default function EquipoPage() {
           nombre: persona.name,
           rol: persona.specialty,
           foto: persona.photoUrl,
+          enfoque: ENFOQUES[persona.id] ?? "50% 25%",
           hrefEspacio: `/equipo/${persona.id}`,
         }))}
         fundadora={{ nombre: paola.name, rol: paola.specialty.split(" · ")[0], href: "/#paola" }}
         hrefLecturas="/lecturas"
+        correo={BRAND_EMAIL}
       />
       <SiteFooter nivelTitulos={2} />
     </DkToastProvider>
