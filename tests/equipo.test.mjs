@@ -75,11 +75,46 @@ test("equipo usa foco visible, movimiento reducido, FAQ accesible y la cabecera 
   assert.match(css, /position: sticky; top: var\(--site-header-h\)/);
   assert.match(componente, /aria-expanded=\{faq === i\}/);
   assert.match(componente, /aria-controls=\{`eq-faq-respuesta-\$\{i\}`\}/);
-  assert.match(componente, /role="region" aria-labelledby=\{`eq-faq-pregunta-\$\{i\}`\}/);
+  assert.match(componente, /role="region"\s+aria-labelledby=\{`eq-faq-pregunta-\$\{i\}`\}/);
   assert.match(componente, /role="status" aria-live="polite"/);
   assert.match(pagina, /<SiteHeader marcaAccesible \/>/);
   assert.match(pagina, /<SiteFooter nivelTitulos=\{2\} \/>/);
   assert.doesNotMatch(pagina, /className=["'](?:site-h|pv-nav)|\.site-h|pv-nav/);
+});
+
+test("el hero carga eager en above-the-fold (LCP), la barra no tapa el header y sticky no tiene ancestros con overflow hidden", async () => {
+  const componente = await leer("components/equipo/Equipo.tsx");
+  const css = await leer("components/equipo/equipo.css");
+  const globals = await leer("app/globals.css");
+  const pagina = await leer("app/equipo/page.tsx");
+
+  // LCP (Task 4): imágenes visibles de ambas columnas del hero cargan eager, mientras tarjetas y órbita siguen lazy
+  assert.match(componente, /loading=\{cargarEager \? "eager" : "lazy"\}/);
+  assert.match(componente, /fetchPriority=\{prioridad \? "high" : undefined\}/);
+  assert.match(componente, /variante="hero" eager=\{eager\} prioridad=\{prioridad\}/);
+  assert.match(componente, /const inicioEager = columnaId === "b" \? 1 : 0/);
+
+  // Barra de progreso (Task 5): z-index 49 (< SiteHeader z-50) y en el borde superior (top: 0)
+  assert.match(css, /\.eq-progreso\s*\{[^}]*position:\s*fixed;[^}]*z-index:\s*49;/);
+
+  // Sticky (Task 6): ningún ancestro de .eq-hist-pega ni .eq-fijo usa overflow: hidden/auto/scroll
+  assert.match(globals, /overflow-x:\s*clip/);
+  assert.doesNotMatch(globals, /body\s*\{[^}]*overflow(?:-x)?:\s*(?:hidden|auto|scroll)/);
+  assert.match(css, /\.eq\s*\{[^}]*overflow-x:\s*clip/);
+  assert.doesNotMatch(css, /\.eq\s*\{[^}]*overflow(?:-x)?:\s*(?:hidden|auto|scroll)/);
+  assert.doesNotMatch(css, /\.eq-hist\s*\{[^}]*overflow(?:-x)?:/);
+
+  // Movimiento reducido y órbita móvil sin recorte a 360px
+  assert.match(css, /prefers-reduced-motion:\s*reduce\)[\s\S]*?\.eq-orbita\s*\{\s*display:\s*none;\s*\}/);
+  assert.match(css, /--o:\s*min\(80vw,\s*calc\(100vw - 76px\)\)/);
+
+  // Contrato de props (Tasks 2 y 3): correo real explícito, sin onPostular, compatible con fundadora={{ nombre }} y hrefEspacio opcional
+  assert.match(pagina, /correo=\{BRAND_EMAIL\}/);
+  assert.doesNotMatch(pagina, /onPostular/);
+  assert.match(componente, /equipo\?:\s*Miembro\[\]/);
+  assert.match(componente, /hrefEspacio\?:\s*string/);
+  assert.match(componente, /rol\?:\s*string/);
+  assert.match(componente, /href\?:\s*string/);
 });
 
 test("las capturas de equipo y registros cubren los cuatro anchos exigidos", async () => {

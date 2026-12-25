@@ -76,7 +76,7 @@ export const equipoContent = {
       ["¿Quién puede postularse?", "Profesionales y guías con formación o trayectoria en acompañamiento: terapia, lectura de runas, meditación, psicoterapia, ceremonias y más. Lo importante es la vocación y el trato humano."],
       ["¿Cómo se define la colaboración?", "Lo platicamos en la conversación inicial: servicios, horarios y forma de trabajo se acuerdan contigo."],
       ["¿Tengo que atender en Tijuana?", "Depende del servicio. Hay atención presencial en el estudio (Tijuana, B.C.) y por videollamada; lo definimos juntos."],
-      ["¿Cuánto tarda la respuesta?", "Leemos cada postulación personalmente y te escribiremos por correo o WhatsApp."],
+      ["¿Cuánto tarda la respuesta?", "Leemos cada postulación personalmente y te escribimos por correo o WhatsApp."],
     ],
   },
   cierre: {
